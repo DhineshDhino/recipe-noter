@@ -233,21 +233,21 @@ export default function GuidedCookingModal({
   return (
     <div className="fixed inset-0 z-50 flex flex-col bg-[#0B0C0E] text-foreground animate-[fadeIn_150ms_ease-out]">
       {/* Top Header Bar */}
-      <header className="px-6 py-4 border-b border-white/[0.08] bg-[#131418]/90 backdrop-blur-xl flex items-center justify-between gap-4 shadow-sm">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-accent to-amber-500 text-background flex items-center justify-center font-bold text-lg shadow-[0_0_15px_rgba(255,109,0,0.35)]">
+      <header className="px-3.5 sm:px-6 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 sm:py-4 border-b border-white/[0.08] bg-[#131418]/90 backdrop-blur-xl flex items-center justify-between gap-2 sm:gap-4 shadow-sm">
+        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-tr from-accent to-amber-500 text-background flex items-center justify-center font-bold text-base sm:text-lg shadow-[0_0_15px_rgba(255,109,0,0.35)] shrink-0">
             🎯
           </div>
-          <div>
+          <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <h1 className="font-extrabold text-base sm:text-lg text-foreground truncate max-w-[280px] sm:max-w-md">
+              <h1 className="font-extrabold text-sm sm:text-lg text-foreground truncate max-w-[140px] sm:max-w-md">
                 {recipe.name}
               </h1>
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-accent/20 text-accent border border-accent/30 uppercase tracking-wider shadow-xs">
+              <span className="hidden sm:inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-accent/20 text-accent border border-accent/30 uppercase tracking-wider shadow-xs">
                 Focus Mode
               </span>
             </div>
-            <p className="text-xs text-text-muted">
+            <p className="text-[11px] sm:text-xs text-text-muted">
               Step {currentIndex + 1} of {totalSteps} • {progressPercent}% complete
             </p>
           </div>
@@ -265,12 +265,12 @@ export default function GuidedCookingModal({
         </div>
 
         {/* Header Right Actions */}
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
           {/* Screen Wake Lock Indicator (Story 68) */}
           <button
             type="button"
             onClick={toggleScreenLock}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer shadow-xs ${
+            className={`min-h-[40px] flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer shadow-xs ${
               isScreenLocked
                 ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/50 shadow-[0_0_12px_rgba(16,185,129,0.3)]'
                 : 'bg-card-bg/90 border-white/[0.08] text-text-muted hover:text-foreground hover:border-white/20'
@@ -285,21 +285,22 @@ export default function GuidedCookingModal({
           <button
             type="button"
             onClick={voiceNav.toggleListening}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer shadow-xs ${
+            className={`min-h-[40px] flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer shadow-xs ${
               voiceNav.isListening
                 ? 'bg-red-500/20 text-red-400 border-red-500/50 shadow-[0_0_12px_rgba(239,68,68,0.4)] animate-pulse'
                 : 'bg-card-bg/90 border-white/[0.08] text-text-muted hover:text-foreground hover:border-accent/40'
             }`}
             title="Hands-free kitchen voice control (Say: Next, Previous, Done, Start Timer)"
           >
-            <span>{voiceNav.isListening ? '🎙️ Listening...' : '🎙️ Voice Control'}</span>
+            <span className="sm:hidden">{voiceNav.isListening ? '🎙️ Live' : '🎙️'}</span>
+            <span className="hidden sm:inline">{voiceNav.isListening ? '🎙️ Listening...' : '🎙️ Voice Control'}</span>
             {voiceNav.isListening && <span className="w-2 h-2 rounded-full bg-red-500 animate-ping" />}
           </button>
 
           {/* Close / Exit Focus Mode */}
           <button
             onClick={onClose}
-            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-card-bg/90 border border-white/[0.08] hover:border-accent/40 text-foreground text-xs font-semibold hover:bg-card-bg transition-all cursor-pointer shadow-xs"
+            className="min-h-[40px] flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-xl bg-card-bg/90 border border-white/[0.08] hover:border-accent/40 text-foreground text-xs font-semibold hover:bg-card-bg transition-all cursor-pointer shadow-xs"
             title="Exit Focus Mode (Esc)"
           >
             <span>✕</span>
@@ -309,7 +310,7 @@ export default function GuidedCookingModal({
       </header>
 
       {/* Main Focus Content Area */}
-      <main className="flex-1 overflow-y-auto p-4 sm:p-8 flex flex-col justify-between max-w-5xl mx-auto w-full">
+      <main className="flex-1 overflow-y-auto px-3.5 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:p-8 flex flex-col justify-between max-w-5xl mx-auto w-full">
         {isCelebration ? (
           /* Celebration View when finished */
           <div className="my-auto text-center space-y-6 max-w-xl mx-auto py-12 animate-[fadeIn_200ms_ease-out]">
@@ -612,11 +613,11 @@ export default function GuidedCookingModal({
               </button>
 
               {/* Next without completing & Complete & Next */}
-              <div className="flex items-center gap-2">
+              <div className="flex flex-1 sm:flex-initial items-center justify-end gap-2">
                 {currentIndex < totalSteps - 1 && (
                   <button
                     onClick={() => handleNext(false)}
-                    className="px-4 py-3 rounded-2xl bg-card-bg/90 border border-white/[0.08] hover:border-accent/40 text-foreground font-semibold text-xs sm:text-sm hover:text-accent transition-all flex items-center gap-1.5 cursor-pointer shadow-xs"
+                    className="min-h-[46px] px-3.5 sm:px-4 py-3 rounded-2xl bg-card-bg/90 border border-white/[0.08] hover:border-accent/40 text-foreground font-semibold text-xs sm:text-sm hover:text-accent transition-all flex items-center gap-1.5 cursor-pointer shadow-xs"
                     title="Move to next step without completing (Right Arrow)"
                   >
                     <span>Next</span>
@@ -626,7 +627,7 @@ export default function GuidedCookingModal({
 
                 <button
                   onClick={() => handleNext(true)}
-                  className="px-5 sm:px-7 py-3 rounded-2xl bg-accent text-background font-black text-xs sm:text-sm hover:bg-accent/85 transition-all shadow-[0_0_20px_rgba(255,109,0,0.35)] hover:scale-105 active:scale-95 flex items-center gap-2 cursor-pointer"
+                  className="min-h-[46px] flex-1 sm:flex-initial justify-center px-4 sm:px-7 py-3 rounded-2xl bg-accent text-background font-black text-xs sm:text-sm hover:bg-accent/85 transition-all shadow-[0_0_20px_rgba(255,109,0,0.35)] hover:scale-105 active:scale-95 flex items-center gap-2 cursor-pointer"
                   title="Mark as done and advance to next step (Space / Enter)"
                 >
                   <span>{currentIndex === totalSteps - 1 ? '🎉 Finish Cooking' : '✓ Complete & Next'}</span>

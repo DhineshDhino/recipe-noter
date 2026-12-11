@@ -16,7 +16,11 @@ const renderWithRedux = (component: React.ReactElement) => {
   return { ...render(<Provider store={store}>{component}</Provider>), store };
 };
 
-describe('Epic 19: UserProfileModal Component (Story 42 & 44)', () => {
+describe('Epic 19 & Story 80.1: UserProfileModal & Isolated Friend Login', () => {
+  beforeEach(() => {
+    window.localStorage.clear();
+  });
+
   it('renders signed in chef profile with email and statistics', () => {
     renderWithRedux(<UserProfileModal isOpen={true} onClose={jest.fn()} />);
 
@@ -38,5 +42,51 @@ describe('Epic 19: UserProfileModal Component (Story 42 & 44)', () => {
 
     expect(screen.getByText(/Festival Specials/i)).toBeInTheDocument();
     expect(store.getState().recipe.customCollections['Festival Specials']).toBeDefined();
+  });
+
+  it('supports simple friend login and isolates collections & favorites per user', () => {
+    const { store } = renderWithRedux(<UserProfileModal isOpen={true} onClose={jest.fn()} />);
+
+    // Dhinesh initially has default collections
+    expect(Object.keys(store.getState().recipe.customCollections).length).toBeGreaterThan(0);
+
+    // Open Switch / Add Friend Tester form
+    fireEvent.click(screen.getByText(/Switch \/ Add Friend Tester/i));
+
+    fireEvent.change(screen.getByLabelText(/Your Name/i), { target: { value: 'Priya' } });
+    fireEvent.change(screen.getByLabelText(/4-Digit PIN/i), { target: { value: '1234' } });
+    fireEvent.click(screen.getByRole('button', { name: /Enter My Kitchen Workspace/i }));
+
+    // Switched to Priya with a clean isolated workspace
+    expect(store.getState().recipe.currentUser.name).toBe('Priya');
+    expect(store.getState().recipe.currentUser.authMethod).toBe('simple');
+    expect(store.getState().recipe.favorites).toEqual([]);
+    expect(store.getState().recipe.customCollections).toEqual({});
+
+    // Add a Priya-only collection
+    fireEvent.change(screen.getByPlaceholderText(/New Collection Name/i), {
+      target: { value: 'Priya Brunch' },
+    });
+    fireEvent.click(screen.getByText('+ Add'));
+    expect(store.getState().recipe.customCollections['Priya Brunch']).toEqual([]);
+
+    // Switch back to Chef Dhinesh -> Priya's collection is isolated and Dhinesh's data returns
+    fireEvent.click(screen.getByText(/Switch \/ Add Friend Tester/i));
+    fireEvent.click(screen.getByText('Chef Dhinesh'));
+
+    expect(store.getState().recipe.currentUser.name).toBe('Chef Dhinesh');
+    expect(store.getState().recipe.customCollections['Priya Brunch']).toBeUndefined();
+    expect(store.getState().recipe.favorites).toContain('recipe_adai_001');
+
+    // Switching back to Priya requires her 4-digit PIN
+    fireEvent.click(screen.getByText(/Switch \/ Add Friend Tester/i));
+    fireEvent.click(screen.getByText('Priya'));
+    expect(screen.getByText(/Enter 4-digit PIN for Priya/i)).toBeInTheDocument();
+
+    fireEvent.change(screen.getByPlaceholderText(/4-digit PIN/i), { target: { value: '1234' } });
+    fireEvent.click(screen.getByRole('button', { name: /Unlock/i }));
+
+    expect(store.getState().recipe.currentUser.name).toBe('Priya');
+    expect(store.getState().recipe.customCollections['Priya Brunch']).toEqual([]);
   });
 });

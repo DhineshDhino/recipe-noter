@@ -8,6 +8,8 @@ This version has breaking changes — APIs, conventions, and file structure may 
 
 Welcome! This file serves as the operational guide and technical documentation for AI agents working in the `What 2 Cook` codebase.
 
+> 📌 **Active Session Handoff (Read First):** See [docs/SESSION_HANDOFF.md](./docs/SESSION_HANDOFF.md) for the active branch (`feature/mobile-pwa-phone-mvp`), completed Phone MVP verification & `375×812` browser test notes, locked-in zero-pause cloud/benchmarking architecture, and immediate next tasks.
+
 ---
 
 ## 🚀 1. Project Overview & Vision
@@ -44,7 +46,13 @@ Welcome! This file serves as the operational guide and technical documentation f
   - Accent: `#FF6D00` ("Modern Chef" warm orange / `text-accent`, `border-accent`) with glow states
   - Warning/Critical: `#EF4444` / `#FF3B30` (`text-warning`, `border-warning`)
   - Success/Timer Active: `#10B981` (`text-emerald-400`, `bg-emerald-500/15`)
-- **Testing**: Jest + React Testing Library (`npx jest`) — 22 test suites, 302 unit tests with 100% pass rate.
+- **Testing**: Jest + React Testing Library (`npx jest`) — comprehensive automated test suite (maintain 100% pass rate across all suites).
+- **Planned \$0 Mobile & Cloud Stack (Initiative 16 — Zero Credit Card, Zero Pause Risk)**:
+  - **Hosting**: Vercel Hobby (`$0`, no card, native Next.js 16 App Router + `/api/*` Route Handlers + HTTPS required for mobile mic/wake-lock).
+  - **Auth & Database**: Firebase Authentication (Google Sign-In) + Cloud Firestore (`Spark` free plan — `1 GiB` storage, `50k` reads/day, `20k` writes/day, never pauses after 7 days, `persistentLocalCache` IndexedDB offline sync).
+  - **Media & Audio Storage**: Cloudinary Free Tier (`res.cloudinary.com` WebP URLs via `<300 KB` client-side compression) for photos + **Vercel Blob (`1 GB` free on Hobby, zero 7-day pause)** for storing raw `.webm`/`.m4a` voice clips during initial `/voice-lab` benchmarking.
+  - **AI Inference & Benchmarking**: 3-combination `/voice-lab` evaluator pairing **Google Gemini 2.5 Flash**, **Groq (`whisper-large-v3-turbo` + `llama-3.3-70b-versatile`)**, **Sarvam AI (`Saaras` Indic/Tanglish STT)**, and a deterministic **Tamil Culinary Word & Measure Converter** (`culinaryWordConverter.ts`).
+  - **Mobile Delivery**: Installable Next.js PWA (`manifest.ts`, standalone viewport, `useScreenWakeLock`).
 
 ---
 
@@ -55,7 +63,10 @@ recipe-noter/
 ├── AGENTS.md                         # Agent guidelines & technical standards (this file)
 ├── README.md                         # Developer documentation & setup instructions
 ├── docs/
-│   └── Implementation_Backlog.md     # Agile source of truth (Initiatives 1–8, Epics 1–21, Stories 1–45)
+│   ├── Implementation_Backlog.md     # Agile source of truth (Initiatives 1–16, Epics 1–45, Stories 1–88)
+│   ├── Modular_Recipe_Technical_Requirements.md # Schema & cloud/offline architecture spec
+│   ├── Design_Theme_Requirements.md  # Obsidian theme, touch targets & mobile PWA UI spec
+│   └── Test_Plan.md                  # Automated & manual test coverage matrix
 ├── src/
 │   ├── app/
 │   │   ├── page.tsx                  # Reader View (Cooking Dashboard on '/')
@@ -66,35 +77,54 @@ recipe-noter/
 │   │   ├── api/
 │   │   │   └── recipes/
 │   │   │       ├── route.ts          # REST API: GET catalogue (with ?q=), POST recipe
-│   │   │       └── [id]/route.ts     # REST API: GET, PUT, DELETE single recipe
+│   │   │       └── [id]/
+│   │   │           ├── route.ts      # REST API: GET, PUT, DELETE single recipe
+│   │   │           └── comments/route.ts # REST API: GET, POST recipe comments
 │   │   ├── layout.tsx                # Root layout wrapped in Redux StoreProvider & AppNavbar
 │   │   └── globals.css               # Tailwind v4 directives & theme custom colors
 │   ├── components/
 │   │   ├── AppNavbar.tsx             # Global sticky navigation, recipe switcher & modal triggers
+│   │   ├── GlobalTimersBar.tsx       # Floating bottom parallel multi-timer HUD
 │   │   ├── GuidedCookingModal.tsx    # Focus Mode step cards, timers, audio chimes & voice navigation
+│   │   ├── InteractiveStepText.tsx   # Tappable in-step ingredient strike-through chips
 │   │   ├── WhatToCookModal.tsx       # Circadian meal slots, pantry chip selector & time budget sliders
 │   │   ├── TamilVoiceNoteModal.tsx   # Voice-to-recipe AI recording, dual transcripts & Studio load
 │   │   ├── StepAutocompleteInput.tsx # Keyboard-navigable autocomplete for master ingredients & cooking verbs
 │   │   ├── MediaPoolManager.tsx      # Centralized photography bin & pool photo manager
 │   │   ├── GroceryListModal.tsx      # Scaled shopping list grouped by aisle with WhatsApp copy
-│   │   └── RecipeLibraryModal.tsx    # Recipe catalogue modal with search, tags & 1-click switch
+│   │   ├── RecipeLibraryModal.tsx    # Recipe catalogue modal with search, tags & 1-click switch
+│   │   ├── RecipeTryModal.tsx        # Cooking try logger & micro-tweaks modal
+│   │   ├── RecipeJourneyTimeline.tsx # Chronological cooking try history timeline
+│   │   ├── RecipeDiscussionSection.tsx # Recipe comments & community Q&A section
+│   │   └── UserProfileModal.tsx      # User profile, Google Sign-In & collections modal
 │   ├── lib/
 │   │   ├── types.ts                  # Core TypeScript interfaces (Recipe, MealSlot, RatioGroup, etc.)
 │   │   ├── utils.ts                  # Pure math utilities, scaling, exportEditorToRecipe, playTimerChime
 │   │   ├── recommendationEngine.ts   # Circadian time analyzer, pantry match % & ranking algorithms
 │   │   ├── cookingTerms.ts           # Master culinary dictionary (~100 terms) & fuzzy search
-│   │   ├── conversions.ts            # Density table, volume-to-weight math, multilingual translations
+│   │   ├── conversions.ts            # Density table, volume-to-weight math, vulgar fractions
+│   │   ├── translations.ts           # Multilingual UI & ingredient dictionaries (en/ta/hi)
+│   │   ├── useScreenWakeLock.ts      # Browser Screen Wake Lock API hook
 │   │   ├── useVoiceNavigation.ts     # Web Speech API hands-free voice command recognition hook
 │   │   ├── id.ts                     # Client-side unique ID generator
 │   │   ├── mockRecipe.ts             # Anchor Adai recipe mock data
 │   │   └── mockRecipes.ts            # Multi-recipe library (Adai, Paneer Butter Masala, Filter Coffee, Upma)
 │   └── store/
-│       ├── store.ts                  # Redux store configuration
-│       ├── recipeSlice.ts            # Reader state slice, pantry items, favorites, notes
+│       ├── store.ts                  # Redux store configuration & localStorage persistence
+│       ├── recipeSlice.ts            # Reader state slice, pantry items, favorites, notes, timers
 │       ├── recipeSlice.test.ts       # Reader state unit tests
 │       ├── editorSlice.ts            # Editor state slice, meal slots, dietary, media pool, blocks
 │       ├── editorSlice.test.ts       # Editor state unit tests
 │       └── StoreProvider.tsx         # React-Redux Provider wrapper component
+│
+├── (Planned — Initiative 16 Free Mobile Cloud Stack & Voice Lab)
+│   ├── firestore.rules               # Authored exclusively via `firestore-rules-author` subagent
+│   ├── src/app/api/media/sign-cloudinary/route.ts # Signed Cloudinary WebP upload params
+│   ├── src/app/api/audio/upload/route.ts          # Vercel Blob raw audio vault (1 GB free, zero pause)
+│   ├── src/app/api/ai/voice-to-recipe/route.ts    # Production Gemini 2.5 Flash + Groq AI route
+│   ├── src/app/api/ai/benchmark/route.ts          # Parallel 3-combo Voice Lab runner
+│   ├── src/app/voice-lab/{page.tsx,leaderboard/page.tsx} # Blind A/B/C rating arena & leaderboard
+│   └── src/lib/{imageCompression.ts,useVoiceRecorder.ts,firebase/*,ai/*}
 ```
 
 ---
@@ -195,4 +225,28 @@ Follow this strict geometric scale across all components:
 ### 5. Custom Scrollbars & Brand Text Selection
 - Scrollbars must match dark theme styling (transparent track, subtle translucent thumb).
 - Selection highlights must use brand accent orange (`::selection { background-color: rgba(255, 109, 0, 0.3); }`).
+
+---
+
+## ☁️ 9. Cloud, Mobile PWA & Free-Tier Guardrails
+
+Follow these architectural invariants whenever implementing or modifying cloud, media, AI, or mobile PWA features:
+
+1. **Zero-Card Service Boundary (Never Enable Blaze-Only Products):**
+   - Do **not** configure **Firebase App Hosting** or **Cloud Storage for Firebase** — both require upgrading Firebase to the pay-as-you-go Blaze plan with a credit card.
+   - Keep Next.js 16 hosting on **Vercel Hobby**, database & Google Auth on **Firebase Spark** (Firestore + Auth), photo CDN on **Cloudinary Free**, and AI inference on **Gemini 2.5 Flash** (with **Groq** fallback).
+2. **Firestore `1 MiB` Document Limit & Zero Base64 Rule:**
+   - Never persist `data:image/*` or `data:audio/*` base64 strings into Cloud Firestore or cloud-synced Redux slices.
+   - Compress photos client-side (`<300 KB` WebP, max `1600px`) -> upload to Cloudinary -> store only the HTTPS `res.cloudinary.com` URL.
+   - Store raw voice recordings (`.webm`/`.m4a`, ~360 KB/min) in **Vercel Blob (`1 GB` free, zero 7-day pause)** during `/voice-lab` benchmarking and store only the `audioUrl` + extracted Tamil Unicode, Tanglish transcript, and structured `Recipe` JSON in Firestore (never raw audio blobs inside Firestore).
+3. **Firestore Security Rules Delegation:**
+   - Never write or edit `firestore.rules` directly in the main agent. Always delegate rules authoring to the `firestore-rules-author` specialist subagent.
+4. **Mobile Safari vs. Android Audio & PWA Quirks:**
+   - Always probe `MediaRecorder.isTypeSupported(...)` (`audio/mp4` for iOS Safari vs `audio/webm;codecs=opus` for Android/Desktop Chrome) before recording.
+   - Apply `env(safe-area-inset-top)` and `env(safe-area-inset-bottom)` padding to sticky bars (`AppNavbar`, `GlobalTimersBar`) for standalone Home-Screen mode.
+   - Microphone capture, Web Speech API, and Screen Wake Lock require HTTPS in production (`https://*.vercel.app` or `localhost` in dev).
+5. **Secret & Quota Hygiene:**
+   - Keep `GEMINI_API_KEY`, `GROQ_API_KEY`, `SARVAM_API_KEY`, `BLOB_READ_WRITE_TOKEN`, and `CLOUDINARY_API_SECRET` strictly server-side (never prefix with `NEXT_PUBLIC_`).
+   - Gate AI, media-signing, and recipe-write API routes behind Firebase ID token verification + `ALLOWED_CHEF_EMAILS`.
+   - Always preserve graceful fallback to `mockRecipes` and `localStorage` when cloud environment variables are unset so `npx jest` and offline `npm run dev` continue to run out of the box with zero external dependencies.
 

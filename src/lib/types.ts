@@ -43,6 +43,8 @@ export interface Recipe {
   mealSlots?: MealSlot[];
   dietary?: DietaryCategory[];
   difficulty?: RecipeDifficulty;
+  ownerId?: string;
+  isCustom?: boolean;
 }
 
 export interface RatioGroup {
@@ -134,4 +136,6 @@ export interface UserProfile {
   email: string;
   avatar?: string;
   isLoggedIn: boolean;
+  authMethod?: 'google' | 'simple';
+  pin?: string;
 }

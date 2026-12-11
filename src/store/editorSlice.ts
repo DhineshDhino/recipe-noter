@@ -859,6 +859,51 @@ export const editorSlice = createSlice({
       state.dietary = [];
       state.difficulty = 'medium';
     },
+
+    /** Hydrate editor draft for an isolated user workspace */
+    hydrateEditorWorkspace: (state, action: PayloadAction<Partial<EditorState> | undefined>) => {
+      const next = action.payload;
+      if (!next) {
+        state.recipeName = '';
+        state.baseYield = 4;
+        state.requiredEquipment = [];
+        state.pairings = [];
+        state.versionName = '';
+        state.author = '';
+        state.activePhase = 'setup';
+        state.prepBlocks = [createDefaultBlock('prep')];
+        state.passiveBlocks = [createDefaultBlock('passive')];
+        state.cookBlocks = [createDefaultBlock('cook')];
+        state.ratioGroups = [];
+        state.masterIngredients = [...initialMasterIngredients];
+        state.photoPool = [];
+        state.editingStepId = null;
+        state.mealSlots = [];
+        state.dietary = [];
+        state.difficulty = 'medium';
+        return;
+      }
+
+      state.recipeName = next.recipeName ?? '';
+      state.baseYield = next.baseYield ?? 4;
+      state.requiredEquipment = next.requiredEquipment ?? [];
+      state.pairings = next.pairings ?? [];
+      state.versionName = next.versionName ?? '';
+      state.author = next.author ?? '';
+      state.activePhase = next.activePhase ?? 'setup';
+      state.prepBlocks = next.prepBlocks?.length ? next.prepBlocks : [createDefaultBlock('prep')];
+      state.passiveBlocks = next.passiveBlocks?.length ? next.passiveBlocks : [createDefaultBlock('passive')];
+      state.cookBlocks = next.cookBlocks?.length ? next.cookBlocks : [createDefaultBlock('cook')];
+      state.ratioGroups = next.ratioGroups ?? [];
+      state.masterIngredients = next.masterIngredients?.length
+        ? next.masterIngredients
+        : [...initialMasterIngredients];
+      state.photoPool = next.photoPool ?? [];
+      state.editingStepId = null;
+      state.mealSlots = next.mealSlots ?? [];
+      state.dietary = next.dietary ?? [];
+      state.difficulty = next.difficulty ?? 'medium';
+    },
   },
 });
 
@@ -912,6 +957,7 @@ export const {
   setDifficulty,
   loadRecipeIntoEditor,
   resetEditorState,
+  hydrateEditorWorkspace,
 } = editorSlice.actions;
 
 export default editorSlice.reducer;

@@ -165,8 +165,8 @@ export default function GroceryListModal({
   const optionalCount = aggregatedIngredients.filter(i => i.isOptional).length;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-[fadeIn_150ms_ease-out]">
-      <div className="bg-[#141519]/95 backdrop-blur-2xl border border-white/10 rounded-2xl w-full max-w-2xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden ring-1 ring-white/10">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-md animate-[fadeIn_150ms_ease-out]">
+      <div className="bg-[#141519]/95 backdrop-blur-2xl border border-white/10 rounded-2xl w-full max-w-2xl max-h-[88dvh] sm:max-h-[90vh] flex flex-col shadow-2xl overflow-hidden ring-1 ring-white/10">
         {/* Header */}
         <div className="p-6 border-b border-white/[0.08] flex items-center justify-between bg-card-bg/60">
           <div className="flex items-center gap-3">

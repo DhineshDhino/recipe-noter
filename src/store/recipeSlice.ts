@@ -58,6 +58,8 @@ export interface RecipeState {
   activeTimers: Record<string, ActiveTimer>;
   // Story 70: Metric vs US Customary Units
   unitSystem: 'metric' | 'us_customary';
+  // User-scoped custom/published recipes (isolated per user workspace)
+  customRecipes: Recipe[];
 }
 
 const defaultUser: UserProfile = {
@@ -66,6 +68,7 @@ const defaultUser: UserProfile = {
   email: 'dhinesh@gmail.com',
   avatar: 'https://images.unsplash.com/photo-1577219491135-ce391730fb2c?auto=format&fit=crop&w=120&q=80',
   isLoggedIn: true,
+  authMethod: 'google',
 };
 
 export const initialRecipeState: RecipeState = {
@@ -131,6 +134,7 @@ export const initialRecipeState: RecipeState = {
   },
   activeTimers: {},
   unitSystem: 'metric',
+  customRecipes: [],
 };
 
 export const recipeSlice = createSlice({
@@ -517,6 +521,62 @@ export const recipeSlice = createSlice({
     setUnitSystem: (state, action: PayloadAction<'metric' | 'us_customary'>) => {
       state.unitSystem = action.payload;
     },
+
+    /**
+     * Save or update a custom recipe inside the active user's isolated workspace
+     */
+    upsertCustomRecipe: (state, action: PayloadAction<Recipe>) => {
+      const incoming: Recipe = {
+        ...action.payload,
+        isCustom: true,
+        ownerId: action.payload.ownerId || state.currentUser?.id,
+      };
+      const filtered = (state.customRecipes || []).filter((r) => r.id !== incoming.id);
+      state.customRecipes = [incoming, ...filtered];
+      state.recipe = incoming;
+      state.targetYield = incoming.baseYield || 4;
+      state.ingredientOverrides = {};
+      state.ratioMismatches = [];
+      state.completedStepIds = {};
+    },
+
+    /**
+     * Delete a custom recipe from the active user's workspace
+     */
+    deleteCustomRecipe: (state, action: PayloadAction<string>) => {
+      state.customRecipes = (state.customRecipes || []).filter((r) => r.id !== action.payload);
+      if (state.recipe?.id === action.payload) {
+        state.recipe = mockAdaiRecipe;
+        state.targetYield = mockAdaiRecipe.baseYield;
+        state.completedStepIds = {};
+        state.ingredientOverrides = {};
+        state.ratioMismatches = [];
+      }
+    },
+
+    /**
+     * Hydrate an isolated user workspace when signing in or switching tester profiles
+     */
+    hydrateUserWorkspace: (state, action: PayloadAction<Partial<RecipeState>>) => {
+      const next = action.payload;
+      state.currentUser = next.currentUser ?? state.currentUser;
+      state.customRecipes = next.customRecipes ?? [];
+      state.favorites = next.favorites ?? [];
+      state.recipeNotes = next.recipeNotes ?? {};
+      state.userPantryIngredientIds = next.userPantryIngredientIds ?? [];
+      state.recipeTries = next.recipeTries ?? {};
+      state.customCollections = next.customCollections ?? {};
+      state.completedStepIds = next.completedStepIds ?? {};
+      state.ingredientOverrides = next.ingredientOverrides ?? {};
+      state.ratioMismatches = next.ratioMismatches ?? [];
+      state.recipe = next.recipe ?? mockAdaiRecipe;
+      state.targetYield = next.targetYield ?? (state.recipe?.baseYield || 4);
+      state.spiceToleranceMultiplier = next.spiceToleranceMultiplier ?? 1.0;
+      state.sweetToleranceMultiplier = next.sweetToleranceMultiplier ?? 1.0;
+      state.language = next.language ?? 'en';
+      state.unitSystem = next.unitSystem ?? 'metric';
+      state.activeTimers = next.activeTimers ?? {};
+    },
   },
 });
 
@@ -553,6 +613,9 @@ export const {
   dismissGlobalTimer,
   tickGlobalTimers,
   setUnitSystem,
+  upsertCustomRecipe,
+  deleteCustomRecipe,
+  hydrateUserWorkspace,
 } = recipeSlice.actions;
 
 export default recipeSlice.reducer;

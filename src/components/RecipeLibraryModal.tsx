@@ -8,7 +8,7 @@ import { recipeLibrary } from '@/lib/mockRecipes';
 import { loadRecipe } from '@/store/recipeSlice';
 import { loadRecipeIntoEditor, resetEditorState } from '@/store/editorSlice';
 import { RootState } from '@/store/store';
-import { formatTime } from '@/lib/utils';
+import { formatTime, getCombinedRecipes } from '@/lib/utils';
 
 interface RecipeLibraryModalProps {
   isOpen: boolean;
@@ -19,12 +19,18 @@ export default function RecipeLibraryModal({ isOpen, onClose }: RecipeLibraryMod
   const router = useRouter();
   const dispatch = useDispatch();
   const activeRecipe = useSelector((state: RootState) => state.recipe.recipe);
+  const customRecipes = useSelector((state: RootState) => state.recipe.customRecipes);
   const [searchQuery, setSearchQuery] = useState('');
 
+  const allRecipes = useMemo(
+    () => getCombinedRecipes(customRecipes, recipeLibrary),
+    [customRecipes]
+  );
+
   const filteredRecipes = useMemo(() => {
-    if (!searchQuery.trim()) return recipeLibrary;
+    if (!searchQuery.trim()) return allRecipes;
     const q = searchQuery.toLowerCase();
-    return recipeLibrary.filter(
+    return allRecipes.filter(
       r =>
         r.name.toLowerCase().includes(q) ||
         r.versionHistory?.[0]?.versionName.toLowerCase().includes(q) ||
@@ -35,7 +41,7 @@ export default function RecipeLibraryModal({ isOpen, onClose }: RecipeLibraryMod
             i.translations.some(t => t.name.toLowerCase().includes(q))
         )
     );
-  }, [searchQuery]);
+  }, [searchQuery, allRecipes]);
 
   if (!isOpen) return null;
 
@@ -65,8 +71,8 @@ export default function RecipeLibraryModal({ isOpen, onClose }: RecipeLibraryMod
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-[fadeIn_150ms_ease-out]">
-      <div className="bg-[#181818] border border-border-subtle rounded-2xl w-full max-w-4xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md animate-[fadeIn_150ms_ease-out]">
+      <div className="bg-[#181818] border border-white/10 rounded-2xl w-full max-w-4xl max-h-[88dvh] sm:max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
         {/* Header */}
         <div className="p-6 border-b border-border-subtle flex items-center justify-between bg-card-bg">
           <div className="flex items-center gap-3">
@@ -128,11 +134,18 @@ export default function RecipeLibraryModal({ isOpen, onClose }: RecipeLibraryMod
                 <div className="space-y-3">
                   <div className="flex items-start justify-between gap-2">
                     <h3 className="text-base font-bold text-foreground leading-snug">{r.name}</h3>
-                    {isActive && (
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-accent text-background uppercase tracking-wider">
-                        Active
-                      </span>
-                    )}
+                    <div className="flex items-center gap-1 shrink-0">
+                      {r.isCustom && (
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+                          My Recipe
+                        </span>
+                      )}
+                      {isActive && (
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-accent text-background uppercase tracking-wider">
+                          Active
+                        </span>
+                      )}
+                    </div>
                   </div>
 
                   <p className="text-xs text-text-muted line-clamp-1">

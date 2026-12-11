@@ -118,6 +118,19 @@ describe('Dashboard UI Shell — Story 5: Yield Input', () => {
     fireEvent.change(yieldInput, { target: { value: '0' } });
     expect(yieldInput).toHaveValue(4);
   });
+
+  it('adjusts yield via mobile - and + stepper buttons without dropping below 1', () => {
+    renderWithRedux(<Home />);
+    const yieldInput = screen.getByRole('spinbutton', { name: /servings/i });
+    const increaseBtn = screen.getByRole('button', { name: /increase yield/i });
+    const decreaseBtn = screen.getByRole('button', { name: /decrease yield/i });
+
+    fireEvent.click(increaseBtn);
+    expect(yieldInput).toHaveValue(5);
+
+    fireEvent.click(decreaseBtn);
+    expect(yieldInput).toHaveValue(4);
+  });
 });
 
 // ─────────────────────────────────────────────

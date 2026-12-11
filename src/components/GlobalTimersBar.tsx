@@ -63,7 +63,7 @@ export default function GlobalTimersBar() {
   return (
     <aside
       aria-label="Active Kitchen Timers"
-      className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 w-full max-w-4xl px-4 animate-[slideUp_200ms_ease-out]"
+      className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] md:bottom-4 left-1/2 -translate-x-1/2 z-50 w-full max-w-4xl px-3 sm:px-4 animate-[slideUp_200ms_ease-out]"
     >
       <div className="bg-[#141519]/95 backdrop-blur-2xl border border-white/10 shadow-[0_12px_40px_rgba(0,0,0,0.6)] rounded-2xl p-3.5 sm:p-4 text-foreground ring-1 ring-white/10">
         {/* Header summary */}

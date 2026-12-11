@@ -70,8 +70,8 @@ export default function TamilVoiceNoteModal({ isOpen, onClose }: TamilVoiceNoteM
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-[fadeIn_150ms_ease-out]">
-      <div className="bg-[#181818] border border-border-subtle rounded-2xl w-full max-w-3xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md animate-[fadeIn_150ms_ease-out]">
+      <div className="bg-[#181818] border border-border-subtle rounded-2xl w-full max-w-3xl max-h-[88dvh] sm:max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
         {/* Modal Header */}
         <div className="p-6 border-b border-border-subtle flex items-center justify-between bg-card-bg">
           <div className="flex items-center gap-3">

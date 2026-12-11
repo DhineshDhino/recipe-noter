@@ -749,15 +749,15 @@ export default function Home() {
       {/* Header */}
       <header className="space-y-5 border-b border-white/[0.08] pb-6">
         {/* Breadcrumbs & Status */}
-        <div className="flex items-center justify-between text-xs text-text-muted">
-          <div className="flex items-center gap-2">
-            <span>🍳 What 2 Cook</span>
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-text-muted">
+          <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+            <span className="hidden sm:inline">🍳 What 2 Cook</span>
+            <span className="hidden sm:inline text-white/20">/</span>
+            <span className="text-accent font-semibold shrink-0">📖 Cook Mode</span>
             <span className="text-white/20">/</span>
-            <span className="text-accent font-semibold">📖 Cook Mode</span>
-            <span className="text-white/20">/</span>
-            <span className="text-foreground font-medium truncate max-w-[200px]">{recipe.name}</span>
+            <span className="text-foreground font-medium truncate max-w-[160px] sm:max-w-[200px]">{recipe.name}</span>
           </div>
-          <div className="flex items-center gap-2 bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-0.5 rounded-full">
+          <div className="flex items-center gap-2 bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-0.5 rounded-full shrink-0">
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
             <span className="text-emerald-400 font-mono text-[11px] font-semibold">Stove-side Active</span>
           </div>
@@ -796,7 +796,7 @@ export default function Home() {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
             {/* Story 74: Print Recipe Button */}
             <button
               id="print-recipe-btn"
@@ -804,7 +804,7 @@ export default function Home() {
               onClick={() => {
                 if (typeof window !== 'undefined') window.print();
               }}
-              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-card-bg/90 border border-white/[0.08] hover:border-accent/40 text-foreground text-xs font-semibold transition-all cursor-pointer shadow-xs"
+              className="min-h-[42px] flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl bg-card-bg/90 border border-white/[0.08] hover:border-accent/40 text-foreground text-xs font-semibold transition-all cursor-pointer shadow-xs"
               title="Print ink-friendly recipe card or export to PDF"
             >
               <span>🖨️</span>
@@ -815,7 +815,7 @@ export default function Home() {
             <button
               type="button"
               onClick={() => setIsGroceryModalOpen(true)}
-              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-card-bg/90 border border-white/[0.08] hover:border-accent/40 text-foreground text-xs font-semibold transition-all cursor-pointer shadow-xs"
+              className="min-h-[42px] flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl bg-card-bg/90 border border-white/[0.08] hover:border-accent/40 text-foreground text-xs font-semibold transition-all cursor-pointer shadow-xs"
               title="Open smart grocery list for this recipe"
             >
               <span>🛒</span>
@@ -825,7 +825,7 @@ export default function Home() {
             <button
               id="focus-mode-btn"
               onClick={() => setIsGuidedModeOpen(true)}
-              className="flex items-center gap-2 px-4 py-2 rounded-xl bg-accent text-background font-black text-xs hover:bg-accent/85 transition-all shadow-[0_0_15px_rgba(255,109,0,0.35)] hover:scale-105 active:scale-95 cursor-pointer"
+              className="min-h-[42px] flex items-center gap-2 px-4 py-2 rounded-xl bg-accent text-background font-black text-xs hover:bg-accent/85 transition-all shadow-[0_0_15px_rgba(255,109,0,0.35)] hover:scale-105 active:scale-95 cursor-pointer"
               title="Open Step-by-Step Focus Mode"
             >
               <span>🎯</span>
@@ -834,7 +834,7 @@ export default function Home() {
             <Link
               href="/editor"
               onClick={handleEditInNoter}
-              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-accent/15 text-accent border border-accent/40 hover:bg-accent/25 text-xs font-bold transition-all shadow-xs"
+              className="min-h-[42px] flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-accent/15 text-accent border border-accent/40 hover:bg-accent/25 text-xs font-bold transition-all shadow-xs"
             >
               <span>📝</span>
               <span>Edit in Noter</span>
@@ -844,31 +844,48 @@ export default function Home() {
 
         {/* Global Recipe Controls */}
         <div className="flex flex-wrap gap-x-6 gap-y-3 items-center justify-between">
-          <div className="flex flex-wrap gap-3 items-center">
-            {/* Servings input */}
-            <div className="flex items-center gap-2 bg-card-bg/90 border border-white/[0.08] rounded-xl px-3.5 py-1.5 focus-within:border-accent transition-all shadow-xs">
-              <label htmlFor="yield-input" className="text-text-muted text-sm font-medium whitespace-nowrap">
+          <div className="flex flex-wrap gap-2.5 sm:gap-3 items-center w-full sm:w-auto">
+            {/* Servings input with thumb-friendly -/+ steppers */}
+            <div className="flex items-center gap-1.5 bg-card-bg/90 border border-white/[0.08] rounded-xl px-3 py-1.5 focus-within:border-accent transition-all shadow-xs min-h-[42px]">
+              <label htmlFor="yield-input" className="text-text-muted text-sm font-medium whitespace-nowrap mr-1">
                 Servings
               </label>
+              <button
+                type="button"
+                aria-label="Decrease yield"
+                disabled={targetYield <= 1}
+                onClick={() => dispatch(setTargetYield(Math.max(1, targetYield - 1)))}
+                className="w-8 h-8 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] disabled:opacity-35 text-foreground font-bold text-sm flex items-center justify-center cursor-pointer"
+              >
+                −
+              </button>
               <input
                 id="yield-input"
                 type="number"
                 min={1}
                 value={targetYield}
                 onChange={handleYieldChange}
-                className="w-14 bg-transparent text-accent font-bold text-lg text-center outline-none tabular-nums [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                className="w-12 bg-transparent text-accent font-bold text-lg text-center outline-none tabular-nums [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
               />
+              <button
+                type="button"
+                aria-label="Increase yield"
+                onClick={() => dispatch(setTargetYield(targetYield + 1))}
+                className="w-8 h-8 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] text-foreground font-bold text-sm flex items-center justify-center cursor-pointer"
+              >
+                +
+              </button>
               {targetYield !== baseYield && (
-                <span className="text-[10px] text-text-muted font-mono">(base: {baseYield})</span>
+                <span className="text-[10px] text-text-muted font-mono ml-1">(base: {baseYield})</span>
               )}
             </div>
 
             {/* Story 70: Unit System Toggle */}
-            <div className="flex items-center bg-card-bg/90 border border-white/[0.08] rounded-xl p-1 text-xs font-semibold shadow-xs">
+            <div className="flex items-center bg-card-bg/90 border border-white/[0.08] rounded-xl p-1 text-xs font-semibold shadow-xs min-h-[42px]">
               <button
                 type="button"
                 onClick={() => dispatch(setUnitSystem('metric'))}
-                className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                className={`min-h-[34px] px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                   unitSystem === 'metric'
                     ? 'bg-accent text-background shadow-xs'
                     : 'text-text-muted hover:text-foreground'
@@ -880,7 +897,7 @@ export default function Home() {
               <button
                 type="button"
                 onClick={() => dispatch(setUnitSystem('us_customary'))}
-                className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                className={`min-h-[34px] px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                   unitSystem === 'us_customary'
                     ? 'bg-accent text-background shadow-xs'
                     : 'text-text-muted hover:text-foreground'
@@ -892,7 +909,7 @@ export default function Home() {
             </div>
 
             {/* Total time breakdown */}
-            <div className="flex items-center gap-2.5 bg-card-bg/90 border border-white/[0.08] rounded-xl px-3.5 py-2 text-xs sm:text-sm shadow-xs">
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 bg-card-bg/90 border border-white/[0.08] rounded-xl px-3.5 py-2 text-xs sm:text-sm shadow-xs min-h-[42px]">
               <span className="text-foreground font-semibold">Total: {formatTime(totalTime)}</span>
               <span className="text-white/20">|</span>
               <span className="text-text-muted">
@@ -988,7 +1005,7 @@ export default function Home() {
                     {Math.round(spiceToleranceMultiplier * 100)}%
                   </span>
                 </div>
-                <div className="flex gap-1">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   {[
                     { label: 'Mild (50%)', val: 0.5 },
                     { label: 'Normal (100%)', val: 1.0 },
@@ -998,7 +1015,7 @@ export default function Home() {
                     <button
                       key={lvl.val}
                       onClick={() => dispatch(setSpiceTolerance(lvl.val))}
-                      className={`flex-1 py-1 text-[11px] rounded font-medium border transition-colors ${
+                      className={`min-h-[40px] py-1.5 px-2 text-[11px] rounded-lg font-medium border transition-colors ${
                         spiceToleranceMultiplier === lvl.val
                           ? 'bg-red-500 text-white border-red-500 font-bold'
                           : 'bg-card-bg text-text-muted border-border-subtle hover:text-foreground'
@@ -1020,7 +1037,7 @@ export default function Home() {
                     {Math.round(sweetToleranceMultiplier * 100)}%
                   </span>
                 </div>
-                <div className="flex gap-1">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   {[
                     { label: 'Low (50%)', val: 0.5 },
                     { label: 'Normal (100%)', val: 1.0 },
@@ -1030,7 +1047,7 @@ export default function Home() {
                     <button
                       key={lvl.val}
                       onClick={() => dispatch(setSweetTolerance(lvl.val))}
-                      className={`flex-1 py-1 text-[11px] rounded font-medium border transition-colors ${
+                      className={`min-h-[40px] py-1.5 px-2 text-[11px] rounded-lg font-medium border transition-colors ${
                         sweetToleranceMultiplier === lvl.val
                           ? 'bg-amber-500 text-white border-amber-500 font-bold'
                           : 'bg-card-bg text-text-muted border-border-subtle hover:text-foreground'

@@ -192,3 +192,29 @@ export const playTimerChime = () => {
     // AudioContext may be blocked by autoplay policies until user interaction, ignore silently
   }
 };
+
+/**
+ * Merges user-authored custom recipes with the shared base recipe catalogue,
+ * prioritizing custom recipes first and deduplicating by recipe ID.
+ */
+export const getCombinedRecipes = (
+  customRecipes: Recipe[] = [],
+  baseLibrary: Recipe[] = []
+): Recipe[] => {
+  const seen = new Set<string>();
+  const merged: Recipe[] = [];
+
+  for (const r of customRecipes) {
+    if (r && r.id && !seen.has(r.id)) {
+      seen.add(r.id);
+      merged.push(r);
+    }
+  }
+  for (const r of baseLibrary) {
+    if (r && r.id && !seen.has(r.id)) {
+      seen.add(r.id);
+      merged.push(r);
+    }
+  }
+  return merged;
+};

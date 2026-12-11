@@ -2,7 +2,7 @@
 
 This document outlines the automated and manual test cases for the implementation backlog. Each section shows current status, automated coverage, and remaining manual/integration tests.
 
-**Current Test Suite:** `80 tests passing` across 3 suites (as of Story 6 completion).
+**Verification Command:** Run `npx jest` to execute the full automated unit & component test suite (100% pass rate required before completing any story). *(Tables below capture historical Story 1–6 traceability plus planned Initiative 16 cloud/mobile verification.)*
 
 ---
 
@@ -136,10 +136,33 @@ This document outlines the automated and manual test cases for the implementatio
 
 ---
 
-## ⏳ Epic 5: Backend & Database Integration (Stories 15–16)
+## ⏳ Epic 5 & Initiative 16: Cloud Persistence & Backend Integration (Stories 79–82)
 | Test ID | Description | Type |
 |---|---|---|
-| TC-BE-01 | MongoDB seed script connects and inserts without validation errors | ⏳ Planned |
-| TC-BE-02 | `GET /api/recipes` returns HTTP 200 + valid JSON array | ⏳ Planned |
-| TC-BE-03 | `POST /api/recipes` creates and persists a new recipe | ⏳ Planned |
-| TC-BE-04 | Redux async thunk fetches live data and replaces mock state | ⏳ Planned |
+| TC-BE-01 | Firestore seed helper populates `recipeLibrary` idempotently when collection is empty | ⏳ Planned |
+| TC-BE-02 | `GET /api/recipes` returns HTTP 200 + valid JSON array (Firestore or mock fallback) | ⏳ Planned |
+| TC-BE-03 | `POST /api/recipes` validates auth guard, creates, and persists a new recipe | ⏳ Planned |
+| TC-BE-04 | Redux sync hydrates live user pantry, notes, tries, and recipes from Firestore + IndexedDB | ⏳ Planned |
+
+---
+
+## ⏳ Initiative 16: Free Mobile Cloud Stack & Voice AI Lab (Epics 40–45, Stories 77–88)
+
+| Test ID | Story | Description | Target Test File | Status |
+|---|---|---|---|---|
+| TC-CLD-01 | 77 | `manifest.ts` exports `standalone`, `#0E0F12` colors, and `192`/`512`/maskable icons | `src/app/manifest.test.ts` | ⏳ Planned |
+| TC-CLD-02 | 78 | `useNetworkStatus` updates on `online`/`offline` events; `AppNavbar` shows offline pill | `src/lib/useNetworkStatus.test.ts` | ⏳ Planned |
+| TC-CLD-03 | 79 | `env.ts` reports capability flags and degrades cleanly when cloud keys are unset | `src/lib/env.test.ts` | ⏳ Planned |
+| TC-CLD-04 | 79 | `GET /api/health` returns `{ ok: true }` without leaking server secret values | `src/app/api/health/route.test.ts` | ⏳ Planned |
+| TC-CLD-05 | 80 | `authGuard` rejects missing/invalid Bearer tokens (`401`) and non-allowlisted emails (`403`) | `src/lib/firebase/authGuard.test.ts` | ⏳ Planned |
+| TC-CLD-06 | 80 | `UserProfileModal` triggers Firebase Google Sign-In/Out and updates `recipeSlice.currentUser` | `src/components/UserProfileModal.test.tsx` | ⏳ Planned |
+| TC-CLD-07 | 81 | `firestoreService` syncs recipes, pantry, notes, collections, and tries with offline fallback | `src/lib/firebase/firestoreService.test.ts` | ⏳ Planned |
+| TC-CLD-08 | 82 | `firestoreService` & `firestore.rules` reject inline `data:image/` / `data:audio/` base64 payloads | `src/lib/firebase/firestoreService.test.ts` | ⏳ Planned |
+| TC-CLD-09 | 83 | `imageCompression.ts` resizes photos `<=1600px` and outputs `<300 KB` WebP blobs | `src/lib/imageCompression.test.ts` | ⏳ Planned |
+| TC-CLD-10 | 83 | `POST /api/media/sign-cloudinary` returns signed upload payload for allowlisted chef only | `src/app/api/media/sign-cloudinary/route.test.ts` | ⏳ Planned |
+| TC-CLD-11 | 84 | `useVoiceRecorder` selects `audio/mp4` (iOS) or `audio/webm` (Chrome) and enforces 3m cap | `src/lib/useVoiceRecorder.test.ts` | ⏳ Planned |
+| TC-CLD-12 | 84 | `/api/ai/voice-to-recipe` calls Gemini 2.5 Flash, falls back to Groq on `429`, and sanitizes `Recipe` JSON | `src/app/api/ai/voice-to-recipe/route.test.ts` | ⏳ Planned |
+| TC-CLD-13 | 85 | `POST /api/audio/upload` stores `.webm`/`.m4a` clips to Vercel Blob (`<=5 MB`) for allowlisted users | `src/app/api/audio/upload/route.test.ts` | ⏳ Planned |
+| TC-CLD-14 | 86 | `convertCulinaryTranscript()` normalizes Tanglish dialects & Tamil kitchen units (`aazhakku`, `tumbler`, `sittigai`) | `src/lib/ai/culinaryWordConverter.test.ts` | ⏳ Planned |
+| TC-CLD-15 | 87 | `POST /api/ai/benchmark` executes all 3 combos (`gemini-direct`, `groq-lexicon-llama`, `sarvam-lexicon-gemini`) with telemetry | `src/app/api/ai/benchmark/route.test.ts` | ⏳ Planned |
+| TC-CLD-16 | 88 | `computeWerAndCer()` & `/voice-lab` blind rating persist scores, ground-truth diffs & reveal winner | `src/lib/ai/benchmarkMetrics.test.ts` | ⏳ Planned |

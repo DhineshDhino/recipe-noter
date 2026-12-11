@@ -93,9 +93,15 @@ All badges and tags must render **inline** alongside their associated text — n
 * High-visibility gradient sliders (dark → Stove-Flame Orange).
 * An illuminated "thumb" that glows when active.
 
-### 4.10 Timers (Story 9 — Planned)
+### 4.10 Timers (Story 9 & 69)
 * Neon/glowing circular progress rings.
 * "Start Timer" button visible only on steps with a defined duration.
+
+### 4.11 Mobile PWA, Safe Areas & Cloud Sync Indicators (Initiative 16 — Planned)
+* **Standalone PWA Viewport:** Manifest `theme_color` and `background_color` strictly match `#0E0F12` so iOS/Android status bars blend seamlessly into the obsidian canvas.
+* **Notch & Home-Indicator Safe Areas:** Sticky `AppNavbar` and floating `GlobalTimersBar` incorporate `env(safe-area-inset-top)` and `env(safe-area-inset-bottom)` padding so interactive controls retain `>= 44×44px` clearance on edge-to-edge mobile screens.
+* **Sync & Offline Status Pill:** Subtle `rounded-full` header indicator showing `☁️ Synced` (muted emerald/grey) vs `📡 Offline — Saved Locally` (amber `#F59E0B` subtle tint) without obscuring recipe steps.
+* **Mobile Camera Upload States:** Photo capture triggers in `MediaPoolManager` and `RecipeTryModal` use `rounded-xl` `#262730` buttons with `#FF6D00` accent progress bars during client-side WebP compression and Cloudinary upload.
 
 ---
 

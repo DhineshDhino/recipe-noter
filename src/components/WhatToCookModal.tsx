@@ -15,7 +15,7 @@ import {
   PantryMatchResult,
   cornerStoreStaples,
 } from '@/lib/recommendationEngine';
-import { formatIngredientName, formatTime } from '@/lib/utils';
+import { formatIngredientName, formatTime, getCombinedRecipes } from '@/lib/utils';
 import GuidedCookingModal from './GuidedCookingModal';
 
 interface WhatToCookModalProps {
@@ -31,6 +31,12 @@ export default function WhatToCookModal({ isOpen, onClose }: WhatToCookModalProp
   const targetYield = useSelector((state: RootState) => state.recipe.targetYield);
   const favorites = useSelector((state: RootState) => state.recipe.favorites);
   const userPantryIds = useSelector((state: RootState) => state.recipe.userPantryIngredientIds || []);
+  const customRecipes = useSelector((state: RootState) => state.recipe.customRecipes);
+
+  const allRecipes = useMemo(
+    () => getCombinedRecipes(customRecipes, recipeLibrary),
+    [customRecipes]
+  );
 
   const [activeMealSlot, setActiveMealSlot] = useState<MealSlot | 'all'>('all');
   const [maxTotalTime, setMaxTotalTime] = useState<number | null>(null);
@@ -56,7 +62,7 @@ export default function WhatToCookModal({ isOpen, onClose }: WhatToCookModalProp
   // Aggregate all master ingredients across library for pantry selector
   const allMasterIngredients = useMemo(() => {
     const map = new Map<string, { id: string; defaultName: string; category: string }>();
-    recipeLibrary.forEach(r => {
+    allRecipes.forEach(r => {
       r.masterIngredients?.forEach(m => {
         if (!map.has(m.id)) {
           let category = '🌾 Grains & Pulses';
@@ -75,11 +81,11 @@ export default function WhatToCookModal({ isOpen, onClose }: WhatToCookModalProp
       });
     });
     return Array.from(map.values());
-  }, []);
+  }, [allRecipes]);
 
   // Filter and rank recipes
   const rankedResults: PantryMatchResult[] = useMemo(() => {
-    return filterAndRankRecipes(recipeLibrary, {
+    return filterAndRankRecipes(allRecipes, {
       mealSlot: activeMealSlot,
       maxTotalTime,
       zeroRestTime,
@@ -92,6 +98,7 @@ export default function WhatToCookModal({ isOpen, onClose }: WhatToCookModalProp
       userSavedRecipeIds: favorites,
     });
   }, [
+    allRecipes,
     activeMealSlot,
     maxTotalTime,
     zeroRestTime,
@@ -136,8 +143,8 @@ export default function WhatToCookModal({ isOpen, onClose }: WhatToCookModalProp
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/85 backdrop-blur-md animate-[fadeIn_150ms_ease-out]">
-      <div className="bg-[#141519]/95 backdrop-blur-2xl border border-white/10 rounded-2xl w-full max-w-5xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden ring-1 ring-white/10">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-6 bg-black/85 backdrop-blur-md animate-[fadeIn_150ms_ease-out]">
+      <div className="bg-[#141519]/95 backdrop-blur-2xl border border-white/10 rounded-2xl w-full max-w-5xl max-h-[88dvh] sm:max-h-[92vh] flex flex-col shadow-2xl overflow-hidden ring-1 ring-white/10">
         {/* Header */}
         <div className="p-5 border-b border-white/[0.08] bg-card-bg/60 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">

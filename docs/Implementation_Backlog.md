@@ -2,6 +2,8 @@
 
 This document breaks down the Modular Recipe System into a comprehensive, long-term product roadmap using a strict Agile hierarchy: **Initiative -> Epic -> Feature -> Story -> Task**.
 
+> 📌 **Current Execution State & Branch Handoff:** Check [docs/SESSION_HANDOFF.md](./SESSION_HANDOFF.md) for active branch (`feature/mobile-pwa-phone-mvp`), live `375×812` Chrome verification details, and exact continuation steps across agents.
+
 Every story is rated in terms of **[NECESSARY - MVP]** (critical for a complete, fully usable standalone MVP) versus **[FANCY - POST-MVP]** (enhanced AI/automation, advanced UI aids, or heavy infrastructure).
 
 ### 🗺️ Initiatives Overview & Status
@@ -21,7 +23,8 @@ Every story is rated in terms of **[NECESSARY - MVP]** (critical for a complete,
 | **Initiative 12** | Epics 29, 30 | 🌐 **Whole-Recipe Multilingual Localization & AI Translation Engine** | ⏳ `[PLANNED]` (Stories 55–58) |
 | **Initiative 13** | Epics 31, 32, 33 | 🎙️ **Live Voice Note Inference Engine & Async Kitchen Notifications** | ⏳ `[PLANNED]` (Stories 59–63) |
 | **Initiative 14** | Epics 34, 35 | 🍳 **Pro Culinary Stainless & Neon Orange Command Center UI (Experimental)** | ⏳ `[POST-MVP EXPERIMENT]` (Stories 64–67) |
-| **Initiative 15** | Epics 36, 37, 38, 39 | 🛠️ **Essential Stove-Side Kitchen Ergonomics & Utility Engine** | ✅ `[COMPLETED]` (Stories 68–75) |
+| **Initiative 15** | Epics 36, 37, 38, 39 | 🛠️ **Essential Stove-Side Kitchen Ergonomics & Utility Engine** | ✅ `[COMPLETED]` (Stories 68–75; Story 76 Planned) |
+| **Initiative 16** | Epics 40, 41, 42, 43, 44, 45 | 📱 **Free Mobile Cloud Stack & Voice AI Lab — Installable PWA, Vercel Hosting/Blob Audio Vault, Firebase Spark DB/Auth, Cloudinary & 3-Combo Voice Benchmarking** | ⏳ `[IN PROGRESS]` (Stories 77–79 & 80.1 Done; 80–88 Planned) |
 
 ---
 
@@ -796,6 +799,8 @@ Every story is rated in terms of **[NECESSARY - MVP]** (critical for a complete,
 # 🎙️ INITIATIVE 13: Live AI Voice Note Inference Engine & Async Kitchen Notifications
 **Goal:** Upgrade voice-to-recipe capabilities from simulated mock transcripts to a live local Whisper + LLaMA inference pipeline with background processing and browser completion notifications.
 
+> **Cloud & Mobile Deployment Note (See Initiative 16 / Epic 44):** Epics 31–32 describe an optional offline desktop Apple Silicon (`whisper.cpp` + `Ollama`) pipeline. For mobile and Vercel cloud deployments where `localhost` daemons are unreachable, the app uses **Story 84** (**Google Gemini 2.5 Flash Multimodal Audio API** as the primary \$0 cloud provider with **Groq Whisper/Llama** fallback).
+
 ## Epic 31: Full-Stack Live Audio Capture & Speech-to-Text Pipeline
 **Goal:** Capture live microphone audio and transcribe Tamil/Tanglish speech with high precision.
 
@@ -1104,6 +1109,237 @@ Every story is rated in terms of **[NECESSARY - MVP]** (critical for a complete,
 - Task 1: Build Redux persistence middleware in `src/store/store.ts` syncing `recipe` and `editor` state to `localStorage`.
 - Task 2: Add local storage migration and fallback guards.
 - Task 3: Write unit tests verifying hydration and store persistence.
+
+---
+
+# 📱 INITIATIVE 16: Free Mobile Cloud Stack — PWA, Vercel Hosting/Blob Audio Vault, Firebase Sync, Cloudinary Media & 3-Combo Voice AI Lab
+**Goal:** Enable anytime, anywhere stove-side usage and live multi-friend voice AI benchmarking at **\$0/month with zero credit card required and zero 7-day inactivity pauses**, pairing **Vercel Hobby** (Next.js 16 + HTTPS API routes + **Vercel Blob `1 GB` Audio Vault**), **Firebase Spark** (Firestore + Google Auth), **Cloudinary Free** (compressed WebP photo CDN), and a **3-Combination Voice-to-Recipe Benchmarking Lab (`/voice-lab`)**.
+
+> **Architecture Constraint Note:** Firebase App Hosting and Cloud Storage for Firebase both require upgrading to the pay-as-you-go Blaze plan (credit card mandatory), and Supabase free projects pause after 7 days of inactivity. Keeping hosting & audio storage on **Vercel Hobby + Vercel Blob (`1 GB`, zero pause)**, photos on **Cloudinary Free**, and database/auth on **Firebase Spark** keeps the entire stack 100% card-free and immune to 7-day pauses.
+
+## Epic 40: Installable Mobile PWA & Stove-Side Standalone Viewport
+**Goal:** Turn `What 2 Cook` into an installable iOS/Android Progressive Web App with notch-safe layouts and resilient offline app-shell caching.
+
+### Feature 40.1: Web App Manifest, Home-Screen Icons & Safe-Area Viewport
+#### Story 77: Installable Mobile PWA Manifest, Icons & iOS/Android Standalone Mode [MVP] ✅ [COMPLETED]
+**Description:** As a home cook using a phone beside the stove, I want to install `What 2 Cook` to my phone's Home Screen and launch it full-screen without browser chrome or notch overlap, so that it feels and behaves like a native kitchen app.
+**Acceptance Criteria (Gherkin):**
+- **Given** a mobile user visits the deployed HTTPS URL in iOS Safari or Android Chrome
+- **When** the browser reads `/manifest.webmanifest` and viewport metadata
+- **Then** the app exposes `display: "standalone"`, obsidian `#0E0F12` theme/background colors, and `192×192`, `512×512`, and maskable icons.
+- **And** launching from the Home Screen renders `AppNavbar` and `GlobalTimersBar` cleanly inside `env(safe-area-inset-top)` and `env(safe-area-inset-bottom)` without overlapping the notch or home bar.
+
+**Tasks:**
+- Task 1: Create `src/app/manifest.ts` returning Next.js `MetadataRoute.Manifest` configured for standalone obsidian styling.
+- Task 2: Add `192×192`, `512×512`, maskable, and Apple Touch icons under `public/icons/`.
+- Task 3: Export `viewport` (`viewportFit: 'cover'`, `themeColor: '#0E0F12'`) and `appleWebApp` metadata in `src/app/layout.tsx`, and add `env(safe-area-inset-*)` padding classes to `AppNavbar.tsx` and `GlobalTimersBar.tsx`.
+- Task 4: Write unit tests verifying manifest fields and safe-area layout rendering, then verify with `npx jest` and `npm run build`.
+
+### Feature 40.2: Offline App-Shell Caching & Network Status HUD
+#### Story 78: Service Worker App-Shell Cache & Mobile Offline Status Indicator [PERFORMANCE] ✅ [COMPLETED]
+**Description:** As a cook in a kitchen with spotty Wi-Fi, I want the app shell and cached recipes to load reliably offline and clearly show my sync state, so that my timers and recipe steps never break mid-cook.
+**Acceptance Criteria (Gherkin):**
+- **Given** the user has previously opened `What 2 Cook` on their mobile device
+- **When** the device loses internet connectivity (`navigator.onLine === false`)
+- **Then** the service worker serves the cached app shell and static assets so `/`, `/editor`, and `/what-to-cook` remain usable.
+- **And** `AppNavbar` displays a subtle, non-intrusive `📡 Offline — Saved Locally` indicator pill until connectivity returns.
+
+**Tasks:**
+- Task 1: Add lightweight `public/sw.js` app-shell service worker with versioned cache cleanup and safe registration in `StoreProvider.tsx` (guarded against SSR and Jest).
+- Task 2: Create `src/lib/useNetworkStatus.ts` hook tracking online/offline transitions.
+- Task 3: Render subtle sync/offline status badge (`☁️ Synced` vs `📡 Offline — Saved Locally`) in `src/components/AppNavbar.tsx`.
+- Task 4: Write unit tests in `src/lib/useNetworkStatus.test.ts` and `src/components/AppNavbar.test.tsx`.
+
+---
+
+## Epic 41: Zero-Cost Cloud Hosting & Secret Hygiene on Vercel Hobby
+**Goal:** Deploy Next.js 16 App Router and Route Handlers on Vercel Hobby HTTPS with strict server/client secret separation and graceful local fallbacks.
+
+### Feature 41.1: Vercel Hobby Next.js 16 Pipeline & Environment Configuration
+#### Story 79: Vercel Hobby Deployment Config, Remote Image Allowlist & Env Validation [MVP] ✅ [COMPLETED]
+**Description:** As the app owner, I want zero-config HTTPS deployment on Vercel Hobby with validated environment variables and remote image allowlists, so that mobile microphone APIs work securely and local tests run cleanly even without cloud keys.
+**Acceptance Criteria (Gherkin):**
+- **Given** the project is deployed to Vercel Hobby or cloned locally without `.env.local`
+- **When** server routes or image components initialize
+- **Then** `src/lib/env.ts` validates configured keys (`GEMINI_API_KEY`, `GROQ_API_KEY`, `CLOUDINARY_*`, `NEXT_PUBLIC_FIREBASE_*`, `ALLOWED_CHEF_EMAILS`) and falls back gracefully to local mock/storage mode when cloud keys are absent.
+- **And** `GET /api/health` returns `{ ok: true, mode }` without leaking any secret values.
+
+**Tasks:**
+- Task 1: Create `.env.example` documenting all required client (`NEXT_PUBLIC_*`) and server-only secrets.
+- Task 2: Build `src/lib/env.ts` capability flags (`isFirebaseConfigured`, `isCloudinaryConfigured`, `isGeminiConfigured`, `isGroqConfigured`).
+- Task 3: Update `next.config.ts` with `images.remotePatterns` for `res.cloudinary.com`, `images.unsplash.com`, and `lh3.googleusercontent.com`.
+- Task 4: Add `src/app/api/health/route.ts` and write unit tests in `src/lib/env.test.ts` and `src/app/api/health/route.test.ts`.
+
+---
+
+## Epic 42: Firebase Spark Free-Tier Authentication & Cloud Firestore Sync
+**Goal:** Synchronize recipes, pantry inventory, cooking notes, and try journals across laptop and mobile using the \$0 Firebase Spark plan with offline IndexedDB caching.
+
+### Feature 42.1: Firebase Google Sign-In, Simple Friend Tester Login & Chef Allowlist Guard
+#### Story 80.1: Simple Friend Tester Login, Isolated Per-User Workspaces & Phone UI Responsive Overhaul [MVP] ✅ [COMPLETED]
+**Description:** As the app owner testing with friends on mobile phones, I want a zero-friction simple login (Name + optional handle/4-digit PIN) where every user maintains strictly isolated recipes, pantry items, favorites, notes, collections, and drafts, paired with a thumb-friendly responsive phone UI.
+**Acceptance Criteria (Gherkin):**
+- **Given** a friend opens `UserProfileModal.tsx` on mobile and signs in with their name (and optional PIN)
+- **When** they create custom recipes, collections, favorites, or pantry edits and later switch back to another user
+- **Then** each user's workspace is saved and hydrated independently under `what2cook_user_workspace_v1:<uid>` without leaking data between users.
+- **And** phones (`360px–430px`) render a fixed bottom 5-tab navigation bar, mobile-safe switcher popover, `-`/`+` yield steppers, and non-clipping modals.
+
+**Tasks:**
+- Task 1: Add `customRecipes`, `upsertCustomRecipe`, `deleteCustomRecipe`, and `hydrateUserWorkspace` in `recipeSlice.ts` + `hydrateEditorWorkspace` in `editorSlice.ts`.
+- Task 2: Add per-user workspace isolation and device profile switching in `src/store/persistence.ts` and `src/components/UserProfileModal.tsx`.
+- Task 3: Overhaul responsive phone layouts across `AppNavbar.tsx`, `GlobalTimersBar.tsx`, `src/app/page.tsx`, `src/app/editor/page.tsx`, `GuidedCookingModal.tsx`, and modal sheets.
+- Task 4: Write unit tests in `persistence.test.ts`, `UserProfileModal.test.tsx`, and `page.test.tsx`, and verify with `npx jest` and `npm run build`.
+
+#### Story 80: Firebase Google OAuth Integration & Authorized Chef Allowlist [MVP] ⏳ [PLANNED]
+**Description:** As the chef-owner, I want real Google Sign-In powered by Firebase Auth and an email allowlist on AI/write routes, so that my personal recipes sync across devices while strangers cannot burn my free AI or storage quotas.
+**Acceptance Criteria (Gherkin):**
+- **Given** a user opens `UserProfileModal.tsx` on mobile or desktop
+- **When** the user clicks "Sign in with Google"
+- **Then** Firebase Auth completes OAuth sign-in and hydrates `currentUser` (`uid`, `name`, `email`, `avatar`, `isLoggedIn`) in `recipeSlice.ts`.
+- **And** protected server API routes (`/api/ai/*`, `/api/media/*`, write `/api/recipes*`) verify the Firebase ID token and reject non-allowlisted emails (`ALLOWED_CHEF_EMAILS`) with HTTP `403`.
+
+**Tasks:**
+- Task 1: Install `firebase` Web SDK and create `src/lib/firebase/client.ts` with singleton initialization guarded by `isFirebaseConfigured`.
+- Task 2: Connect Google Sign-In / Sign-Out actions in `UserProfileModal.tsx` and `src/store/recipeSlice.ts`.
+- Task 3: Create `src/lib/firebase/authGuard.ts` to validate `Authorization: Bearer <idToken>` and check `ALLOWED_CHEF_EMAILS` on server routes.
+- Task 4: Write unit tests with mocked Firebase Auth and token verification in `src/components/UserProfileModal.test.tsx` and `src/lib/firebase/authGuard.test.ts`.
+
+### Feature 42.2: Cloud Firestore Real-Time Sync & Offline IndexedDB Persistence
+#### Story 81: Cloud Firestore Sync for Recipes, Pantry, Notes, Collections & Try Journal [MVP] ⏳ [PLANNED]
+**Description:** As a cook switching between my desktop Studio and mobile phone in the kitchen, I want recipes, pantry chips, bookmarks, private notes, and try logs synced to Cloud Firestore with IndexedDB offline persistence, so nothing resets when serverless functions sleep.
+**Acceptance Criteria (Gherkin):**
+- **Given** an authenticated chef creates or edits a recipe in `/editor` or updates pantry/notes/tries in `/`
+- **When** the change is saved
+- **Then** `firestoreService.ts` persists the update to Cloud Firestore (`recipes/{recipeId}` and `users/{uid}`) and mirrors it locally via Firestore `persistentLocalCache` (`IndexedDB`).
+- **And** `/api/recipes` and `/api/recipes/[id]` read/write Firestore when configured instead of volatile in-memory `storedRecipes`, falling back cleanly to `mockRecipes` in offline/test mode.
+
+**Tasks:**
+- Task 1: Build `src/lib/firebase/firestoreService.ts` with `persistentLocalCache` + `persistentMultipleTabManager` and CRUD helpers for `recipes` and `users/{uid}` state.
+- Task 2: Add one-time idempotent seed helper to populate `recipeLibrary` from `src/lib/mockRecipes.ts` when the `recipes` collection is empty.
+- Task 3: Update `src/app/api/recipes/route.ts`, `src/app/api/recipes/[id]/route.ts`, and `src/app/api/recipes/[id]/comments/route.ts` to use Firestore when configured while keeping existing Jest fallback intact.
+- Task 4: Sync Redux mutations (`recipeSlice.ts`, `editorSlice.ts`) to Firestore and write unit tests in `src/lib/firebase/firestoreService.test.ts`.
+
+### Feature 42.3: Firestore Security Rules & Document Size Guardrails
+#### Story 82: Production Firestore Security Rules & 1 MiB Schema Guardrails [MVP] ⏳ [PLANNED]
+**Description:** As the application owner, I want strict Firestore Security Rules that isolate private user pantry/notes per `uid`, restrict recipe catalogue mutations to authorized chefs, and block oversized base64 blobs, so my free `1 GiB` Spark quota stays secure and healthy.
+**Acceptance Criteria (Gherkin):**
+- **Given** a client attempts to read or write Firestore documents
+- **When** an unauthenticated user or non-owner attempts to write `users/{uid}` or mutate `recipes/{recipeId}`
+- **Then** Firestore denies the request with `PERMISSION_DENIED`.
+- **And** any document write containing inline `data:image/` or `data:audio/` base64 strings is rejected to guarantee documents remain well below Firestore's `1 MiB` limit.
+
+**Tasks:**
+- Task 1: Delegate authoring of `firestore.rules` (and minimal `firebase.json` rules pointer) to the `firestore-rules-author` subagent following project security standards.
+- Task 2: Enforce `users/{uid}` owner-only read/write, public recipe catalogue reads, allowlisted chef writes, and no-base64 payload checks.
+- Task 3: Add client-side document size/base64 sanitization guard in `firestoreService.ts` and unit tests verifying rejection of oversized/base64 payloads.
+
+---
+
+## Epic 43: Free Cloud Media Pipeline — Mobile Camera Capture & Cloudinary CDN
+**Goal:** Replace heavy base64 strings with mobile-captured, client-compressed WebP images served over Cloudinary's free CDN.
+
+### Feature 43.1: Client-Side WebP Compression & Cloudinary Photo Pool Upload
+#### Story 83: Mobile Camera Capture, Client-Side WebP Compression & Cloudinary Upload [MVP] ⏳ [PLANNED]
+**Description:** As a recipe author snapping step photos on my phone while cooking, I want images automatically compressed to lightweight WebP files and uploaded to Cloudinary, so step photos load fast in the kitchen without bloating Firestore documents.
+**Acceptance Criteria (Gherkin):**
+- **Given** the user taps "Take Photo" or selects files in `MediaPoolManager.tsx` or `RecipeTryModal.tsx` on mobile
+- **When** a multi-megabyte phone photo is chosen
+- **Then** `imageCompression.ts` resizes it on an HTML5 `<canvas>` (max `1600px` dimension) and encodes a `<300 KB` WebP/JPEG blob before uploading via signed params from `POST /api/media/sign-cloudinary`.
+- **And** the resulting `https://res.cloudinary.com/...` URL is stored in `photoPool` / `StepImage` / `RecipeTry` instead of a base64 `data:` URI.
+
+**Tasks:**
+- Task 1: Create `src/lib/imageCompression.ts` pure canvas resize/compression utility with graceful fallback in JSDOM tests.
+- Task 2: Create `src/app/api/media/sign-cloudinary/route.ts` generating short-lived signed Cloudinary upload parameters gated by `authGuard`.
+- Task 3: Update `src/components/MediaPoolManager.tsx` and `src/components/RecipeTryModal.tsx` with mobile camera input (`accept="image/*" capture="environment"`), upload progress indicator, and URL persistence.
+- Task 4: Write unit tests in `src/lib/imageCompression.test.ts` and `src/app/api/media/sign-cloudinary/route.test.ts`.
+
+---
+
+## Epic 44: Free Cloud Multimodal AI — Gemini 2.5 Flash Voice-to-Recipe & Groq Fallback
+**Goal:** Power live Tamil & Tanglish voice-note-to-recipe extraction on mobile at \$0/month, optionally persisting raw audio clips in Vercel Blob (`1 GB` free) for benchmarking while keeping Firestore documents free of raw audio blobs.
+
+### Feature 44.1: Cross-Mobile MediaRecorder & Gemini Flash Multimodal Extraction
+#### Story 84: Mobile Voice Capture & Gemini 2.5 Flash Multimodal Tamil/Tanglish Recipe Extraction (with Groq Fallback) [MVP] ⏳ [PLANNED]
+**Description:** As a home cook recording a spoken Tamil or Tanglish recipe note on my phone, I want my audio transcribed into dual scripts and structured into modular `What 2 Cook` recipe blocks in one fast cloud step, with optional audio vault archival for R&D benchmarking, so I can load it straight into Studio for review.
+**Acceptance Criteria (Gherkin):**
+- **Given** the user opens `TamilVoiceNoteModal.tsx` on iOS Safari or Android Chrome and records up to 3 minutes of Tamil/Tanglish speech (or uploads an audio clip)
+- **When** the recording stops and is submitted to `POST /api/ai/voice-to-recipe`
+- **Then** the frontend selects a supported MIME type (`audio/mp4` on iOS Safari, `audio/webm;codecs=opus` on Chrome/Android) and never writes raw base64 audio into Firestore documents.
+- **And** if Vercel Blob audio archival is enabled (Story 85), the clip is stored in Vercel Blob (`audioUrl`) for replay/benchmarking; otherwise it streams transiently.
+- **And** the API invokes the active winning pipeline (default `Gemini 2.5 Flash`, falling back automatically to Groq `whisper-large-v3-turbo` + `llama-3.3-70b-versatile` on `429` or provider error) and returns validated `{ tamilTranscript, tanglishTranscript, confidence, provider, recipe }` matching `src/lib/types.ts`.
+
+**Tasks:**
+- Task 1: Build cross-browser `useVoiceRecorder` utility in `src/lib/useVoiceRecorder.ts` handling iOS Safari `audio/mp4` vs Chrome `audio/webm` MIME negotiation, 3-minute max duration cap, and mic permission error states.
+- Task 2: Create `src/lib/ai/voiceRecipeExtractor.ts` implementing Gemini 2.5 Flash structured multimodal audio-to-JSON extraction, Groq Whisper + Llama `429` fallback, and strict `Recipe` schema sanitization.
+- Task 3: Create `src/app/api/ai/voice-to-recipe/route.ts` gated by `authGuard` and a per-user cooldown rate limiter.
+- Task 4: Wire `src/components/TamilVoiceNoteModal.tsx` to real `useVoiceRecorder` + `/api/ai/voice-to-recipe` with provider status badge (`Gemini 2.5 Flash` / `Groq Fallback` / `Demo Mode`) and write unit tests in `src/lib/ai/voiceRecipeExtractor.test.ts`, `src/app/api/ai/voice-to-recipe/route.test.ts`, and `src/components/TamilVoiceNoteModal.test.tsx`.
+
+---
+
+## Epic 45: Live Voice AI Benchmarking Lab (`/voice-lab`), 3-Pipeline Evaluator & Tamil Culinary Word Converter
+**Goal:** Build an integrated, zero-pause live benchmarking arena inside `What 2 Cook` where the owner and friends record or replay real kitchen voice notes, compare 3 distinct STT + Tamil Culinary Word Converter + LLM pipelines side-by-side in blind tests, and promote the highest-scoring model to production.
+
+### Feature 45.1: Vercel Blob Raw Audio Vault (`1 GB` Free, Zero 7-Day Pause)
+#### Story 85: Vercel Blob Raw Audio Vault & Replayable Voice Corpus [MVP] ⏳ [PLANNED]
+**Description:** As the app owner iterating on speech decoders and word converters, I want raw mobile voice recordings (`.webm`/`.m4a`, ~360 KB/min) saved to Vercel Blob (`1 GB` free, zero 7-day inactivity pause) with metadata and an inline `<audio>` replay player, so every real accent recording can be re-tested across future decoders without asking friends to re-record.
+**Acceptance Criteria (Gherkin):**
+- **Given** a user records or uploads a Tamil/Tanglish voice note in `/voice-lab`
+- **When** the audio is submitted
+- **Then** the `.webm`/`.m4a` clip uploads to **Vercel Blob** (with graceful local fallback when `BLOB_READ_WRITE_TOKEN` is unset) and stores `{ id, audioUrl, mimeType, durationSec, speakerId, promptId, createdAt }` in Firestore/local storage.
+- **And** an embedded `<audio controls>` player allows instant replay and 1-tap **"Re-run on All 3 Combos"** against any archived clip.
+
+**Tasks:**
+- Task 1: Create `src/app/api/audio/upload/route.ts` storing `.webm`/`.m4a` clips via `@vercel/blob` (guarded by `authGuard` and `<= 5 MB` size cap).
+- Task 2: Add `VoiceRecordingMetadata` schema in `src/lib/types.ts` and metadata persistence in Firestore / `localStorage` fallback.
+- Task 3: Add replayable Audio Vault list with `<audio>` playback and re-benchmark trigger in `/voice-lab`.
+- Task 4: Write unit tests in `src/app/api/audio/upload/route.test.ts`.
+
+### Feature 45.2: Deterministic Tamil & Tanglish Culinary Word & Measure Converter
+#### Story 86: Tamil & Tanglish Culinary Word & Traditional Measure Converter [MVP] ⏳ [PLANNED]
+**Description:** As a recipe developer normalizing noisy speech-to-text output, I want a deterministic post-STT word & measure converter that maps spoken Tamil/Tanglish dialects and traditional South Indian units into canonical `What 2 Cook` ingredients and metric equivalents, so decoder errors are corrected systematically and benchmarked separately from raw STT.
+**Acceptance Criteria (Gherkin):**
+- **Given** raw transcript text from Whisper, Sarvam, or Gemini (e.g., *"2 aazhakku pacha arisi, 100g thoora parupu, 1 sittigai perungayam, karuveppilai"*)
+- **When** passed through `convertCulinaryTranscript()`
+- **Then** dialectal variants normalize to canonical Tamil/Tanglish + master ingredient IDs (`ing_raw_rice`, `ing_toor_dal`, `ing_asafoetida`, `ing_curry_leaves`) and traditional measures convert (`1 aazhakku -> 168 ml`, `1 ulakku -> 336 ml`, `1 tumbler -> 200 ml`, `1 sittigai -> 1 pinch`, `kai alavu -> 1 handful`).
+- **And** `/voice-lab` displays a **Raw Decoder Output vs. Word-Converter Normalized Diff** toggle so converter gains can be measured independently.
+
+**Tasks:**
+- Task 1: Create `src/lib/ai/culinaryWordConverter.ts` with dialect glossary, phonetic Tanglish-to-Tamil mappings, and traditional Tamil kitchen measure conversions.
+- Task 2: Integrate canonical ingredient ID matching against `cookingTerms.ts` and `conversions.ts`.
+- Task 3: Add Raw vs. Converter diff badge in `/voice-lab` and write comprehensive unit tests in `src/lib/ai/culinaryWordConverter.test.ts`.
+
+### Feature 45.3: 3-Combination Pipeline Runner & Shareable Tester Routes
+#### Story 87: 3-Combination Voice Pipeline Runner & Direct Path/Query Routing (`/voice-lab`) [MVP] ⏳ [PLANNED]
+**Description:** As the app owner testing with friends on phones, I want a dedicated `/voice-lab` route (and shareable query links `/voice-lab?combo=1|2|3|blind`) that executes 3 locked-in decoder + converter + LLM combinations on the same voice clip, while keeping the main cooking UI (`/`) completely uncluttered.
+**Acceptance Criteria (Gherkin):**
+- **Given** a friend opens `/voice-lab` (or a directed link such as `/voice-lab?combo=2` or `/voice-lab?mode=blind`) on mobile
+- **When** they record a freeform dish or pick a standardized 20-second prompt card (e.g. *Rasam*, *Filter Coffee*, *Adai*)
+- **Then** the backend `POST /api/ai/benchmark` runs the selected/blind pipelines in parallel across the 3 combinations:
+  - **Combo 1 (`gemini-direct`):** `Gemini 2.5 Flash` Multimodal Audio -> Tamil/Tanglish + `Recipe` JSON
+  - **Combo 2 (`groq-lexicon-llama`):** `Groq Whisper Large V3 Turbo` + `culinaryWordConverter` + `Llama 3.3 70B`
+  - **Combo 3 (`sarvam-lexicon-gemini`):** `Sarvam AI Saaras (Indic/Tanglish STT)` + `culinaryWordConverter` + `Gemini 2.5 Flash`
+- **And** returns normalized results with latency (`ms`), schema validity status, and graceful mock fallback if a provider key is omitted.
+
+**Tasks:**
+- Task 1: Build pluggable `VoicePipelineAdapter` registry in `src/lib/ai/benchmarkPipelines.ts` covering Combos 1, 2, and 3.
+- Task 2: Create `POST /api/ai/benchmark` (`src/app/api/ai/benchmark/route.ts`) running requested combos concurrently with `Promise.allSettled` and timing telemetry.
+- Task 3: Build mobile-first `/voice-lab` page (`src/app/voice-lab/page.tsx`) with prompt cards, query-param combo routing, and optional `"🧪 Voice AI Lab"` link inside `UserProfileModal.tsx`.
+- Task 4: Write unit tests in `src/lib/ai/benchmarkPipelines.test.ts` and `src/app/api/ai/benchmark/route.test.ts`.
+
+### Feature 45.4: Blind Human Rating, Ground-Truth Error Logging & Leaderboard
+#### Story 88: Blind Side-by-Side Rating, WER/CER Ground-Truth Logger & `/voice-lab/leaderboard` [MVP] ⏳ [PLANNED]
+**Description:** As the app owner choosing the most accurate Tamil/Tanglish voice stack, I want friends to rate anonymized Option A vs. Option B/C outputs, fix misheard words inline to log real Word/Character Error Rates (`WER`/`CER`), and inspect an aggregated leaderboard with batch replay across archived audio clips.
+**Acceptance Criteria (Gherkin):**
+- **Given** 2 or 3 pipeline outputs return for a voice recording in `/voice-lab`
+- **When** in blind mode, model names are hidden behind `Option A`, `Option B`, `Option C` until the user submits `1–5 ★` Word Accuracy, `1–5 ★` Ingredient/Quantity Accuracy, and picks a **Winner** (plus optional inline correction of misheard Tamil/Tanglish words)
+- **Then** the rating, computed `WER`/`CER` against the human-corrected transcript, and latency are persisted, model identities are revealed, and a 1-tap **"Open Winner in Studio (`/editor`)"** CTA lets the tester cook or edit their recipe right away.
+- **And** `/voice-lab/leaderboard` aggregates win %, average star ratings, latency, schema pass rate, and average `WER`/`CER` per combination, with a **"Batch Re-Run Vault Clips"** control.
+
+**Tasks:**
+- Task 1: Implement pure `computeWerAndCer(hypothesis, reference)` utility in `src/lib/ai/benchmarkMetrics.ts`.
+- Task 2: Build blind A/B/C rating cards, inline ground-truth correction editor, and reveal state in `/voice-lab`.
+- Task 3: Build `/voice-lab/leaderboard` (`src/app/voice-lab/leaderboard/page.tsx`) summarizing combo scores, error logs, and batch re-run controls over stored Vercel Blob recordings.
+- Task 4: Write unit tests in `src/lib/ai/benchmarkMetrics.test.ts` and `src/app/voice-lab/page.test.tsx`.
 
 
 

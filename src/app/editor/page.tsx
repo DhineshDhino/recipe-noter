@@ -57,7 +57,7 @@ import {
   EditableStep,
   EditableScopedIngredient,
 } from '@/store/editorSlice';
-import { loadRecipe } from '@/store/recipeSlice';
+import { loadRecipe, upsertCustomRecipe } from '@/store/recipeSlice';
 import { mockAdaiRecipe } from '@/lib/mockRecipe';
 import { formatIngredientName, formatTime, exportEditorToRecipe, calculateScaledQuantity } from '@/lib/utils';
 import { IngredientRegistry, StepImageStage, StepImage, PoolPhoto, MealSlot, DietaryCategory, RecipeDifficulty } from '@/lib/types';
@@ -92,15 +92,15 @@ const RecipeHeader = ({
 }) => (
   <header className="space-y-5 border-b border-white/[0.08] pb-6">
     {/* Breadcrumbs & Status */}
-    <div className="flex items-center justify-between text-xs text-text-muted">
-      <div className="flex items-center gap-2">
-        <span>🍳 What 2 Cook</span>
+    <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-text-muted">
+      <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+        <span className="hidden sm:inline">🍳 What 2 Cook</span>
+        <span className="hidden sm:inline text-white/20">/</span>
+        <span className="text-accent font-semibold shrink-0">📝 Noter Studio</span>
         <span className="text-white/20">/</span>
-        <span className="text-accent font-semibold">📝 Noter Studio</span>
-        <span className="text-white/20">/</span>
-        <span className="text-foreground font-medium truncate max-w-[200px]">{name || 'New Recipe'}</span>
+        <span className="text-foreground font-medium truncate max-w-[160px] sm:max-w-[200px]">{name || 'New Recipe'}</span>
       </div>
-      <div className="flex items-center gap-2 bg-amber-500/10 border border-amber-500/30 px-2.5 py-0.5 rounded-full">
+      <div className="flex items-center gap-2 bg-amber-500/10 border border-amber-500/30 px-2.5 py-0.5 rounded-full shrink-0">
         <span className="w-2 h-2 rounded-full bg-amber-400" />
         <span className="text-amber-300 font-mono text-[11px] font-semibold">Draft Mode</span>
       </div>
@@ -116,24 +116,24 @@ const RecipeHeader = ({
           <p className="text-xs text-text-muted">Modular recipe builder with phase-by-phase authoring</p>
         </div>
       </div>
-      <div className="flex items-center gap-2.5">
+      <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
         <button
           onClick={onPreview}
-          className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-card-bg/90 border border-white/[0.08] hover:border-accent/40 text-foreground text-xs font-semibold transition-all shadow-xs cursor-pointer"
+          className="min-h-[42px] flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-card-bg/90 border border-white/[0.08] hover:border-accent/40 text-foreground text-xs font-semibold transition-all shadow-xs cursor-pointer"
         >
           <span>👁️</span>
           <span>Live Preview</span>
         </button>
         <button
           onClick={onPublish}
-          className="flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-accent text-background font-bold text-xs hover:bg-accent/80 transition-all shadow-[0_0_15px_rgba(255,109,0,0.3)] hover:scale-105 active:scale-95 cursor-pointer"
+          className="min-h-[42px] flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-accent text-background font-bold text-xs hover:bg-accent/80 transition-all shadow-[0_0_15px_rgba(255,109,0,0.3)] hover:scale-105 active:scale-95 cursor-pointer"
         >
           <span>🚀</span>
           <span>Publish & Cook</span>
         </button>
         <Link
           href="/"
-          className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-card-bg/90 border border-white/[0.08] hover:border-accent/40 text-text-muted hover:text-foreground text-xs font-semibold transition-all shadow-xs"
+          className="min-h-[42px] flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-card-bg/90 border border-white/[0.08] hover:border-accent/40 text-text-muted hover:text-foreground text-xs font-semibold transition-all shadow-xs"
         >
           <span>📖</span>
           <span>Reader</span>
@@ -186,7 +186,7 @@ const PhaseTabBar = ({
   onSelect: (phase: PhaseKey) => void;
   stepCounts: Record<PhaseKey, number>;
 }) => (
-  <nav id="phase-tab-bar" className="flex gap-2" role="tablist" aria-label="Recipe phases">
+  <nav id="phase-tab-bar" className="grid grid-cols-2 sm:flex gap-2" role="tablist" aria-label="Recipe phases">
     {PHASES.map(phase => {
       const isActive = activePhase === phase.key;
       const count = stepCounts[phase.key];
@@ -199,7 +199,7 @@ const PhaseTabBar = ({
           aria-controls={`panel-${phase.key}`}
           onClick={() => onSelect(phase.key)}
           className={`
-            flex-1 flex items-center justify-center gap-2 px-4 py-3 rounded-2xl text-sm font-semibold
+            flex-1 flex items-center justify-center gap-1.5 sm:gap-2 min-h-[44px] px-3 sm:px-4 py-2.5 sm:py-3 rounded-2xl text-xs sm:text-sm font-semibold
             transition-all duration-200 cursor-pointer relative shadow-xs
             ${isActive
               ? 'bg-accent/15 text-accent border border-accent/50 shadow-[0_0_20px_rgba(255,109,0,0.15)] font-bold'
@@ -207,8 +207,8 @@ const PhaseTabBar = ({
             }
           `}
         >
-          <span className="text-lg">{phase.icon}</span>
-          <span className="hidden sm:inline">{phase.label}</span>
+          <span className="text-base sm:text-lg">{phase.icon}</span>
+          <span className="truncate">{phase.label}</span>
           {count > 0 && (
             <span className={`
               text-[10px] font-bold px-2 py-0.5 rounded-full min-w-[20px] text-center
@@ -2300,6 +2300,7 @@ export default function EditorPage() {
   const router = useRouter();
   const dispatch = useDispatch();
   const editorState = useSelector((state: RootState) => state.editor);
+  const currentUser = useSelector((state: RootState) => state.recipe?.currentUser);
   const {
     recipeName,
     baseYield,
@@ -2335,8 +2336,17 @@ export default function EditorPage() {
   const nextPhase = currentPhaseIndex < PHASES.length - 1 ? PHASES[currentPhaseIndex + 1] : null;
 
   const handlePublishToReader = () => {
-    const exported = exportEditorToRecipe(editorState);
-    dispatch(loadRecipe(exported));
+    const exported = exportEditorToRecipe({
+      ...editorState,
+      author: editorState.author || currentUser?.name || 'Chef',
+    });
+    const scopedRecipe = {
+      ...exported,
+      ownerId: currentUser?.id,
+      isCustom: true,
+    };
+    dispatch(upsertCustomRecipe(scopedRecipe));
+    dispatch(loadRecipe(scopedRecipe));
     router.push('/');
   };
 
@@ -2455,11 +2465,11 @@ export default function EditorPage() {
         )}
 
         {/* Wizard Navigation */}
-        <div className="flex items-center justify-between mt-6 pt-6 border-t border-border-subtle/50">
+        <div className="flex flex-wrap items-center justify-between gap-3 mt-6 pt-6 border-t border-border-subtle/50">
           {prevPhase ? (
             <button
               onClick={() => dispatch(setActivePhase(prevPhase.key))}
-              className="px-5 py-2.5 rounded-xl border border-border-subtle text-foreground text-sm font-semibold hover:border-accent/40 transition-colors"
+              className="min-h-[44px] px-4 sm:px-5 py-2.5 rounded-xl border border-border-subtle text-foreground text-xs sm:text-sm font-semibold hover:border-accent/40 transition-colors cursor-pointer"
             >
               ← Back to {prevPhase.label}
             </button>
@@ -2467,18 +2477,18 @@ export default function EditorPage() {
             <div />
           )}
 
-          <div className="flex gap-2">
+          <div className="flex gap-2 ml-auto">
             {nextPhase ? (
               <button
                 onClick={() => dispatch(setActivePhase(nextPhase.key))}
-                className="px-5 py-2.5 rounded-xl bg-accent text-background text-sm font-bold hover:bg-accent/80 transition-colors shadow-sm"
+                className="min-h-[44px] px-4 sm:px-5 py-2.5 rounded-xl bg-accent text-background text-xs sm:text-sm font-bold hover:bg-accent/80 transition-colors shadow-sm cursor-pointer"
               >
                 Next: {nextPhase.label} →
               </button>
             ) : (
               <button
                 onClick={handlePublishToReader}
-                className="px-6 py-2.5 rounded-xl bg-accent text-background text-sm font-bold hover:bg-accent/80 transition-colors shadow-lg animate-pulse"
+                className="min-h-[44px] px-5 sm:px-6 py-2.5 rounded-xl bg-accent text-background text-xs sm:text-sm font-bold hover:bg-accent/80 transition-colors shadow-lg animate-pulse cursor-pointer"
               >
                 🚀 Save & Open in Reader View
               </button>
