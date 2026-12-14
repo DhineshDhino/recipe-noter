@@ -136,7 +136,18 @@ interface ScopedIngredient {
 ---
 
 ## 6. Technology Stack
-* **Framework:** Next.js (Provides a robust foundation for both the frontend dashboard and backend REST API integration via Route Handlers).
-* **Database:** MongoDB via Mongoose (For robust schema validation and persistent storage of complex nested recipe objects).
-* **Styling:** Tailwind CSS (Enables rapid, highly-customizable styling to match the "Modern Chef" dark mode aesthetic).
-* **State Management:** Redux Toolkit (Handles the complex global state of the application, including the relational ratio scaling engine, block progress, and fetching data from the API).
+* **Framework:** Next.js 16 (App Router + Turbopack for frontend UI and server-side `/api/*` Route Handlers).
+* **Cloud Hosting (Planned — Initiative 16):** Vercel Hobby (`$0`, no credit card, automatic HTTPS for mobile mic, Web Speech API, and Screen Wake Lock).
+* **Database & Auth (Planned — Initiative 16):** Firebase Cloud Firestore + Firebase Google Authentication (`Spark` free tier — `1 GiB` storage, `50k` reads/day, `20k` writes/day, native `IndexedDB` offline persistence, never pauses), paired with local `localStorage` Redux persistence. *(Replaces earlier MongoDB/Mongoose draft; Firebase App Hosting & Cloud Storage for Firebase are avoided as both require Blaze billing cards.)*
+* **Media & Audio Storage (Planned — Initiative 16):** Cloudinary Free Tier (`res.cloudinary.com` WebP URLs via client-side `<300 KB` compression) + **Vercel Blob (`1 GB` free on Hobby, zero 7-day pause)** for storing raw `.webm`/`.m4a` voice clips during initial `/voice-lab` benchmarking.
+* **AI Extraction & Benchmarking (Planned — Initiative 16):** 3-combination `/voice-lab` evaluation pipeline comparing **Gemini 2.5 Flash Direct**, **Groq Whisper Large V3 Turbo + `culinaryWordConverter` + Llama 3.3 70B**, and **Sarvam AI Saaras + `culinaryWordConverter` + Gemini 2.5 Flash**.
+* **Styling:** Tailwind CSS v4 (Modern Chef multi-tier obsidian dark aesthetic).
+* **State Management:** Redux Toolkit (relational ratio scaling engine, timers, pantry, editor studio, and cloud/local hydration).
+
+---
+
+## 7. Mobile PWA & Zero-Cost Cloud Architecture (Initiative 16)
+* **Installable Mobile PWA:** `src/app/manifest.ts` + `public/sw.js` deliver standalone Home-Screen launch (`#0E0F12`), `env(safe-area-inset-*)` notch spacing, and offline app-shell caching.
+* **Firestore `1 MiB` Document Guardrail:** Base64 `data:image/` payloads are prohibited in persisted Firestore documents (`recipes/{recipeId}`, `users/{uid}`). Step and try photos are resized client-side via HTML5 `<canvas>` (`<=1600px`, `<300 KB` WebP) and uploaded directly to Cloudinary using short-lived signed parameters from `/api/media/sign-cloudinary`.
+* **Audio Vault & 3-Combo Voice Lab (`/voice-lab`):** Mobile `MediaRecorder` negotiates `audio/mp4` (iOS Safari) or `audio/webm;codecs=opus` (Android/Desktop Chrome), archives raw clips (~360 KB/min) in **Vercel Blob (`1 GB` free)** during initial R&D via `/api/audio/upload` (storing only `audioUrl` + metadata in Firestore), and evaluates 3 decoder + `culinaryWordConverter` + LLM pipelines via `/api/ai/benchmark` with blind ratings and `WER`/`CER` tracking.
+* **Security & Graceful Degradation:** Protected API routes verify Firebase ID tokens and `ALLOWED_CHEF_EMAILS`. Firestore access is enforced via `firestore.rules` (authored by `firestore-rules-author`). When cloud keys are unset locally or in Jest, the app degrades cleanly to `mockRecipes` and `localStorage`.

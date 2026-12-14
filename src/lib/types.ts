@@ -3,7 +3,7 @@ export type Unit = "g" | "ml" | "count" | string;
 export interface Version {
   versionName: string; // e.g., "Mom's Version", "Grandmom's Authentic"
   author?: string;
-  timestamp: Date;
+  timestamp: string; // ISO 8601 string — Date objects are non-serializable in Redux
 }
 
 export interface IngredientTranslation {
@@ -11,11 +11,21 @@ export interface IngredientTranslation {
   name: string;
 }
 
+export interface IngredientSubstitution {
+  name: string;
+  ratioNote?: string; // e.g., "1:1 equivalent" or "use 10% more water"
+}
+
 export interface IngredientRegistry {
   id: string;
   defaultName: string;
   translations: IngredientTranslation[];
+  substitutions?: IngredientSubstitution[];
 }
+
+export type MealSlot = 'breakfast' | 'lunch' | 'snack' | 'dinner' | 'late_night' | 'anytime';
+export type DietaryCategory = 'vegetarian' | 'vegan' | 'gluten_free' | 'jain' | 'high_protein';
+export type RecipeDifficulty = 'easy' | 'medium' | 'advanced';
 
 export interface Recipe {
   id: string;
@@ -29,6 +39,12 @@ export interface Recipe {
   passiveBlocks: ComponentBlock[]; // Waiting periods (e.g., marinating)
   cookBlocks: ComponentBlock[];
   pairings: string[];
+  photoPool?: PoolPhoto[];
+  mealSlots?: MealSlot[];
+  dietary?: DietaryCategory[];
+  difficulty?: RecipeDifficulty;
+  ownerId?: string;
+  isCustom?: boolean;
 }
 
 export interface RatioGroup {
@@ -48,6 +64,22 @@ export interface ComponentBlock {
   steps: AtomicStep[];
 }
 
+export type StepImageStage = 'while_cooking' | 'after_step';
+
+export interface StepImage {
+  id?: string;
+  url: string;
+  caption?: string;
+  stage: StepImageStage; // 'while_cooking' (During step execution) vs 'after_step' (Expected visual outcome)
+}
+
+export interface PoolPhoto {
+  id: string;
+  url: string;
+  caption?: string;
+  defaultStage?: StepImageStage;
+}
+
 export interface AtomicStep {
   text: string;
   duration?: {
@@ -59,6 +91,7 @@ export interface AtomicStep {
     precisionTemp?: number;
   };
   isCritical: boolean;
+  images?: StepImage[];
 }
 
 export interface ScopedIngredient {
@@ -66,6 +99,43 @@ export interface ScopedIngredient {
   quantity: number; // Base quantity anchored to baseYield
   unit: Unit; // Unit lives locally in the scope
   isOptional: boolean; // If true, fixed quantity + scaling warning
+  isCritical?: boolean; // If true, non-negotiable structural core ingredient (⚡)
   allowedSubstitutes?: string[]; // Array of ingredient IDs allowed as substitutes for this block
+  substitutions?: IngredientSubstitution[];
   tags: ("spice" | "sweet")[];
+}
+
+export interface RecipeTry {
+  id: string;
+  recipeId: string;
+  timestamp: string; // ISO 8601 string
+  yieldCooked: number;
+  tweaksSummary: string; // e.g., "Added +10g ginger, reduced chilli, cooked 2m longer"
+  tasteNotes: string; // e.g., "Very crispy edges, aromatic ginger finish"
+  rating: number; // 1 to 5 stars
+  photos?: string[];
+  authorId?: string;
+  authorName?: string;
+}
+
+export interface RecipeComment {
+  id: string;
+  recipeId: string;
+  authorId: string;
+  authorName: string;
+  authorAvatar?: string;
+  text: string;
+  timestamp: string;
+  likes: number;
+  parentCommentId?: string;
+}
+
+export interface UserProfile {
+  id: string;
+  name: string;
+  email: string;
+  avatar?: string;
+  isLoggedIn: boolean;
+  authMethod?: 'google' | 'simple';
+  pin?: string;
 }
