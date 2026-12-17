@@ -5,8 +5,8 @@
 ---
 
 ## 1. Git & Branch State (CRITICAL)
-- **Active Branch:** `main` (`c5ab15f` — merged `feature/mobile-pwa-phone-mvp` `b2bc4c8`).
-- **Working Tree Status:** `docs/SESSION_HANDOFF.md`, `package.json`, `package-lock.json` modified, plus untracked `firebase-app-config`. Always ask the user before `git commit` / `git push` (`AGENTS.md` Section 5.4).
+- **Active Branch:** `main` (`bddcf96` — pushed to `origin/main` and deployed to Vercel production `https://recipe-noter.vercel.app/`).
+- **Working Tree Status:** `docs/SESSION_HANDOFF.md` updated with live Vercel verification results (ask the user before `git commit` / `git push` per `AGENTS.md` Section 5.4).
 - **Note on `.env.example`:** `.env*` is ignored by `.gitignore`, so `.env.example` exists locally on disk as a template and is untracked in `git status`.
 
 ---
@@ -98,6 +98,16 @@
   - **Focus Mode (`🎯`) & Modals:** `Focus Mode`, `UserProfileModal` (`Priya` + PIN `1234` ↔ `Chef Dhinesh` workspace isolation), `Noter Studio` (`/editor` `2×2` phase tabs + publishing `Priya Rasam`), `Library` (`My Recipe` badge), `What to Cook` (modal + `/what-to-cook` route, **0 `#418` errors**), `Tamil AI`, `/api/health`, `/manifest.webmanifest`.
   - *(Remaining untested outside Chrome emulation: physical iOS/Android phone PWA install, Wake Lock, offline `sw.js`.)*
 - **Ready to Commit:** Awaiting explicit user approval to commit on `main` (`AGENTS.md` §5.4) and proceed to **Epic 45 (`/voice-lab`)**.
+
+### ✅ Update (2026-12-17, Live Vercel Production Verification — `bddcf96`):
+- **Committed & Pushed to `main` (`bddcf96`):** Moved `firebase-tools` to `devDependencies`, added `firebase-app-config` to `.gitignore`, synced `StepTimer` 2-way with `GlobalTimersBar` in `src/app/page.tsx`, and hashed local tester PINs (`hashTesterPin`) in `src/store/persistence.ts` & `src/components/UserProfileModal.tsx`.
+- **Vercel Deployment:** `dpl_4vbSvMvV7vEgF3Ezww3KJUyRszHu` (`READY`, production alias `https://recipe-noter.vercel.app/`).
+- **Live Chrome `375×812` (`375x812x2,mobile,touch`) on `https://recipe-noter.vercel.app/`:**
+  - `GET /api/health`: **HTTP 200** (`mode: "local"`, `capabilities: { firebase: false, cloudinary: false, gemini: false, groq: false }`).
+  - `GET /manifest.webmanifest`: **HTTP 200** (`display: "standalone"`, 4 icon entries).
+  - `/`: **0 console errors, 0 React `#418` hydration warnings**; 2-way `StepTimer` ↔ `GlobalTimersBar` sync (`Start` -> `Pause` -> `Dismiss`) passed; `RecipeTryModal` (`Try #2` saved) & `UserProfileModal` (`Maya` + PIN `4321`) passed.
+  - `/editor`: **0 React `#418` errors** (1 aborted Next.js RSC prefetch `/?_rsc=...` `net::ERR_FAILED` during navigation).
+  - `/what-to-cook`: **0 console errors, 0 React `#418` hydration warnings**.
 
 ## 4. Immediate Next Steps for the Incoming Agent
 
