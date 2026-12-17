@@ -8,6 +8,21 @@ export const STORAGE_KEY = 'what2cook_redux_state_v1';
 export const USER_WORKSPACE_PREFIX = 'what2cook_user_workspace_v1:';
 export const KNOWN_USERS_KEY = 'what2cook_known_users_v1';
 
+/**
+ * Lightweight salted hash for local multi-tester convenience PINs so raw digits
+ * are not stored in plaintext in localStorage.
+ * TODO(Story 80): Retire local tester PIN once Firebase Google Auth is enabled.
+ */
+export const hashTesterPin = (pin: string): string => {
+  const input = `what2cook_pin_v1:${pin}`;
+  let hash = 2166136261;
+  for (let i = 0; i < input.length; i++) {
+    hash ^= input.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return `pin_v1:${(hash >>> 0).toString(16).padStart(8, '0')}`;
+};
+
 const extractRecipeSnapshot = (recipeState: any) => ({
   currentUser: recipeState?.currentUser,
   customRecipes: recipeState?.customRecipes || [],

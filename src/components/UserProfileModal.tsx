@@ -13,6 +13,7 @@ import {
   buildFreshWorkspaceForUser,
   createSimpleUserId,
   getKnownUsers,
+  hashTesterPin,
   loadUserWorkspaceSnapshot,
   registerKnownUser,
   resetUserWorkspaceSnapshot,
@@ -111,13 +112,14 @@ export default function UserProfileModal({ isOpen, onClose }: UserProfileModalPr
       : `${userId.replace(/^user_/, '')}@tester.local`;
     const cleanPin = friendPin.replace(/\D/g, '').slice(0, 4);
 
+    // TODO(Story 80): Retire local tester PIN once Firebase Google Auth is enabled.
     const newUser: UserProfile = {
       id: userId,
       name: cleanName,
       email: normalizedEmail,
       isLoggedIn: true,
       authMethod: 'simple',
-      ...(cleanPin.length === 4 ? { pin: cleanPin } : {}),
+      ...(cleanPin.length === 4 ? { pin: hashTesterPin(cleanPin) } : {}),
     };
 
     switchIntoUserWorkspace(newUser);
@@ -148,7 +150,8 @@ export default function UserProfileModal({ isOpen, onClose }: UserProfileModalPr
   const handleVerifyPin = (e: React.FormEvent) => {
     e.preventDefault();
     if (!pinPromptUser) return;
-    if (enteredPin === pinPromptUser.pin) {
+    const hashed = hashTesterPin(enteredPin);
+    if (pinPromptUser.pin === hashed || pinPromptUser.pin === enteredPin) {
       switchIntoUserWorkspace(pinPromptUser);
     } else {
       setPinError('Incorrect 4-digit PIN. Try again.');

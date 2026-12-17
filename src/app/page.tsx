@@ -15,6 +15,9 @@ import {
   confirmBreakRatio,
   loadRecipe,
   startGlobalTimer,
+  pauseGlobalTimer,
+  resumeGlobalTimer,
+  dismissGlobalTimer,
 } from '@/store/recipeSlice';
 import { loadRecipeIntoEditor } from '@/store/editorSlice';
 import {
@@ -60,7 +63,7 @@ const Badge = ({
   return <span className={`${base} ${variants[variant]} ${className}`}>{children}</span>;
 };
 
-// Story 25: Interactive Step Countdown Timer
+// Story 25 & 69: Interactive Step Countdown Timer (2-way synced with GlobalTimersBar via Redux)
 const StepTimer = ({
   durationMinutes,
   stepText,
@@ -71,47 +74,24 @@ const StepTimer = ({
   stepKey: string;
 }) => {
   const dispatch = useDispatch();
-  const [isOpen, setIsOpen] = useState(false);
-  const [timeLeft, setTimeLeft] = useState(durationMinutes * 60);
-  const [status, setStatus] = useState<'idle' | 'running' | 'paused' | 'finished'>('idle');
-  const timerRef = useRef<NodeJS.Timeout | null>(null);
+  const timerId = `timer_${stepKey}`;
+  const globalTimer = useSelector((state: RootState) => state.recipe?.activeTimers?.[timerId]);
 
-  // Sync initial duration if prop changes
-  useEffect(() => {
-    if (status === 'idle') {
-      setTimeLeft(durationMinutes * 60);
-    }
-  }, [durationMinutes, status]);
+  const status: 'idle' | 'running' | 'paused' | 'finished' = !globalTimer
+    ? 'idle'
+    : globalTimer.isCompleted
+    ? 'finished'
+    : globalTimer.isRunning
+    ? 'running'
+    : 'paused';
 
-  useEffect(() => {
-    if (status === 'running') {
-      timerRef.current = setInterval(() => {
-        setTimeLeft(prev => {
-          if (prev <= 1) {
-            clearInterval(timerRef.current!);
-            setStatus('finished');
-            playTimerChime();
-            return 0;
-          }
-          return prev - 1;
-        });
-      }, 1000);
-    } else if (timerRef.current) {
-      clearInterval(timerRef.current);
-    }
-
-    return () => {
-      if (timerRef.current) clearInterval(timerRef.current);
-    };
-  }, [status]);
+  const timeLeft = globalTimer ? globalTimer.remainingSeconds : Math.round(durationMinutes * 60);
 
   const handleStart = (e: React.MouseEvent) => {
     e.stopPropagation();
-    setIsOpen(true);
-    setStatus('running');
     dispatch(
       startGlobalTimer({
-        id: `timer_${stepKey}`,
+        id: timerId,
         label: stepText,
         durationSeconds: Math.max(1, Math.round(durationMinutes * 60)),
         stepKey,
@@ -121,25 +101,24 @@ const StepTimer = ({
 
   const handlePause = (e: React.MouseEvent) => {
     e.stopPropagation();
-    setStatus('paused');
+    dispatch(pauseGlobalTimer(timerId));
   };
 
   const handleResume = (e: React.MouseEvent) => {
     e.stopPropagation();
-    setStatus('running');
+    dispatch(resumeGlobalTimer(timerId));
   };
 
   const handleReset = (e: React.MouseEvent) => {
     e.stopPropagation();
-    setStatus('idle');
-    setTimeLeft(durationMinutes * 60);
+    dispatch(dismissGlobalTimer(timerId));
   };
 
   const minutes = Math.floor(timeLeft / 60);
   const seconds = timeLeft % 60;
   const formattedCountdown = `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
 
-  if (!isOpen && status === 'idle') {
+  if (status === 'idle') {
     return (
       <button
         type="button"
