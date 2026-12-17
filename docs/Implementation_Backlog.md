@@ -24,7 +24,8 @@ Every story is rated in terms of **[NECESSARY - MVP]** (critical for a complete,
 | **Initiative 13** | Epics 31, 32, 33 | 🎙️ **Live Voice Note Inference Engine & Async Kitchen Notifications** | ⏳ `[PLANNED]` (Stories 59–63) |
 | **Initiative 14** | Epics 34, 35 | 🍳 **Pro Culinary Stainless & Neon Orange Command Center UI (Experimental)** | ⏳ `[POST-MVP EXPERIMENT]` (Stories 64–67) |
 | **Initiative 15** | Epics 36, 37, 38, 39 | 🛠️ **Essential Stove-Side Kitchen Ergonomics & Utility Engine** | ✅ `[COMPLETED]` (Stories 68–75; Story 76 Planned) |
-| **Initiative 16** | Epics 40, 41, 42, 43, 44, 45 | 📱 **Free Mobile Cloud Stack & Voice AI Lab — Installable PWA, Vercel Hosting/Blob Audio Vault, Firebase Spark DB/Auth, Cloudinary & 3-Combo Voice Benchmarking** | ⏳ `[IN PROGRESS]` (Stories 77–79 & 80.1 Done; 80–88 Planned) |
+| **Initiative 16** | Epics 40, 41, 42, 43, 44, 45 | 📱 **Free Mobile Cloud Stack & Voice AI Lab — Installable PWA, Vercel Hosting/Blob Audio Vault, Firebase Spark DB/Auth, Cloudinary & 3-Combo Voice Benchmarking** | ⏳ `[IN PROGRESS]` (Stories 77–79, 80.1 & 85–88 Done; 80–84 Planned) |
+| **Initiative 17** | Epic 46 | 🧭 **First-Timer Onboarding: Project Mission/Vision & Homepage Interactive Feature Matrix (`/`)** | ✅ `[COMPLETED]` (Stories 89–90) |
 
 ---
 
@@ -1280,7 +1281,7 @@ Every story is rated in terms of **[NECESSARY - MVP]** (critical for a complete,
 **Goal:** Build an integrated, zero-pause live benchmarking arena inside `What 2 Cook` where the owner and friends record or replay real kitchen voice notes, compare 3 distinct STT + Tamil Culinary Word Converter + LLM pipelines side-by-side in blind tests, and promote the highest-scoring model to production.
 
 ### Feature 45.1: Vercel Blob Raw Audio Vault (`1 GB` Free, Zero 7-Day Pause)
-#### Story 85: Vercel Blob Raw Audio Vault & Replayable Voice Corpus [MVP] ⏳ [PLANNED]
+#### Story 85: Vercel Blob Raw Audio Vault & Replayable Voice Corpus [MVP] ✅ [COMPLETED]
 **Description:** As the app owner iterating on speech decoders and word converters, I want raw mobile voice recordings (`.webm`/`.m4a`, ~360 KB/min) saved to Vercel Blob (`1 GB` free, zero 7-day inactivity pause) with metadata and an inline `<audio>` replay player, so every real accent recording can be re-tested across future decoders without asking friends to re-record.
 **Acceptance Criteria (Gherkin):**
 - **Given** a user records or uploads a Tamil/Tanglish voice note in `/voice-lab`
@@ -1295,7 +1296,7 @@ Every story is rated in terms of **[NECESSARY - MVP]** (critical for a complete,
 - Task 4: Write unit tests in `src/app/api/audio/upload/route.test.ts`.
 
 ### Feature 45.2: Deterministic Tamil & Tanglish Culinary Word & Measure Converter
-#### Story 86: Tamil & Tanglish Culinary Word & Traditional Measure Converter [MVP] ⏳ [PLANNED]
+#### Story 86: Tamil & Tanglish Culinary Word & Traditional Measure Converter [MVP] ✅ [COMPLETED]
 **Description:** As a recipe developer normalizing noisy speech-to-text output, I want a deterministic post-STT word & measure converter that maps spoken Tamil/Tanglish dialects and traditional South Indian units into canonical `What 2 Cook` ingredients and metric equivalents, so decoder errors are corrected systematically and benchmarked separately from raw STT.
 **Acceptance Criteria (Gherkin):**
 - **Given** raw transcript text from Whisper, Sarvam, or Gemini (e.g., *"2 aazhakku pacha arisi, 100g thoora parupu, 1 sittigai perungayam, karuveppilai"*)
@@ -1309,7 +1310,7 @@ Every story is rated in terms of **[NECESSARY - MVP]** (critical for a complete,
 - Task 3: Add Raw vs. Converter diff badge in `/voice-lab` and write comprehensive unit tests in `src/lib/ai/culinaryWordConverter.test.ts`.
 
 ### Feature 45.3: 3-Combination Pipeline Runner & Shareable Tester Routes
-#### Story 87: 3-Combination Voice Pipeline Runner & Direct Path/Query Routing (`/voice-lab`) [MVP] ⏳ [PLANNED]
+#### Story 87: 3-Combination Voice Pipeline Runner & Direct Path/Query Routing (`/voice-lab`) [MVP] ✅ [COMPLETED]
 **Description:** As the app owner testing with friends on phones, I want a dedicated `/voice-lab` route (and shareable query links `/voice-lab?combo=1|2|3|blind`) that executes 3 locked-in decoder + converter + LLM combinations on the same voice clip, while keeping the main cooking UI (`/`) completely uncluttered.
 **Acceptance Criteria (Gherkin):**
 - **Given** a friend opens `/voice-lab` (or a directed link such as `/voice-lab?combo=2` or `/voice-lab?mode=blind`) on mobile
@@ -1327,7 +1328,7 @@ Every story is rated in terms of **[NECESSARY - MVP]** (critical for a complete,
 - Task 4: Write unit tests in `src/lib/ai/benchmarkPipelines.test.ts` and `src/app/api/ai/benchmark/route.test.ts`.
 
 ### Feature 45.4: Blind Human Rating, Ground-Truth Error Logging & Leaderboard
-#### Story 88: Blind Side-by-Side Rating, WER/CER Ground-Truth Logger & `/voice-lab/leaderboard` [MVP] ⏳ [PLANNED]
+#### Story 88: Blind Side-by-Side Rating, WER/CER Ground-Truth Logger & `/voice-lab/leaderboard` [MVP] ✅ [COMPLETED]
 **Description:** As the app owner choosing the most accurate Tamil/Tanglish voice stack, I want friends to rate anonymized Option A vs. Option B/C outputs, fix misheard words inline to log real Word/Character Error Rates (`WER`/`CER`), and inspect an aggregated leaderboard with batch replay across archived audio clips.
 **Acceptance Criteria (Gherkin):**
 - **Given** 2 or 3 pipeline outputs return for a voice recording in `/voice-lab`
@@ -1340,6 +1341,45 @@ Every story is rated in terms of **[NECESSARY - MVP]** (critical for a complete,
 - Task 2: Build blind A/B/C rating cards, inline ground-truth correction editor, and reveal state in `/voice-lab`.
 - Task 3: Build `/voice-lab/leaderboard` (`src/app/voice-lab/leaderboard/page.tsx`) summarizing combo scores, error logs, and batch re-run controls over stored Vercel Blob recordings.
 - Task 4: Write unit tests in `src/lib/ai/benchmarkMetrics.test.ts` and `src/app/voice-lab/page.test.tsx`.
+
+---
+
+# 🧭 INITIATIVE 17: First-Timer Product Discovery & Homepage Feature Matrix
+**Goal:** Help first-time visitors, friends, and testers immediately understand *why* `What 2 Cook` exists (Mission & Vision), what pain points each capability solves, and jump straight into any feature in 1 tap—without slowing down returning cooks at the stove.
+
+## Epic 46: Homepage Mission/Vision Banner & Interactive Feature Matrix (`/`)
+**Goal:** Add a collapsible, mobile-first Mission/Vision & Ranked Feature Matrix section on `/` tailored for first-time users, backed by a structured `featureCatalog.ts` registry.
+
+### Feature 46.1: Mission & Vision + First-Timer Collapsible Onboarding
+#### Story 89: Project Mission & Vision Header with First-Timer Collapse Memory [MVP] ✅ [COMPLETED]
+**Description:** As a first-time visitor or friend opening `What 2 Cook` on `/`, I want to see a concise Mission & Vision banner explaining the app's purpose alongside a 1-tap **"Start Cooking"** / **"Collapse Overview"** toggle, so I immediately understand the vision while returning cooks stay focused on their recipe.
+
+**Acceptance Criteria (Gherkin):**
+- **Given** a first-time visitor opens `/` with no saved dismissal preference in `localStorage`
+- **When** the page mounts on mobile (`375×812`) or desktop
+- **Then** a sleek Obsidian (`bg-card-bg`, `border-white/[0.08]`, `rounded-2xl`) **Mission & Vision + Feature Matrix** card renders cleanly with zero React `#418` hydration mismatch and zero horizontal overflow (`scrollWidth === innerWidth`).
+- **And** tapping **"Hide Overview"** (or **"Explore Features"** when collapsed) persists the preference in `localStorage` (`what2cook_home_overview_collapsed_v1`) so returning cooks go straight to their active recipe.
+
+**Tasks:**
+- Task 1: Create `src/components/HomeFeatureMatrix.tsx` with `mounted` hydration guard and persisted collapse toggle.
+- Task 2: Integrate `<HomeFeatureMatrix />` into `src/app/page.tsx` with `44×44px` touch targets and safe mobile spacing.
+- Task 3: Write unit tests in `src/components/HomeFeatureMatrix.test.tsx` verifying Mission/Vision rendering, collapse toggle, and `localStorage` persistence.
+
+### Feature 46.2: Ranked Feature Matrix & 1-Tap Feature Launchers
+#### Story 90: Ranked Feature Matrix with Pain Points, Status Badges & 1-Tap Launchers [MVP] ✅ [COMPLETED]
+**Description:** As a first-time tester exploring `What 2 Cook`, I want to browse the ranked Feature Matrix (sorted by Impact, Time Saved & Innovation) showing what pain point each feature solves, its live readiness/testing status, and a 1-tap **"Try It →"** button, so I can test every major workflow without hunting through menus.
+
+**Acceptance Criteria (Gherkin):**
+- **Given** the Feature Matrix is expanded on `/`
+- **When** the user filters by category (`All`, `Cooking`, `AI & Voice`, `Planning`) or views the ranked list
+- **Then** each feature card displays its **Rank**, **Pain Point Solved**, **Status / Test Readiness** (`Live`, `Beta`, `Planned`), and a **1-tap CTA** that routes to `/what-to-cook`, `/editor`, `/voice-lab`, or triggers in-page Focus Mode / Grocery List.
+- **And** on `375×812` mobile viewports, cards stack in a single clean column (`grid-cols-1 sm:grid-cols-2 lg:grid-cols-3`) with `min-h-[44px]` buttons and no clipped text.
+
+**Tasks:**
+- Task 1: Create `src/lib/featureCatalog.ts` defining the ranked `FeatureCatalogItem[]` dataset (title, rank, painPoint, impactTags, implPct, testPct, mobileTestedPct, status, href/action).
+- Task 2: Add category filter pills (`All`, `Cooking`, `AI & Voice`, `Planning`) and 1-tap launch actions in `src/components/HomeFeatureMatrix.tsx`.
+- Task 3: Update `src/app/page.test.tsx` and `src/components/HomeFeatureMatrix.test.tsx` to cover filtering and navigation/modal triggers.
+
 
 
 

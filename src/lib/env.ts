@@ -21,6 +21,10 @@ export const isGeminiConfigured = (): boolean => hasValue(process.env.GEMINI_API
 
 export const isGroqConfigured = (): boolean => hasValue(process.env.GROQ_API_KEY);
 
+export const isSarvamConfigured = (): boolean => hasValue(process.env.SARVAM_API_KEY);
+
+export const isBlobConfigured = (): boolean => hasValue(process.env.BLOB_READ_WRITE_TOKEN);
+
 export const getAllowedChefEmails = (): string[] =>
   (process.env.ALLOWED_CHEF_EMAILS || '')
     .split(',')
@@ -35,4 +39,11 @@ export const getCloudCapabilities = () => ({
   cloudinary: isCloudinaryConfigured(),
   gemini: isGeminiConfigured(),
   groq: isGroqConfigured(),
+});
+
+export const getVoiceLabCapabilities = () => ({
+  gemini: isGeminiConfigured(),
+  groq: isGroqConfigured(),
+  sarvam: isSarvamConfigured(),
+  vercelBlob: isBlobConfigured(),
 });

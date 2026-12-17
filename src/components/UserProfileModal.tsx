@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
 import { useDispatch, useSelector } from 'react-redux';
 import { RootState } from '@/store/store';
 import {
@@ -481,7 +482,7 @@ export default function UserProfileModal({ isOpen, onClose }: UserProfileModalPr
           )}
 
           {currentUser?.isLoggedIn && (
-            <div className="pt-2 border-t border-white/[0.08] flex justify-between items-center">
+            <div className="pt-2 border-t border-white/[0.08] flex flex-wrap justify-between items-center gap-2">
               <button
                 type="button"
                 onClick={handleLogout}
@@ -489,13 +490,23 @@ export default function UserProfileModal({ isOpen, onClose }: UserProfileModalPr
               >
                 Log Out
               </button>
-              <button
-                type="button"
-                onClick={onClose}
-                className="min-h-[42px] px-5 py-2 rounded-xl bg-card-bg border border-white/[0.08] text-foreground text-xs font-semibold hover:border-accent/40 cursor-pointer"
-              >
-                Done
-              </button>
+              <div className="flex items-center gap-2">
+                <Link
+                  href="/voice-lab"
+                  onClick={onClose}
+                  className="min-h-[44px] px-3.5 py-2 rounded-xl bg-accent/15 border border-accent/30 text-accent text-xs font-bold hover:bg-accent/25 flex items-center gap-1.5"
+                >
+                  <span>🧪</span>
+                  <span>Voice AI Lab</span>
+                </Link>
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="min-h-[44px] px-5 py-2 rounded-xl bg-card-bg border border-white/[0.08] text-foreground text-xs font-semibold hover:border-accent/40 cursor-pointer"
+                >
+                  Done
+                </button>
+              </div>
             </div>
           )}
         </div>

@@ -139,3 +139,73 @@ export interface UserProfile {
   authMethod?: 'google' | 'simple';
   pin?: string;
 }
+
+export type VoicePipelineComboId =
+  | 'gemini-direct'
+  | 'groq-lexicon-llama'
+  | 'sarvam-lexicon-gemini';
+
+export interface VoiceRecordingMetadata {
+  id: string;
+  audioUrl: string;
+  mimeType: string;
+  durationSec: number;
+  speakerId: string;
+  promptId: string;
+  createdAt: string; // ISO 8601 string
+  sizeBytes?: number;
+  storage?: 'vercel-blob' | 'local-fallback';
+}
+
+export interface CulinaryConversionMatch {
+  raw: string;
+  canonical: string;
+  ingredientId?: string;
+  category: 'ingredient' | 'measure' | 'cooking_verb';
+  metricNote?: string;
+}
+
+export interface CulinaryConversionResult {
+  rawTranscript: string;
+  convertedTranscript: string;
+  matches: CulinaryConversionMatch[];
+  changedCount: number;
+}
+
+export interface VoicePipelineResult {
+  comboId: VoicePipelineComboId;
+  label: string;
+  providerSummary: string;
+  mode: 'live' | 'demo';
+  latencyMs: number;
+  rawTranscript: string;
+  tamilTranscript: string;
+  tanglishTranscript: string;
+  convertedTranscript: string;
+  conversionMatches: CulinaryConversionMatch[];
+  recipe: Recipe | null;
+  schemaValid: boolean;
+  error?: string;
+}
+
+export interface VoiceComboRatingEntry {
+  comboId: VoicePipelineComboId;
+  wordAccuracy: number; // 1-5
+  ingredientAccuracy: number; // 1-5
+  latencyMs: number;
+  schemaValid: boolean;
+  wer?: number;
+  cer?: number;
+}
+
+export interface VoiceBenchmarkEvaluation {
+  id: string;
+  recordingId: string;
+  promptId: string;
+  speakerId: string;
+  createdAt: string; // ISO 8601 string
+  blindMode: boolean;
+  winnerComboId: VoicePipelineComboId;
+  groundTruthTranscript?: string;
+  ratings: VoiceComboRatingEntry[];
+}

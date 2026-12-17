@@ -38,6 +38,7 @@ import { getUiString } from '@/lib/translations';
 import { IngredientRegistry } from '@/lib/types';
 import { setLanguage, toggleFavorite, setRecipeNote, setUnitSystem } from '@/store/recipeSlice';
 import InteractiveStepText from '@/components/InteractiveStepText';
+import HomeFeatureMatrix from '@/components/HomeFeatureMatrix';
 
 // --- SUB-COMPONENTS ---
 
@@ -737,8 +738,17 @@ export default function Home() {
 
   return (
     <div className="min-h-screen p-4 sm:p-6 lg:p-8 font-sans flex flex-col gap-6 sm:gap-8 max-w-7xl mx-auto">
+      <HomeFeatureMatrix
+        onOpenFocusMode={() => setIsGuidedModeOpen(true)}
+        onOpenGroceryList={() => setIsGroceryModalOpen(true)}
+        onScrollToRecipe={() => {
+          if (typeof document !== 'undefined') {
+            document.getElementById('active-recipe-header')?.scrollIntoView({ behavior: 'smooth' });
+          }
+        }}
+      />
       {/* Header */}
-      <header className="space-y-5 border-b border-white/[0.08] pb-6">
+      <header id="active-recipe-header" className="space-y-5 border-b border-white/[0.08] pb-6">
         {/* Breadcrumbs & Status */}
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-text-muted">
           <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
