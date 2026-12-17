@@ -58,10 +58,10 @@ export default function RecipeTryModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-[fadeIn_150ms_ease-out]">
-      <div className="bg-[#141519]/95 backdrop-blur-2xl border border-white/10 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden ring-1 ring-white/10">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-md animate-[fadeIn_150ms_ease-out]">
+      <div className="bg-[#141519]/95 backdrop-blur-2xl border border-white/10 rounded-2xl w-full max-w-lg max-h-[88dvh] sm:max-h-[90vh] flex flex-col shadow-2xl overflow-hidden ring-1 ring-white/10">
         {/* Header */}
-        <div className="p-5 border-b border-white/[0.08] bg-card-bg/60 flex items-center justify-between">
+        <div className="p-4 sm:p-5 border-b border-white/[0.08] bg-card-bg/60 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-accent to-amber-500 text-background flex items-center justify-center text-xl font-bold shadow-[0_0_15px_rgba(255,109,0,0.3)]">
               📓
@@ -83,7 +83,7 @@ export default function RecipeTryModal({
         </div>
 
         {/* Form */}
-        <form onSubmit={handleSubmit} className="p-5 sm:p-6 space-y-4">
+        <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-4 overflow-y-auto">
           {/* Star Rating & Yield */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>

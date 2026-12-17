@@ -5,9 +5,8 @@
 ---
 
 ## 1. Git & Branch State (CRITICAL)
-- **Active Branch:** `feature/mobile-pwa-phone-mvp` (branched from `1b5e53f`).
-- **⚠️ Do NOT switch to `main`:** `main` is 20 commits behind (`1b5e53f` sits on the prior branch history). Always continue on `feature/mobile-pwa-phone-mvp` (or branch forward from it).
-- **Working Tree Status:** **Uncommitted** (all Phone MVP + Initiative 16 doc/code changes are in the working tree awaiting final 1-shot navbar re-screenshot + explicit user confirmation before `git commit` / `git push`, per `AGENTS.md` Section 5.4).
+- **Active Branch:** `main` (`c5ab15f` — merged `feature/mobile-pwa-phone-mvp` `b2bc4c8`).
+- **Working Tree Status:** `docs/SESSION_HANDOFF.md`, `package.json`, `package-lock.json` modified, plus untracked `firebase-app-config`. Always ask the user before `git commit` / `git push` (`AGENTS.md` Section 5.4).
 - **Note on `.env.example`:** `.env*` is ignored by `.gitignore`, so `.env.example` exists locally on disk as a template and is untracked in `git status`.
 
 ---
@@ -85,6 +84,20 @@
 - Worst-case label "New Recipe (Draft)" was not measured (a recipe was loaded in the test profile).
 - ⚠️ **New known issue:** minified React error **#418 (hydration mismatch)** appears on `/` and `/editor` in production when localStorage holds a non-default persisted user/recipe (test profile was "Priya"). Cause: `src/store/store.ts` preloads `loadPersistedState()` at module load, so client first render differs from SSR (e.g. `AppNavbar` avatar/name, reader recipe title). Suggested fix: start the store with defaults and dispatch `hydrateUserWorkspace`/persisted state in a `useEffect` in `StoreProvider.tsx` (or gate persisted-dependent UI behind a `mounted` flag). Earlier run (fresh profile) showed 0 hydration warnings.
 - **Still uncommitted** — awaiting explicit user approval to commit (`AGENTS.md` §5.4).
+
+### ✅ Update (2026-12-17, Gemini session): Full `375×812` Live Verification & 3 Bug Fixes Complete
+- **Hydration Fix Applied:** `src/store/store.ts` (`createStore(undefined, false)`) + `src/store/StoreProvider.tsx` (`useEffect` post-mount hydration).
+- **3 Additional Bugs Found & Fixed During Full `375×812` Live Testing:**
+  1. **`RecipeJourneyTimeline.tsx` & `RecipeTryModal.tsx`:** Moved `RecipeTryModal` and Compare Modal outside `<section className="... backdrop-blur-sm">` so `Community Discussion & Tips` no longer painted over `Save Try to Journal`, and added `max-h-[88dvh]` + `overflow-y-auto`.
+  2. **`WhatToCookModal.tsx`:** Moved `getCurrentMealSlot()` into `useEffect` (defaulting SSR to `'anytime'`) to eliminate React `#418` hydration mismatch on `/what-to-cook`.
+  3. **`src/app/page.tsx` (`StepTimer`):** Wired `StepTimer.handleStart` to dispatch `startGlobalTimer(...)` so starting a step timer mounts `GlobalTimersBar` above the mobile bottom bar.
+- **Workspace Skills Added (`.agents/skills/`):** `business-analyst`, `mobile-pwa-verification`, `voice-benchmarking`, `free-tier-cloud-stack`, `local-dev-runbook`, `doc-updater`, `nextjs-redux-conventions` (7 total).
+- **Automated Verification:** `npx jest --no-cache` (`26/26` suites, `310/310` tests) and `npm run build` (`9/9` routes) both pass cleanly.
+- **Live Chrome `375×812` (`next start -p 3001`, `375x812x2,mobile,touch`) — ALL PASS (0 console errors):**
+  - **Cook Mode (`/`):** Top navbar (`17.13px` gap on worst-case `"New Recipe (Draft)"`), bottom 5-tab bar (0 truncation), `−`/`+` steppers (`4 → 5 → 4`), `2×2` Taste Tuning, Recipe Switcher + `Escape`, Tamil script (`தமிழ்`), step checklist (`1/10 = 10%`), `GlobalTimersBar` sitting cleanly above bottom bar, `GroceryListModal` (0 clipped buttons, filter works), `RecipeTryModal` (`Save Try to Journal` saved `Try #1`), **0 `#418` errors**.
+  - **Focus Mode (`🎯`) & Modals:** `Focus Mode`, `UserProfileModal` (`Priya` + PIN `1234` ↔ `Chef Dhinesh` workspace isolation), `Noter Studio` (`/editor` `2×2` phase tabs + publishing `Priya Rasam`), `Library` (`My Recipe` badge), `What to Cook` (modal + `/what-to-cook` route, **0 `#418` errors**), `Tamil AI`, `/api/health`, `/manifest.webmanifest`.
+  - *(Remaining untested outside Chrome emulation: physical iOS/Android phone PWA install, Wake Lock, offline `sw.js`.)*
+- **Ready to Commit:** Awaiting explicit user approval to commit on `main` (`AGENTS.md` §5.4) and proceed to **Epic 45 (`/voice-lab`)**.
 
 ## 4. Immediate Next Steps for the Incoming Agent
 

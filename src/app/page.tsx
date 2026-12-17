@@ -14,6 +14,7 @@ import {
   autoScaleGroup,
   confirmBreakRatio,
   loadRecipe,
+  startGlobalTimer,
 } from '@/store/recipeSlice';
 import { loadRecipeIntoEditor } from '@/store/editorSlice';
 import {
@@ -63,10 +64,13 @@ const Badge = ({
 const StepTimer = ({
   durationMinutes,
   stepText,
+  stepKey,
 }: {
   durationMinutes: number;
   stepText: string;
+  stepKey: string;
 }) => {
+  const dispatch = useDispatch();
   const [isOpen, setIsOpen] = useState(false);
   const [timeLeft, setTimeLeft] = useState(durationMinutes * 60);
   const [status, setStatus] = useState<'idle' | 'running' | 'paused' | 'finished'>('idle');
@@ -105,6 +109,14 @@ const StepTimer = ({
     e.stopPropagation();
     setIsOpen(true);
     setStatus('running');
+    dispatch(
+      startGlobalTimer({
+        id: `timer_${stepKey}`,
+        label: stepText,
+        durationSeconds: Math.max(1, Math.round(durationMinutes * 60)),
+        stepKey,
+      })
+    );
   };
 
   const handlePause = (e: React.MouseEvent) => {
@@ -583,7 +595,7 @@ const RecipeStep = ({
         {/* Story 25: Interactive Step Countdown Timer with dynamically scaled duration */}
         {scaledDuration && !isCompleted && (
           <div className="pt-1.5">
-            <StepTimer durationMinutes={scaledDuration} stepText={step.text} />
+            <StepTimer durationMinutes={scaledDuration} stepText={step.text} stepKey={stepKey} />
           </div>
         )}
       </div>

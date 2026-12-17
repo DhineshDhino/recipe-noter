@@ -49,15 +49,17 @@ export default function WhatToCookModal({ isOpen, onClose }: WhatToCookModalProp
   const [showPantryEditor, setShowPantryEditor] = useState(false);
   const [focusRecipe, setFocusRecipe] = useState<Recipe | null>(null);
 
-  // Auto-detect current circadian meal slot on mount
-  const currentCircadianSlot = useMemo(() => getCurrentMealSlot(), []);
+  // Auto-detect current circadian meal slot after mount so SSR and first client render match
+  const [currentCircadianSlot, setCurrentCircadianSlot] = useState<MealSlot>('anytime');
   const currentSlotMeta = useMemo(() => getMealSlotMeta(currentCircadianSlot), [currentCircadianSlot]);
 
   useEffect(() => {
+    const slot = getCurrentMealSlot();
+    setCurrentCircadianSlot(slot);
     if (isOpen && activeMealSlot === 'all') {
-      setActiveMealSlot(currentCircadianSlot);
+      setActiveMealSlot(slot);
     }
-  }, [isOpen, currentCircadianSlot]);
+  }, [isOpen]);
 
   // Aggregate all master ingredients across library for pantry selector
   const allMasterIngredients = useMemo(() => {

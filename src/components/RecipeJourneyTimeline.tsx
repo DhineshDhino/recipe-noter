@@ -34,6 +34,7 @@ export default function RecipeJourneyTimeline({
   const comparedTries = tries.filter(t => selectedForCompare.includes(t.id));
 
   return (
+    <>
     <section className="bg-card-bg/90 backdrop-blur-sm border border-white/[0.08] rounded-2xl p-5 sm:p-6 space-y-4 shadow-xl">
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] pb-4">
@@ -175,11 +176,12 @@ export default function RecipeJourneyTimeline({
           })}
         </div>
       )}
+    </section>
 
       {/* Compare Side-by-Side Modal */}
       {showCompareModal && comparedTries.length >= 2 && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-[fadeIn_150ms_ease-out]">
-          <div className="bg-[#181818] border border-border-subtle rounded-2xl w-full max-w-4xl max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-md animate-[fadeIn_150ms_ease-out]">
+          <div className="bg-[#181818] border border-border-subtle rounded-2xl w-full max-w-4xl max-h-[88dvh] sm:max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
             <div className="p-4 border-b border-border-subtle bg-card-bg flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <span className="text-xl">⚖️</span>
@@ -196,7 +198,7 @@ export default function RecipeJourneyTimeline({
               </button>
             </div>
 
-            <div className="p-5 overflow-x-auto flex-1 grid grid-cols-2 sm:grid-cols-3 gap-4">
+            <div className="p-5 overflow-y-auto flex-1 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {comparedTries.map((t, idx) => (
                 <div key={t.id} className="p-4 rounded-xl bg-background border border-border-subtle space-y-3">
                   <div className="flex items-center justify-between">
@@ -229,6 +231,6 @@ export default function RecipeJourneyTimeline({
         recipeName={recipeName}
         baseYield={baseYield}
       />
-    </section>
+    </>
   );
 }
