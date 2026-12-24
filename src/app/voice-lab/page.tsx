@@ -249,7 +249,7 @@ export default function VoiceLabPage() {
             </span>
           </div>
           <p className="text-xs text-text-muted mt-1">
-            Compare Gemini 2.5 Flash, Groq Whisper + Llama 3.3, and Sarvam Saaras + Gemini side-by-side with deterministic Tamil culinary normalization.
+            Compare Gemini 3.5 Flash, Groq Whisper + GPT-OSS 120B, and Sarvam Saaras + Gemini side-by-side with deterministic Tamil culinary normalization.
           </p>
         </div>
 

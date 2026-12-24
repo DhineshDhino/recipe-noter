@@ -70,18 +70,18 @@ export const PIPELINE_METADATA: Record<
   { label: string; providerSummary: string; shortTag: string }
 > = {
   'gemini-direct': {
-    label: 'Combo 1: Gemini 2.5 Flash Direct',
-    providerSummary: 'Gemini 2.5 Flash Multimodal Audio -> Tamil/Tanglish + Recipe JSON',
+    label: 'Combo 1: Gemini 3.5 Flash Direct',
+    providerSummary: 'Gemini 3.5 Flash Multimodal Audio -> Tamil/Tanglish + Recipe JSON',
     shortTag: 'Multimodal Direct',
   },
   'groq-lexicon-llama': {
-    label: 'Combo 2: Groq Whisper + Converter + Llama 3.3',
-    providerSummary: 'Whisper Large V3 Turbo -> Culinary Word Converter -> Llama 3.3 70B',
-    shortTag: 'Whisper + Lexicon + Llama',
+    label: 'Combo 2: Groq Whisper + Converter + GPT-OSS 120B',
+    providerSummary: 'Whisper Large V3 Turbo -> Culinary Word Converter -> GPT-OSS 120B',
+    shortTag: 'Whisper + Lexicon + GPT-OSS',
   },
   'sarvam-lexicon-gemini': {
     label: 'Combo 3: Sarvam Saaras + Converter + Gemini',
-    providerSummary: 'Sarvam AI Saaras (Indic STT) -> Culinary Word Converter -> Gemini 2.5 Flash',
+    providerSummary: 'Sarvam AI Saaras (Indic STT) -> Culinary Word Converter -> Gemini 3.5 Flash',
     shortTag: 'Sarvam Indic + Lexicon + Gemini',
   },
 };
@@ -241,7 +241,7 @@ async function callGeminiGenerateContent(
   parts: Record<string, unknown>[]
 ): Promise<{ ok: true; parsed: Record<string, unknown> | null } | { ok: false; error: string }> {
   const res = await fetch(
-    'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent',
     {
       method: 'POST',
       headers: {
@@ -379,7 +379,7 @@ async function runGroqLexiconLlama(input: BenchmarkPipelineInput): Promise<Voice
         Authorization: `Bearer ${process.env.GROQ_API_KEY}`,
       },
       body: JSON.stringify({
-        model: 'llama-3.3-70b-versatile',
+        model: 'openai/gpt-oss-120b',
         response_format: { type: 'json_object' },
         messages: [
           { role: 'system', content: RECIPE_EXTRACTION_SYSTEM_PROMPT },

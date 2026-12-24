@@ -1,0 +1,460 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model — What 2 Cook (Story 82)
+// ===============================================================
+//
+// This security rules file assumes the following Firestore collections:
+//
+// Collection: users
+// Document ID: {uid} (Firebase Auth UID)
+// Access: Strictly owner-only read/write (contains PII such as email).
+// Fields:
+//   - id: string (optional, 1..128 chars, must equal {uid})
+//   - uid: string (optional, 1..128 chars, must equal {uid})
+//   - name: string (optional, 1..100 chars, no base64 media)
+//   - displayName: string (optional, 1..100 chars, no base64 media)
+//   - email: string (optional, valid email format, <= 254 chars)
+//   - avatar: string (optional, safe http(s) URL, <= 2048 chars, no base64)
+//   - photoURL: string (optional, safe http(s) URL, <= 2048 chars, no base64)
+//   - isLoggedIn: bool (optional)
+//   - authMethod: string (optional, 'google' | 'simple')
+//   - pin: string (optional, 4..16 chars)
+//   - pantryItems: list (optional, <= 500 items)
+//   - favorites: list (optional, <= 500 items)
+//   - bookmarks: list (optional, <= 500 items)
+//   - notes: map (optional, <= 500 entries)
+//   - createdAt: timestamp or ISO 8601 string (optional, immutable on update)
+//   - updatedAt: timestamp or ISO 8601 string (optional)
+// Subcollections: users/{uid}/{subcollection}/{docId=**}
+//   - Owner-only read/write; blocks privilege keys and base64 media blobs.
+//
+// Collection: recipes
+// Document ID: {recipeId}
+// Access: Public read (shared recipe catalogue); owner-only create/update/delete.
+// Fields:
+//   - id: string (required, 1..128 chars, immutable)
+//   - ownerId: string (required, 1..128 chars, must equal auth.uid on create, immutable)
+//   - name: string (required, 1..200 chars, no base64 media)
+//   - baseYield: number (required, > 0 and <= 10000)
+//   - versionHistory: list (optional, <= 100 items)
+//   - masterIngredients: list (optional, <= 200 items)
+//   - requiredEquipment: list (optional, <= 100 items)
+//   - ratioGroups: list (optional, <= 50 items)
+//   - prepBlocks: list (optional, <= 30 items)
+//   - passiveBlocks: list (optional, <= 30 items)
+//   - cookBlocks: list (optional, <= 30 items)
+//   - pairings: list (optional, <= 50 items)
+//   - photoPool: list (optional, <= 100 items)
+//   - mealSlots: list (optional, <= 10 items)
+//   - dietary: list (optional, <= 10 items)
+//   - difficulty: string (optional, 'easy' | 'medium' | 'advanced')
+//   - isCustom: bool (optional)
+//   - description: string (optional, <= 2000 chars, no base64 media)
+//   - coverImageUrl: string (optional, safe http(s) URL, <= 2048 chars, no base64)
+//   - imageUrl: string (optional, safe http(s) URL, <= 2048 chars, no base64)
+//   - thumbnailUrl: string (optional, safe http(s) URL, <= 2048 chars, no base64)
+//   - audioUrl: string (optional, safe URL, <= 2048 chars, no base64)
+//   - createdAt: timestamp or ISO 8601 string (optional, immutable on update)
+//   - updatedAt: timestamp or ISO 8601 string (optional)
+//
+// Subcollection: recipes/{recipeId}/comments
+// Document ID: {commentId}
+// Access: Public read; authenticated create (authorId == auth.uid); author-only update/delete.
+// Fields:
+//   - id: string (required, 1..128 chars, immutable)
+//   - recipeId: string (required, 1..128 chars, must equal parent {recipeId}, immutable)
+//   - authorId: string (required, 1..128 chars, must equal auth.uid on create, immutable)
+//   - authorName: string (required, 1..100 chars, no base64 media)
+//   - authorAvatar: string (optional, safe http(s) URL, <= 2048 chars, no base64)
+//   - text: string (required, 1..2000 chars, no base64 media)
+//   - timestamp: timestamp or ISO 8601 string (required, immutable)
+//   - likes: number (optional, 0 on create, immutable by author on update)
+//   - parentCommentId: string (optional, 1..128 chars)
+//   - createdAt: timestamp or ISO 8601 string (optional, immutable)
+//   - updatedAt: timestamp or ISO 8601 string (optional)
+//
+// Collection: voiceRecordings (Voice Lab metadata only; raw audio in Vercel Blob)
+// Document ID: {recordingId}
+// Access: Owner-only read/create/update/delete (speakerId == auth.uid).
+// Fields:
+//   - id: string (required, 1..128 chars, immutable)
+//   - speakerId: string (required, 1..128 chars, must equal auth.uid on create, immutable)
+//   - audioUrl: string (required, <= 2048 chars, rejects data:audio/ & data:image/)
+//   - mimeType: string (required, 1..100 chars, must start with 'audio/')
+//   - durationSec: number (required, > 0 and <= 600)
+//   - promptId: string (required, 1..128 chars)
+//   - createdAt: timestamp or ISO 8601 string (required, immutable)
+//   - sizeBytes: number (optional, > 0 and <= 5242880 [5 MB])
+//   - storage: string (optional, 'vercel-blob' | 'local-fallback')
+//
+// Collection: voiceEvaluations (Voice Lab benchmark ratings only)
+// Document ID: {evaluationId}
+// Access: Owner-only read/create/update/delete (speakerId == auth.uid).
+// Fields:
+//   - id: string (required, 1..128 chars, immutable)
+//   - recordingId: string (required, 1..128 chars)
+//   - promptId: string (required, 1..128 chars)
+//   - speakerId: string (required, 1..128 chars, must equal auth.uid on create, immutable)
+//   - createdAt: timestamp or ISO 8601 string (required, immutable)
+//   - blindMode: bool (required)
+//   - winnerComboId: string (required, enum of 3 locked-in pipeline IDs)
+//   - groundTruthTranscript: string (optional, <= 10000 chars, no base64 media)
+//   - ratings: list (required, 1..10 items)
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isDocOwner() {
+      return isAuthenticated() && request.auth.uid == resource.data.uid;
+    }
+
+    function uidUnchanged() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == request.auth.uid;
+    }
+
+    function uidNotModified() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == resource.data.uid;
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isValidString(value, minLen, maxLen) {
+      return value is string &&
+        value.size() >= minLen &&
+        value.size() <= maxLen;
+    }
+
+    function isNotBase64Media(value) {
+      return value is string &&
+        !value.trim().lower().matches("^data:(image|audio)/.*");
+    }
+
+    function isValidOptionalString(data, field, minLen, maxLen) {
+      return !(field in data) ||
+        (isValidString(data[field], minLen, maxLen) && isNotBase64Media(data[field]));
+    }
+
+    function isValidEmail(email) {
+      return email is string &&
+        email.size() <= 254 &&
+        email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    function isValidUrl(url) {
+      return url is string &&
+        url.size() > 0 &&
+        url.size() <= 2048 &&
+        !url.trim().lower().matches("^data:(image|audio)/.*") &&
+        (url.matches("^https://.*") || url.matches("^http://.*"));
+    }
+
+    function isSafeAudioUrl(url) {
+      return url is string &&
+        url.size() > 0 &&
+        url.size() <= 2048 &&
+        !url.trim().lower().matches("^data:(image|audio)/.*") &&
+        (url.matches("^https://.*") ||
+         url.matches("^http://.*") ||
+         (url.matches("^/.*") && !url.matches("^//.*")));
+    }
+
+    function isValidOptionalUrl(data, field) {
+      return !(field in data) || isValidUrl(data[field]);
+    }
+
+    function isValidOptionalAudioUrl(data, field) {
+      return !(field in data) || isSafeAudioUrl(data[field]);
+    }
+
+    function isValidDateString(dateStr) {
+      return dateStr is string &&
+        dateStr.size() <= 64 &&
+        dateStr.matches("^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}.*Z?$");
+    }
+
+    function isValidTimestampOrIso(value) {
+      return value is timestamp || isValidDateString(value);
+    }
+
+    function isValidOptionalTimestampOrIso(data, field) {
+      return !(field in data) || isValidTimestampOrIso(data[field]);
+    }
+
+    function isValidOptionalList(data, field, maxSize) {
+      return !(field in data) || (data[field] is list && data[field].size() <= maxSize);
+    }
+
+    function isValidOptionalBool(data, field) {
+      return !(field in data) || (data[field] is bool);
+    }
+
+    function isValidId(value) {
+      return isValidString(value, 1, 128);
+    }
+
+    // ===============================================================
+    // Domain Validators (Used in BOTH create and update)
+    // ===============================================================
+
+    function isValidUserProfile(data, uid) {
+      return hasOnlyAllowedFields([
+          'id', 'uid', 'name', 'displayName', 'email', 'avatar', 'photoURL',
+          'isLoggedIn', 'authMethod', 'pin', 'pantryItems', 'favorites',
+          'bookmarks', 'notes', 'createdAt', 'updatedAt'
+        ]) &&
+        (!('id' in data) || (isValidId(data.id) && data.id == uid)) &&
+        (!('uid' in data) || (isValidId(data.uid) && data.uid == uid)) &&
+        isValidOptionalString(data, 'name', 1, 100) &&
+        isValidOptionalString(data, 'displayName', 1, 100) &&
+        (!('email' in data) || isValidEmail(data.email)) &&
+        isValidOptionalUrl(data, 'avatar') &&
+        isValidOptionalUrl(data, 'photoURL') &&
+        isValidOptionalBool(data, 'isLoggedIn') &&
+        (!('authMethod' in data) || data.authMethod in ['google', 'simple']) &&
+        isValidOptionalString(data, 'pin', 4, 16) &&
+        isValidOptionalList(data, 'pantryItems', 500) &&
+        isValidOptionalList(data, 'favorites', 500) &&
+        isValidOptionalList(data, 'bookmarks', 500) &&
+        (!('notes' in data) || (data.notes is map && data.notes.keys().size() <= 500)) &&
+        isValidOptionalTimestampOrIso(data, 'createdAt') &&
+        isValidOptionalTimestampOrIso(data, 'updatedAt');
+    }
+
+    function isValidUserSubdoc(data) {
+      return data.keys().size() <= 50 &&
+        !data.keys().hasAny(['role', 'roles', 'isAdmin', 'admin', 'permissions']) &&
+        isValidOptionalUrl(data, 'imageUrl') &&
+        isValidOptionalUrl(data, 'photoUrl') &&
+        isValidOptionalUrl(data, 'photoURL') &&
+        isValidOptionalAudioUrl(data, 'audioUrl') &&
+        isValidOptionalString(data, 'name', 1, 200) &&
+        isValidOptionalString(data, 'text', 0, 5000);
+    }
+
+    function isValidRecipe(data) {
+      return hasRequiredFields(['id', 'name', 'baseYield', 'ownerId']) &&
+        hasOnlyAllowedFields([
+          'id', 'name', 'baseYield', 'versionHistory', 'masterIngredients',
+          'requiredEquipment', 'ratioGroups', 'prepBlocks', 'passiveBlocks',
+          'cookBlocks', 'pairings', 'photoPool', 'mealSlots', 'dietary',
+          'difficulty', 'ownerId', 'isCustom', 'description',
+          'coverImageUrl', 'imageUrl', 'thumbnailUrl', 'audioUrl',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        isValidId(data.ownerId) &&
+        isValidString(data.name, 1, 200) &&
+        isNotBase64Media(data.name) &&
+        data.baseYield is number &&
+        data.baseYield > 0 &&
+        data.baseYield <= 10000 &&
+        isValidOptionalList(data, 'versionHistory', 100) &&
+        isValidOptionalList(data, 'masterIngredients', 200) &&
+        isValidOptionalList(data, 'requiredEquipment', 100) &&
+        isValidOptionalList(data, 'ratioGroups', 50) &&
+        isValidOptionalList(data, 'prepBlocks', 30) &&
+        isValidOptionalList(data, 'passiveBlocks', 30) &&
+        isValidOptionalList(data, 'cookBlocks', 30) &&
+        isValidOptionalList(data, 'pairings', 50) &&
+        isValidOptionalList(data, 'photoPool', 100) &&
+        isValidOptionalList(data, 'mealSlots', 10) &&
+        isValidOptionalList(data, 'dietary', 10) &&
+        (!('difficulty' in data) || data.difficulty in ['easy', 'medium', 'advanced']) &&
+        isValidOptionalBool(data, 'isCustom') &&
+        isValidOptionalString(data, 'description', 0, 2000) &&
+        isValidOptionalUrl(data, 'coverImageUrl') &&
+        isValidOptionalUrl(data, 'imageUrl') &&
+        isValidOptionalUrl(data, 'thumbnailUrl') &&
+        isValidOptionalAudioUrl(data, 'audioUrl') &&
+        isValidOptionalTimestampOrIso(data, 'createdAt') &&
+        isValidOptionalTimestampOrIso(data, 'updatedAt');
+    }
+
+    function isValidComment(data, parentRecipeId) {
+      return hasRequiredFields(['id', 'recipeId', 'authorId', 'authorName', 'text', 'timestamp']) &&
+        hasOnlyAllowedFields([
+          'id', 'recipeId', 'authorId', 'authorName', 'authorAvatar',
+          'text', 'timestamp', 'likes', 'parentCommentId',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        isValidId(data.recipeId) &&
+        data.recipeId == parentRecipeId &&
+        isValidId(data.authorId) &&
+        isValidString(data.authorName, 1, 100) &&
+        isNotBase64Media(data.authorName) &&
+        isValidOptionalUrl(data, 'authorAvatar') &&
+        isValidString(data.text, 1, 2000) &&
+        isNotBase64Media(data.text) &&
+        isValidTimestampOrIso(data.timestamp) &&
+        (!('likes' in data) || (data.likes is number && data.likes >= 0 && data.likes <= 1000000)) &&
+        isValidOptionalString(data, 'parentCommentId', 1, 128) &&
+        isValidOptionalTimestampOrIso(data, 'createdAt') &&
+        isValidOptionalTimestampOrIso(data, 'updatedAt');
+    }
+
+    function isValidVoiceRecording(data) {
+      return hasRequiredFields([
+          'id', 'audioUrl', 'mimeType', 'durationSec', 'speakerId', 'promptId', 'createdAt'
+        ]) &&
+        hasOnlyAllowedFields([
+          'id', 'audioUrl', 'mimeType', 'durationSec', 'speakerId',
+          'promptId', 'createdAt', 'sizeBytes', 'storage'
+        ]) &&
+        isValidId(data.id) &&
+        isValidId(data.speakerId) &&
+        isValidId(data.promptId) &&
+        isSafeAudioUrl(data.audioUrl) &&
+        isValidString(data.mimeType, 1, 100) &&
+        data.mimeType.lower().matches("^audio/.*") &&
+        data.durationSec is number &&
+        data.durationSec > 0 &&
+        data.durationSec <= 600 &&
+        isValidTimestampOrIso(data.createdAt) &&
+        (!('sizeBytes' in data) || (data.sizeBytes is number && data.sizeBytes > 0 && data.sizeBytes <= 5242880)) &&
+        (!('storage' in data) || data.storage in ['vercel-blob', 'local-fallback']);
+    }
+
+    function isValidVoiceEvaluation(data) {
+      return hasRequiredFields([
+          'id', 'recordingId', 'promptId', 'speakerId',
+          'createdAt', 'blindMode', 'winnerComboId', 'ratings'
+        ]) &&
+        hasOnlyAllowedFields([
+          'id', 'recordingId', 'promptId', 'speakerId', 'createdAt',
+          'blindMode', 'winnerComboId', 'groundTruthTranscript', 'ratings'
+        ]) &&
+        isValidId(data.id) &&
+        isValidId(data.recordingId) &&
+        isValidId(data.promptId) &&
+        isValidId(data.speakerId) &&
+        isValidTimestampOrIso(data.createdAt) &&
+        data.blindMode is bool &&
+        data.winnerComboId in [
+          'gemini-direct',
+          'groq-lexicon-llama',
+          'sarvam-lexicon-gemini'
+        ] &&
+        isValidOptionalString(data, 'groundTruthTranscript', 0, 10000) &&
+        data.ratings is list &&
+        data.ratings.size() >= 1 &&
+        data.ratings.size() <= 10;
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // 1. User profiles — strictly owner-only read/write (contains PII)
+    match /users/{uid} {
+      allow read: if isOwner(uid);
+      allow create: if isOwner(uid) &&
+        uidUnchanged() &&
+        isValidUserProfile(request.resource.data, uid);
+      allow update: if isOwner(uid) &&
+        uidNotModified() &&
+        areImmutableFieldsUnchanged(['id', 'uid', 'createdAt']) &&
+        isValidUserProfile(request.resource.data, uid);
+      allow delete: if isOwner(uid);
+    }
+
+    // 1b. User subcollections — strictly owner-only read/write
+    match /users/{uid}/{subcollection}/{docId=**} {
+      allow read: if isOwner(uid);
+      allow create: if isOwner(uid) && isValidUserSubdoc(request.resource.data);
+      allow update: if isOwner(uid) && isValidUserSubdoc(request.resource.data);
+      allow delete: if isOwner(uid);
+    }
+
+    // 2. Shared recipe catalogue — public read, owner-only writes
+    match /recipes/{recipeId} {
+      allow read: if true;
+      allow create: if isAuthenticated() &&
+        request.resource.data.ownerId == request.auth.uid &&
+        isValidRecipe(request.resource.data);
+      allow update: if isAuthenticated() &&
+        resource.data.ownerId == request.auth.uid &&
+        areImmutableFieldsUnchanged(['id', 'ownerId', 'createdAt']) &&
+        isValidRecipe(request.resource.data);
+      allow delete: if isAuthenticated() &&
+        resource.data.ownerId == request.auth.uid;
+
+      // 3. Recipe comments — public read, authenticated create, author-only update/delete
+      match /comments/{commentId} {
+        allow read: if true;
+        allow create: if isAuthenticated() &&
+          request.resource.data.authorId == request.auth.uid &&
+          (!('likes' in request.resource.data) || request.resource.data.likes == 0) &&
+          isValidComment(request.resource.data, recipeId);
+        allow update: if isAuthenticated() &&
+          resource.data.authorId == request.auth.uid &&
+          areImmutableFieldsUnchanged(['id', 'recipeId', 'authorId', 'timestamp', 'likes', 'createdAt']) &&
+          isValidComment(request.resource.data, recipeId);
+        allow delete: if isAuthenticated() &&
+          resource.data.authorId == request.auth.uid;
+      }
+    }
+
+    // 4. Voice Lab recording metadata (raw audio stored in Vercel Blob, never base64)
+    match /voiceRecordings/{recordingId} {
+      allow read: if isAuthenticated() &&
+        resource.data.speakerId == request.auth.uid;
+      allow create: if isAuthenticated() &&
+        request.resource.data.speakerId == request.auth.uid &&
+        isValidVoiceRecording(request.resource.data);
+      allow update: if isAuthenticated() &&
+        resource.data.speakerId == request.auth.uid &&
+        areImmutableFieldsUnchanged(['id', 'speakerId', 'createdAt']) &&
+        isValidVoiceRecording(request.resource.data);
+      allow delete: if isAuthenticated() &&
+        resource.data.speakerId == request.auth.uid;
+    }
+
+    // 5. Voice Lab benchmark evaluations (owner-only metadata)
+    match /voiceEvaluations/{evaluationId} {
+      allow read: if isAuthenticated() &&
+        resource.data.speakerId == request.auth.uid;
+      allow create: if isAuthenticated() &&
+        request.resource.data.speakerId == request.auth.uid &&
+        isValidVoiceEvaluation(request.resource.data);
+      allow update: if isAuthenticated() &&
+        resource.data.speakerId == request.auth.uid &&
+        areImmutableFieldsUnchanged(['id', 'speakerId', 'createdAt']) &&
+        isValidVoiceEvaluation(request.resource.data);
+      allow delete: if isAuthenticated() &&
+        resource.data.speakerId == request.auth.uid;
+    }
+
+    // 6. Default deny all other paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1206,7 +1206,7 @@ Every story is rated in terms of **[NECESSARY - MVP]** (critical for a complete,
 - Task 4: Write unit tests with mocked Firebase Auth and token verification in `src/components/UserProfileModal.test.tsx` and `src/lib/firebase/authGuard.test.ts`.
 
 ### Feature 42.2: Cloud Firestore Real-Time Sync & Offline IndexedDB Persistence
-#### Story 81: Cloud Firestore Sync for Recipes, Pantry, Notes, Collections & Try Journal [MVP] ⏳ [PLANNED]
+#### Story 81: Cloud Firestore Sync for Recipes, Pantry, Notes, Collections & Try Journal [MVP] ✅ [COMPLETED]
 **Description:** As a cook switching between my desktop Studio and mobile phone in the kitchen, I want recipes, pantry chips, bookmarks, private notes, and try logs synced to Cloud Firestore with IndexedDB offline persistence, so nothing resets when serverless functions sleep.
 **Acceptance Criteria (Gherkin):**
 - **Given** an authenticated chef creates or edits a recipe in `/editor` or updates pantry/notes/tries in `/`
@@ -1221,7 +1221,7 @@ Every story is rated in terms of **[NECESSARY - MVP]** (critical for a complete,
 - Task 4: Sync Redux mutations (`recipeSlice.ts`, `editorSlice.ts`) to Firestore and write unit tests in `src/lib/firebase/firestoreService.test.ts`.
 
 ### Feature 42.3: Firestore Security Rules & Document Size Guardrails
-#### Story 82: Production Firestore Security Rules & 1 MiB Schema Guardrails [MVP] ⏳ [PLANNED]
+#### Story 82: Production Firestore Security Rules & 1 MiB Schema Guardrails [MVP] ✅ [COMPLETED]
 **Description:** As the application owner, I want strict Firestore Security Rules that isolate private user pantry/notes per `uid`, restrict recipe catalogue mutations to authorized chefs, and block oversized base64 blobs, so my free `1 GiB` Spark quota stays secure and healthy.
 **Acceptance Criteria (Gherkin):**
 - **Given** a client attempts to read or write Firestore documents
@@ -1240,7 +1240,7 @@ Every story is rated in terms of **[NECESSARY - MVP]** (critical for a complete,
 **Goal:** Replace heavy base64 strings with mobile-captured, client-compressed WebP images served over Cloudinary's free CDN.
 
 ### Feature 43.1: Client-Side WebP Compression & Cloudinary Photo Pool Upload
-#### Story 83: Mobile Camera Capture, Client-Side WebP Compression & Cloudinary Upload [MVP] ⏳ [PLANNED]
+#### Story 83: Mobile Camera Capture, Client-Side WebP Compression & Cloudinary Upload [MVP] ✅ [COMPLETED]
 **Description:** As a recipe author snapping step photos on my phone while cooking, I want images automatically compressed to lightweight WebP files and uploaded to Cloudinary, so step photos load fast in the kitchen without bloating Firestore documents.
 **Acceptance Criteria (Gherkin):**
 - **Given** the user taps "Take Photo" or selects files in `MediaPoolManager.tsx` or `RecipeTryModal.tsx` on mobile

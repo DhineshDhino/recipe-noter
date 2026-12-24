@@ -50,14 +50,14 @@ describe('Story 87 & 88: /voice-lab Blind Benchmarking Arena', () => {
     });
 
     // Model names should be hidden while in blind mode prior to voting
-    expect(screen.queryByText('Combo 1: Gemini 2.5 Flash Direct')).not.toBeInTheDocument();
+    expect(screen.queryByText('Combo 1: Gemini 3.5 Flash Direct')).not.toBeInTheDocument();
 
     // Pick Option A as winner and submit rating
     fireEvent.click(screen.getByRole('button', { name: /Pick Option A as Winner/i }));
     fireEvent.click(screen.getByRole('button', { name: /Submit Rating & Reveal Models/i }));
 
     await waitFor(() => {
-      expect(screen.getByText('Combo 1: Gemini 2.5 Flash Direct')).toBeInTheDocument();
+      expect(screen.getByText('Combo 1: Gemini 3.5 Flash Direct')).toBeInTheDocument();
       expect(screen.getByText(/Evaluation saved to Voice Lab Leaderboard/i)).toBeInTheDocument();
     });
 
