@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1460 560" width="1460" height="560" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif">
+  <rect width="1460" height="560" fill="#0E0F12" rx="16" />
+
+  <!-- Header -->
+  <rect x="24" y="20" width="1412" height="48" rx="12" fill="#16171B" stroke="#FF6D00" stroke-width="1.5" />
+  <text x="730" y="50" text-anchor="middle" fill="#EDEDF0" font-size="16" font-weight="700">
+    What 2 Cook — All Features Flowchart, Completion &amp; Test Status (82 Stories Done / 15 Planned)
+  </text>
+
+  <!-- Legend -->
+  <rect x="24" y="82" width="450" height="32" rx="8" fill="#102A22" stroke="#10B981" stroke-width="1.2" />
+  <text x="249" y="102" text-anchor="middle" fill="#34D399" font-size="11.5" font-weight="700">GREEN = Built + Jest + Live Mobile 375px Verified</text>
+
+  <rect x="494" y="82" width="470" height="32" rx="8" fill="#2B1B12" stroke="#FF6D00" stroke-width="1.2" />
+  <text x="729" y="102" text-anchor="middle" fill="#FF8A33" font-size="11.5" font-weight="700">ORANGE = Built + Jest Verified (Needs Auth UI / Device Pass)</text>
+
+  <rect x="984" y="82" width="452" height="32" rx="8" fill="#1F2026" stroke="#9496A1" stroke-width="1.2" />
+  <text x="1210" y="102" text-anchor="middle" fill="#9496A1" font-size="11.5" font-weight="700">GRAY = Planned Backlog (Prioritized P0 → P1 → P2)</text>
+
+  <!-- Column Headers -->
+  <text x="154" y="142" text-anchor="middle" fill="#FF6D00" font-size="12" font-weight="700">1. ENTRY &amp; ONBOARDING</text>
+  <text x="444" y="142" text-anchor="middle" fill="#10B981" font-size="12" font-weight="700">2. STOVE-SIDE COOKING</text>
+  <text x="734" y="142" text-anchor="middle" fill="#60A5FA" font-size="12" font-weight="700">3. DISCOVERY &amp; STUDIO</text>
+  <text x="1024" y="142" text-anchor="middle" fill="#FF6D00" font-size="12" font-weight="700">4. VOICE AI &amp; CLOUD</text>
+  <text x="1310" y="142" text-anchor="middle" fill="#EDEDF0" font-size="12" font-weight="700">5. NEXT PRIORITIES</text>
+
+  <!-- Connectors -->
+  <defs>
+    <marker id="arrowGreen" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L7,3 z" fill="#10B981" />
+    </marker>
+    <marker id="arrowOrange" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L7,3 z" fill="#FF6D00" />
+    </marker>
+    <marker id="arrowRed" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L7,3 z" fill="#EF4444" />
+    </marker>
+  </defs>
+
+  <line x1="284" y1="196" x2="310" y2="196" stroke="#10B981" stroke-width="1.5" marker-end="url(#arrowGreen)" />
+  <line x1="574" y1="196" x2="600" y2="196" stroke="#10B981" stroke-width="1.5" marker-end="url(#arrowGreen)" />
+  <line x1="1024" y1="240" x2="1024" y2="256" stroke="#10B981" stroke-width="1.5" marker-end="url(#arrowGreen)" />
+  <line x1="894" y1="296" x2="868" y2="296" stroke="#FF6D00" stroke-width="1.5" marker-end="url(#arrowOrange)" />
+  <line x1="1154" y1="200" x2="1182" y2="290" stroke="#FF6D00" stroke-width="1.5" marker-end="url(#arrowOrange)" />
+  <line x1="1154" y1="395" x2="1182" y2="200" stroke="#EF4444" stroke-width="1.5" marker-end="url(#arrowRed)" />
+
+  <!-- Column 1 -->
+  <rect x="24" y="160" width="260" height="72" rx="12" fill="#102A22" stroke="#10B981" stroke-width="1.5" />
+  <text x="154" y="188" text-anchor="middle" fill="#EDEDF0" font-size="12" font-weight="700">Mission &amp; Feature Matrix (/)</text>
+  <text x="154" y="210" text-anchor="middle" fill="#9496A1" font-size="11">Built: 100% · Jest: 100% · Mobile: 100%</text>
+
+  <rect x="24" y="254" width="260" height="82" rx="12" fill="#2B1B12" stroke="#FF6D00" stroke-width="1.5" />
+  <text x="154" y="280" text-anchor="middle" fill="#EDEDF0" font-size="12" font-weight="700">Installable PWA &amp; Offline Shell</text>
+  <text x="154" y="300" text-anchor="middle" fill="#9496A1" font-size="11">Built: 100% · Jest: 100% · Mobile: 70%</text>
+  <text x="154" y="318" text-anchor="middle" fill="#FF8A33" font-size="10">Physical iOS/Android install untested</text>
+
+  <rect x="24" y="358" width="260" height="72" rx="12" fill="#102A22" stroke="#10B981" stroke-width="1.5" />
+  <text x="154" y="386" text-anchor="middle" fill="#EDEDF0" font-size="12" font-weight="700">Friend Workspaces + Hashed PIN</text>
+  <text x="154" y="408" text-anchor="middle" fill="#9496A1" font-size="11">Built: 100% · Jest: 100% · Mobile: 100%</text>
+
+  <!-- Column 2 -->
+  <rect x="314" y="160" width="260" height="72" rx="12" fill="#102A22" stroke="#10B981" stroke-width="1.5" />
+  <text x="444" y="188" text-anchor="middle" fill="#EDEDF0" font-size="12" font-weight="700">Cook Mode (/), Scaling &amp; Timers</text>
+  <text x="444" y="210" text-anchor="middle" fill="#9496A1" font-size="11">Built: 95% · Jest: 100% · Mobile: 100%</text>
+
+  <rect x="314" y="254" width="260" height="82" rx="12" fill="#2B1B12" stroke="#FF6D00" stroke-width="1.5" />
+  <text x="444" y="280" text-anchor="middle" fill="#EDEDF0" font-size="12" font-weight="700">Guided Focus Mode &amp; Voice Nav</text>
+  <text x="444" y="300" text-anchor="middle" fill="#9496A1" font-size="11">Built: 100% · Jest: 90% · Mobile: 75%</text>
+  <text x="444" y="318" text-anchor="middle" fill="#FF8A33" font-size="10">Physical phone mic/Wake Lock pending</text>
+
+  <rect x="314" y="358" width="260" height="72" rx="12" fill="#102A22" stroke="#10B981" stroke-width="1.5" />
+  <text x="444" y="386" text-anchor="middle" fill="#EDEDF0" font-size="12" font-weight="700">Try Journal &amp; Community Q&amp;A</text>
+  <text x="444" y="408" text-anchor="middle" fill="#9496A1" font-size="11">Built: 100% · Jest: 100% · Mobile: 100%</text>
+
+  <!-- Column 3 -->
+  <rect x="604" y="160" width="260" height="72" rx="12" fill="#102A22" stroke="#10B981" stroke-width="1.5" />
+  <text x="734" y="188" text-anchor="middle" fill="#EDEDF0" font-size="12" font-weight="700">What to Cook (/what-to-cook)</text>
+  <text x="734" y="210" text-anchor="middle" fill="#9496A1" font-size="11">Built: 90% · Jest: 100% · Mobile: 100%</text>
+
+  <rect x="604" y="254" width="260" height="82" rx="12" fill="#102A22" stroke="#10B981" stroke-width="1.5" />
+  <text x="734" y="284" text-anchor="middle" fill="#EDEDF0" font-size="12" font-weight="700">Recipe Noter Studio (/editor)</text>
+  <text x="734" y="306" text-anchor="middle" fill="#9496A1" font-size="11">Built: 95% · Jest: 100% · Mobile: 95%</text>
+
+  <rect x="604" y="358" width="260" height="72" rx="12" fill="#102A22" stroke="#10B981" stroke-width="1.5" />
+  <text x="734" y="386" text-anchor="middle" fill="#EDEDF0" font-size="12" font-weight="700">Smart Grocery List Aggregator</text>
+  <text x="734" y="408" text-anchor="middle" fill="#9496A1" font-size="11">Built: 100% · Jest: 100% · Mobile: 100%</text>
+
+  <!-- Column 4 -->
+  <rect x="894" y="160" width="260" height="80" rx="12" fill="#102A22" stroke="#10B981" stroke-width="1.5" />
+  <text x="1024" y="185" text-anchor="middle" fill="#EDEDF0" font-size="12" font-weight="700">3-Combo Voice Lab &amp; Leaderboard</text>
+  <text x="1024" y="205" text-anchor="middle" fill="#9496A1" font-size="11">Built: 100% · Jest: 100% · Mobile: 100%</text>
+  <text x="1024" y="223" text-anchor="middle" fill="#34D399" font-size="10">Gemini 3.5 | Groq GPT-OSS | Sarvam</text>
+
+  <rect x="894" y="260" width="260" height="72" rx="12" fill="#102A22" stroke="#10B981" stroke-width="1.5" />
+  <text x="1024" y="288" text-anchor="middle" fill="#EDEDF0" font-size="12" font-weight="700">Tamil Culinary Word Converter</text>
+  <text x="1024" y="310" text-anchor="middle" fill="#9496A1" font-size="11">Built: 100% · Jest: 100% · Mobile: 100%</text>
+
+  <rect x="894" y="354" width="260" height="82" rx="12" fill="#2B1B12" stroke="#FF6D00" stroke-width="1.5" />
+  <text x="1024" y="380" text-anchor="middle" fill="#EDEDF0" font-size="12" font-weight="700">Cloud Sync, Rules &amp; Cloudinary</text>
+  <text x="1024" y="400" text-anchor="middle" fill="#9496A1" font-size="11">Built: 100% · Jest: 100% · Mobile: 0%</text>
+  <text x="1024" y="418" text-anchor="middle" fill="#FF8A33" font-size="10">Auth UI wiring needed (Story 80)</text>
+
+  <!-- Column 5: Prioritized Next Backlog -->
+  <rect x="1186" y="160" width="250" height="82" rx="12" fill="#1F2026" stroke="#EF4444" stroke-width="1.5" />
+  <text x="1311" y="184" text-anchor="middle" fill="#F87171" font-size="11.5" font-weight="700">P0 · Story 80 UI (Do First)</text>
+  <text x="1311" y="204" text-anchor="middle" fill="#EDEDF0" font-size="11">Wire Google Sign-In + ID Token</text>
+  <text x="1311" y="222" text-anchor="middle" fill="#9496A1" font-size="10">Unlocks live Cloud AI &amp; Cloudinary</text>
+
+  <rect x="1186" y="256" width="250" height="78" rx="12" fill="#1F2026" stroke="#FF6D00" stroke-width="1.5" />
+  <text x="1311" y="280" text-anchor="middle" fill="#FF8A33" font-size="11.5" font-weight="700">P0 · Story 84 (Do Second)</text>
+  <text x="1311" y="300" text-anchor="middle" fill="#EDEDF0" font-size="11">Promote /voice-lab Winner into</text>
+  <text x="1311" y="316" text-anchor="middle" fill="#9496A1" font-size="10">TamilVoiceNoteModal.tsx</text>
+
+  <rect x="1186" y="348" width="250" height="72" rx="12" fill="#1F2026" stroke="#9496A1" stroke-width="1.2" />
+  <text x="1311" y="372" text-anchor="middle" fill="#EDEDF0" font-size="11.5" font-weight="700">P1 · Stories 52–54</text>
+  <text x="1311" y="392" text-anchor="middle" fill="#9496A1" font-size="10.5">Sticky Stove-Side HUD &amp; Header</text>
+
+  <rect x="1186" y="434" width="250" height="72" rx="12" fill="#1F2026" stroke="#9496A1" stroke-width="1.2" />
+  <text x="1311" y="458" text-anchor="middle" fill="#EDEDF0" font-size="11.5" font-weight="700">P2 · Stories 55–58 &amp; 76</text>
+  <text x="1311" y="478" text-anchor="middle" fill="#9496A1" font-size="10.5">Full Localization &amp; Substitutions</text>
+
+  <!-- Footer -->
+  <text x="24" y="534" fill="#9496A1" font-size="11">
+    Source: docs/What2Cook_Features_Roadmap.drawio · Jest: 36/36 suites (337/337 tests) · Next.js 16 Build: 14/14 routes · Live Vercel Cloud Mode: Active
+  </text>
+</svg>

@@ -1,0 +1,119 @@
+<mxfile host="app.diagrams.net" modified="2026-12-24T09:50:00.000Z" agent="What2Cook" version="24.7.0" type="device">
+  <diagram id="what2cook-features-roadmap" name="What 2 Cook — Features, Test Status &amp; Priority">
+    <mxGraphModel dx="1400" dy="960" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1480" pageHeight="980" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Header -->
+        <mxCell id="hdr" value="What 2 Cook — All Features Flowchart, Completion &amp; Test Status (82 Done / 15 Planned)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#16171B;strokeColor=#FF6D00;fontColor=#EDEDF0;fontSize=16;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="30" y="20" width="1400" height="48" as="geometry" />
+        </mxCell>
+
+        <!-- Legend -->
+        <mxCell id="leg_done" value="GREEN = Built + Jest + Live Mobile 375px Verified" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#102A22;strokeColor=#10B981;fontColor=#34D399;fontSize=11;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="30" y="80" width="440" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_built" value="ORANGE = Built + Jest Verified (Needs Auth UI / Physical Device Pass)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#2B1B12;strokeColor=#FF6D00;fontColor=#FF8A33;fontSize=11;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="490" y="80" width="460" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_plan" value="GRAY = Planned Backlog (Prioritized P0 -&gt; P1 -&gt; P2)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1F2026;strokeColor=#9496A1;fontColor=#9496A1;fontSize=11;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="970" y="80" width="460" height="32" as="geometry" />
+        </mxCell>
+
+        <!-- Column 1: Entry & Onboarding -->
+        <mxCell id="col1" value="1. ENTRY &amp; ONBOARDING" style="text;html=1;fontColor=#FF6D00;fontSize=12;fontStyle=1;align=center;" vertex="1" parent="1">
+          <mxGeometry x="30" y="128" width="260" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="f_matrix" value="Mission, Vision &amp; Feature Matrix (/)&#xa;Built: 100% | Jest: 100% | Mobile: 100%" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#102A22;strokeColor=#10B981;fontColor=#EDEDF0;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="30" y="160" width="260" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="f_pwa" value="Installable PWA &amp; Offline Shell&#xa;Built: 100% | Jest: 100% | Mobile: 70%&#xa;(Physical iOS/Android install untested)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#2B1B12;strokeColor=#FF6D00;fontColor=#EDEDF0;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="30" y="255" width="260" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="f_local_auth" value="Multi-Friend Workspaces + Hashed PIN&#xa;Built: 100% | Jest: 100% | Mobile: 100%" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#102A22;strokeColor=#10B981;fontColor=#EDEDF0;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="30" y="360" width="260" height="72" as="geometry" />
+        </mxCell>
+
+        <!-- Column 2: Stove-Side Cooking -->
+        <mxCell id="col2" value="2. STOVE-SIDE COOKING" style="text;html=1;fontColor=#10B981;fontSize=12;fontStyle=1;align=center;" vertex="1" parent="1">
+          <mxGeometry x="330" y="128" width="260" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="f_reader" value="Cook Mode (/), Scaling &amp; 2-Way Timers&#xa;Built: 95% | Jest: 100% | Mobile: 100%" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#102A22;strokeColor=#10B981;fontColor=#EDEDF0;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="330" y="160" width="260" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="f_focus" value="Guided Focus Mode &amp; Voice Nav&#xa;Built: 100% | Jest: 90% | Mobile: 75%&#xa;(Live mic/Wake Lock on physical phone)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#2B1B12;strokeColor=#FF6D00;fontColor=#EDEDF0;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="330" y="255" width="260" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="f_tries" value="Try Journal &amp; Community Discussion&#xa;Built: 100% | Jest: 100% | Mobile: 100%" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#102A22;strokeColor=#10B981;fontColor=#EDEDF0;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="330" y="360" width="260" height="72" as="geometry" />
+        </mxCell>
+
+        <!-- Column 3: Discovery & Studio -->
+        <mxCell id="col3" value="3. DISCOVERY &amp; STUDIO" style="text;html=1;fontColor=#3B82F6;fontSize=12;fontStyle=1;align=center;" vertex="1" parent="1">
+          <mxGeometry x="630" y="128" width="260" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="f_w2c" value="What to Cook Engine (/what-to-cook)&#xa;Built: 90% | Jest: 100% | Mobile: 100%" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#102A22;strokeColor=#10B981;fontColor=#EDEDF0;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="630" y="160" width="260" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="f_studio" value="Recipe Noter Studio CMS (/editor)&#xa;Built: 95% | Jest: 100% | Mobile: 95%" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#102A22;strokeColor=#10B981;fontColor=#EDEDF0;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="630" y="255" width="260" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="f_grocery" value="Smart Grocery List Aggregator&#xa;Built: 100% | Jest: 100% | Mobile: 100%" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#102A22;strokeColor=#10B981;fontColor=#EDEDF0;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="630" y="360" width="260" height="72" as="geometry" />
+        </mxCell>
+
+        <!-- Column 4: Tamil Voice AI & Cloud -->
+        <mxCell id="col4" value="4. VOICE AI &amp; ZERO-PAUSE CLOUD" style="text;html=1;fontColor=#FF6D00;fontSize=12;fontStyle=1;align=center;" vertex="1" parent="1">
+          <mxGeometry x="930" y="128" width="260" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="f_voicelab" value="3-Combo Voice Lab &amp; Leaderboard&#xa;Built: 100% | Jest: 100% | Mobile: 100%&#xa;(Gemini 3.5 | Groq GPT-OSS | Sarvam)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#102A22;strokeColor=#10B981;fontColor=#EDEDF0;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="930" y="160" width="260" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="f_lexicon" value="Tamil Culinary Word Converter&#xa;Built: 100% | Jest: 100% | Mobile: 100%" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#102A22;strokeColor=#10B981;fontColor=#EDEDF0;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="930" y="260" width="260" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="f_cloud" value="Cloud Backend, Rules &amp; Cloudinary&#xa;Built: 100% | Jest: 100% | Mobile: 0%&#xa;(Needs Google Sign-In UI wiring)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#2B1B12;strokeColor=#FF6D00;fontColor=#EDEDF0;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="930" y="355" width="260" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- Column 5: Prioritized Next Backlog -->
+        <mxCell id="col5" value="5. NEXT PRIORITIES (15 PLANNED)" style="text;html=1;fontColor=#9496A1;fontSize=12;fontStyle=1;align=center;" vertex="1" parent="1">
+          <mxGeometry x="1210" y="128" width="220" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="p0_auth" value="P0: Story 80 UI&#xa;Wire Google Sign-In + Bearer Token&#xa;(Unlocks live cloud &amp; Cloudinary)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1F2026;strokeColor=#EF4444;fontColor=#EDEDF0;fontSize=11;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="1210" y="160" width="220" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="p0_voice" value="P0: Story 84&#xa;Promote /voice-lab Winner into&#xa;TamilVoiceNoteModal.tsx" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1F2026;strokeColor=#FF6D00;fontColor=#EDEDF0;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1210" y="255" width="220" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_hud" value="P1: Stories 52-54&#xa;Sticky Stove-Side HUD &amp;&#xa;Collapsible Header" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1F2026;strokeColor=#9496A1;fontColor=#EDEDF0;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1210" y="345" width="220" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_rest" value="P2: Stories 55-58 &amp; 76&#xa;Full Multi-Locale Translation &amp;&#xa;Smart Pantry Substitutions" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1F2026;strokeColor=#9496A1;fontColor=#9496A1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1210" y="430" width="220" height="70" as="geometry" />
+        </mxCell>
+
+        <!-- Flow Edges -->
+        <mxCell id="e1" edge="1" source="f_matrix" target="f_reader" parent="1" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#10B981;endArrow=classic;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" edge="1" source="f_reader" target="f_w2c" parent="1" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#10B981;endArrow=classic;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" edge="1" source="f_voicelab" target="f_lexicon" parent="1" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#10B981;endArrow=classic;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" edge="1" source="f_voicelab" target="f_studio" parent="1" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#FF6D00;endArrow=classic;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" edge="1" source="f_cloud" target="p0_auth" parent="1" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#EF4444;endArrow=classic;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" edge="1" source="f_voicelab" target="p0_voice" parent="1" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#FF6D00;endArrow=classic;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
