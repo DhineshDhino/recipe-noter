@@ -141,5 +141,18 @@ describe('Epic 14, 15, 16: Recommendation Engine & Pantry Matcher', () => {
       expect(meta.label).toContain('Anytime');
       expect(meta.emoji).toBe('🕒');
     });
+
+    // --- Story 76: Smart Pantry Substitutions ---
+    it('suppresses critical swaps (butter in PBM) while weighting non-critical swaps at 0.5x', () => {
+      const ranked = filterAndRankRecipes(recipeLibrary, {
+        pantryIngredientIds: ['ing_paneer', 'ing_ghee', 'ing_milk', 'ing_jaggery', 'ing_tomatoes'],
+      });
+      const pbm = ranked.find(r => r.recipe.id === 'recipe_pbm_002');
+      expect(pbm).toBeDefined();
+      expect(pbm?.substitutedMatches.find(s => s.missingIngredientId === 'ing_butter')).toBeUndefined();
+      expect(pbm?.substitutedMatches.find(s => s.missingIngredientId === 'ing_cream')?.substituteIngredientId).toBe('ing_milk');
+      expect(pbm?.substitutedMatches.find(s => s.missingIngredientId === 'ing_sugar')?.substituteIngredientId).toBe('ing_jaggery');
+      expect(pbm!.effectiveMatchScore).toBeGreaterThan(pbm!.matchPercentage);
+    });
   });
 });

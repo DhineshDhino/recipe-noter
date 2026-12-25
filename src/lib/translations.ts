@@ -1,4 +1,5 @@
 import { SupportedLanguage } from './conversions';
+import { ComponentBlock, IngredientRegistry, Recipe, RecipeLocaleBlock, RecipeLocaleData } from './types';
 
 export interface UiTranslations {
   cookMode: string;
@@ -160,6 +161,189 @@ export const uiTranslations: Record<SupportedLanguage, UiTranslations> = {
   },
 };
 
-export const getUiString = (key: keyof UiTranslations, lang: SupportedLanguage = 'en'): string => {
-  return uiTranslations[lang]?.[key] || uiTranslations.en[key];
+export const getUiString = (key: keyof UiTranslations, language: SupportedLanguage = 'en'): string => {
+  return uiTranslations[language]?.[key] || uiTranslations.en[key];
 };
+
+const overlayLocalizedBlocks = (
+  baseBlocks: ComponentBlock[] = [],
+  localizedBlocks?: RecipeLocaleBlock[]
+): ComponentBlock[] => {
+  if (!localizedBlocks || localizedBlocks.length === 0) return baseBlocks;
+  return baseBlocks.map((block, bIdx) => {
+    const locBlock = localizedBlocks[bIdx];
+    if (!locBlock) return block;
+    return {
+      ...block,
+      name: locBlock.name?.trim() || block.name,
+      steps: (block.steps || []).map((step, sIdx) => {
+        const locStep = locBlock.steps?.[sIdx];
+        if (!locStep) return step;
+        return {
+          ...step,
+          text: locStep.text?.trim() || step.text,
+          images: step.images?.map((img, iIdx) => ({
+            ...img,
+            caption: locStep.imageCaptions?.[iIdx]?.trim() || img.caption,
+          })),
+        };
+      }),
+    };
+  });
+};
+
+/**
+ * Story 55: Returns a view copy of `recipe` overlaid with `ta` or `hi` translations
+ * from `recipe.locales` (or `cachedLocale` from Story 58), falling back per field/step
+ * to the English base recipe whenever a translation entry is absent.
+ */
+export function getLocalizedRecipe(
+  recipe: Recipe,
+  language: SupportedLanguage = 'en',
+  cachedLocale?: RecipeLocaleData
+): Recipe {
+  if (language === 'en') return recipe;
+  const loc = recipe.locales?.[language] || cachedLocale;
+  if (!loc) return recipe;
+
+  const versionHistory =
+    recipe.versionHistory && recipe.versionHistory.length > 0
+      ? [
+          {
+            ...recipe.versionHistory[0],
+            versionName: loc.versionName?.trim() || recipe.versionHistory[0].versionName,
+          },
+          ...recipe.versionHistory.slice(1),
+        ]
+      : recipe.versionHistory;
+
+  return {
+    ...recipe,
+    name: loc.name?.trim() || recipe.name,
+    versionHistory,
+    requiredEquipment:
+      loc.requiredEquipment && loc.requiredEquipment.length > 0
+        ? loc.requiredEquipment
+        : recipe.requiredEquipment,
+    pairings: loc.pairings && loc.pairings.length > 0 ? loc.pairings : recipe.pairings,
+    prepBlocks: overlayLocalizedBlocks(recipe.prepBlocks, loc.prepBlocks),
+    passiveBlocks: overlayLocalizedBlocks(recipe.passiveBlocks, loc.passiveBlocks),
+    cookBlocks: overlayLocalizedBlocks(recipe.cookBlocks, loc.cookBlocks),
+  };
+}
+
+const CULINARY_PHRASE_MAP: Record<'ta' | 'hi', Array<[RegExp, string]>> = {
+  ta: [
+    [/\bwash\b/gi, 'கழுவவும்'],
+    [/\bsoak\b/gi, 'ஊற வைக்கவும்'],
+    [/\bgrind\b/gi, 'அரைக்கவும்'],
+    [/\bboil\b/gi, 'கொதிக்க வைக்கவும்'],
+    [/\bsimmer\b/gi, 'மிதமான தீயில் கொதிக்க விடவும்'],
+    [/\bfry\b/gi, 'வறுக்கவும்'],
+    [/\bsauté\b/gi, 'வதக்கவும்'],
+    [/\bmix\b/gi, 'கலக்கவும்'],
+    [/\badd\b/gi, 'சேர்க்கவும்'],
+    [/\bheat\b/gi, 'சூடாக்கவும்'],
+    [/\bcook until golden brown\b/gi, 'பொன்னிறமாக ஆகும் வரை வேக வைக்கவும்'],
+    [/\bcook\b/gi, 'சமைக்கவும்'],
+    [/\bpour\b/gi, 'ஊற்றவும்'],
+    [/\brest\b/gi, 'ஊற / ஓய்வாக விடவும்'],
+    [/\bminutes\b/gi, 'நிமிடங்கள்'],
+    [/\bmins\b/gi, 'நிமிடங்கள்'],
+    [/\bhours\b/gi, 'மணி நேரம்'],
+    [/\bsalt\b/gi, 'உப்பு'],
+    [/\bwater\b/gi, 'தண்ணீர்'],
+  ],
+  hi: [
+    [/\bwash\b/gi, 'धो लें'],
+    [/\bsoak\b/gi, 'भिगो दें'],
+    [/\bgrind\b/gi, 'पीस लें'],
+    [/\bboil\b/gi, 'उबालें'],
+    [/\bsimmer\b/gi, 'धीमी आंच पर पकाएं'],
+    [/\bfry\b/gi, 'भूनें'],
+    [/\bsauté\b/gi, 'हल्का भूनें'],
+    [/\bmix\b/gi, 'मिलाएं'],
+    [/\badd\b/gi, 'डालें'],
+    [/\bheat\b/gi, 'गर्म करें'],
+    [/\bcook until golden brown\b/gi, 'सुनहरा भूरा होने तक पकाएं'],
+    [/\bcook\b/gi, 'पकाएं'],
+    [/\bpour\b/gi, 'डालें'],
+    [/\brest\b/gi, 'ढककर रखें'],
+    [/\bminutes\b/gi, 'मिनट'],
+    [/\bmins\b/gi, 'मिनट'],
+    [/\bhours\b/gi, 'घंटे'],
+    [/\bsalt\b/gi, 'नमक'],
+    [/\bwater\b/gi, 'पानी'],
+  ],
+};
+
+const translateTextWithGlossary = (
+  text: string,
+  targetLang: 'ta' | 'hi',
+  masterIngredients: IngredientRegistry[] = []
+): string => {
+  if (!text) return '';
+  let out = text;
+  const targetLanguageLabel = targetLang === 'ta' ? 'Tamil' : 'Hindi';
+
+  for (const ing of masterIngredients) {
+    const tr = ing.translations?.find(
+      (t) => t.language.toLowerCase() === targetLanguageLabel.toLowerCase()
+    )?.name;
+    if (tr && ing.defaultName) {
+      const escaped = ing.defaultName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      out = out.replace(new RegExp(`\\b${escaped}\\b`, 'gi'), tr);
+    }
+  }
+
+  for (const [pattern, replacement] of CULINARY_PHRASE_MAP[targetLang]) {
+    out = out.replace(pattern, replacement);
+  }
+  return out;
+};
+
+export interface AutoTranslateSource {
+  name: string;
+  versionName?: string;
+  requiredEquipment?: string[];
+  pairings?: string[];
+  masterIngredients?: IngredientRegistry[];
+  prepBlocks: Array<{ name: string; steps: Array<{ text: string; images?: Array<{ caption?: string }> }> }>;
+  passiveBlocks: Array<{ name: string; steps: Array<{ text: string; images?: Array<{ caption?: string }> }> }>;
+  cookBlocks: Array<{ name: string; steps: Array<{ text: string; images?: Array<{ caption?: string }> }> }>;
+}
+
+/**
+ * Story 56 & 58: Deterministic offline culinary auto-translator used for instant
+ * Studio 1-click drafts and API fallback when cloud/Ollama translators are unset.
+ */
+export function generateAutoTranslatedLocale(
+  source: AutoTranslateSource,
+  targetLang: 'ta' | 'hi'
+): RecipeLocaleData {
+  const tr = (text: string) =>
+    translateTextWithGlossary(text, targetLang, source.masterIngredients || []);
+
+  const mapBlocks = (blocks: AutoTranslateSource['prepBlocks']): RecipeLocaleBlock[] =>
+    (blocks || []).map((b) => ({
+      name: `${tr(b.name)}${targetLang === 'ta' ? ' (தமிழ்)' : ' (हिंदी)'}`,
+      steps: (b.steps || []).map((s) => ({
+        text: tr(s.text),
+        ...(s.images?.length
+          ? { imageCaptions: s.images.map((img) => tr(img.caption || '')) }
+          : {}),
+      })),
+    }));
+
+  return {
+    name: `${tr(source.name || 'Untitled Recipe')}${targetLang === 'ta' ? ' (தமிழ்)' : ' (हिंदी)'}`,
+    ...(source.versionName ? { versionName: tr(source.versionName) } : {}),
+    ...(source.requiredEquipment?.length
+      ? { requiredEquipment: source.requiredEquipment.map(tr) }
+      : {}),
+    ...(source.pairings?.length ? { pairings: source.pairings.map(tr) } : {}),
+    prepBlocks: mapBlocks(source.prepBlocks),
+    passiveBlocks: mapBlocks(source.passiveBlocks),
+    cookBlocks: mapBlocks(source.cookBlocks),
+  };
+}

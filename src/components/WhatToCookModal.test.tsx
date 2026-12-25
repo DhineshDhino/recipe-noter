@@ -85,4 +85,21 @@ describe('Epic 17: WhatToCookModal Component (Story 39)', () => {
     const favoritesBtn = screen.getByText(/My Favorites/i);
     fireEvent.click(favoritesBtn);
   });
+
+  it('closes via top-right 44x44 close button, Escape key, and backdrop click', () => {
+    const onClose = jest.fn();
+    const { container } = renderWithRedux(<WhatToCookModal isOpen={true} onClose={onClose} />);
+
+    const closeBtn = screen.getByRole('button', { name: /Close What to Cook modal/i });
+    expect(closeBtn).toHaveClass('min-w-[44px]', 'min-h-[44px]', 'shrink-0');
+    fireEvent.click(closeBtn);
+    expect(onClose).toHaveBeenCalledTimes(1);
+
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(onClose).toHaveBeenCalledTimes(2);
+
+    const backdrop = container.firstChild as HTMLElement;
+    fireEvent.click(backdrop);
+    expect(onClose).toHaveBeenCalledTimes(3);
+  });
 });

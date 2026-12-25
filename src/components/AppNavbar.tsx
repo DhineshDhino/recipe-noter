@@ -82,7 +82,7 @@ export default function AppNavbar() {
         {/* Background glass layer kept off <nav> so fixed mobile bottom tabs anchor to viewport */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 -z-10 bg-[#0E0F12]/90 backdrop-blur-xl border-b border-white/[0.08]"
+          className="pointer-events-none absolute inset-0 -z-10 bg-background/90 backdrop-blur-xl border-b border-white/[0.08]"
         />
 
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-1.5 sm:gap-3">
@@ -119,7 +119,7 @@ export default function AppNavbar() {
             </button>
 
             {/* Primary Navigation Tabs: Bottom Tab Bar on Phones (<md), Pill Bar on Desktop (md+) */}
-            <div className="fixed bottom-0 inset-x-0 z-40 grid grid-cols-5 gap-0.5 sm:gap-1 bg-[#141519]/95 backdrop-blur-2xl border-t border-white/[0.08] px-1 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-[0_-8px_30px_rgba(0,0,0,0.65)] md:static md:flex md:items-center md:gap-1 md:bg-card-bg/90 md:border md:border-white/[0.08] md:p-1 md:rounded-xl md:shadow-inner">
+            <div className="fixed bottom-0 inset-x-0 z-40 grid grid-cols-5 gap-0.5 sm:gap-1 bg-card-bg/95 backdrop-blur-2xl border-t border-white/[0.08] px-1 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-[0_-8px_30px_rgba(0,0,0,0.65)] md:static md:flex md:items-center md:gap-1 md:bg-card-bg/90 md:border md:border-white/[0.08] md:p-1 md:rounded-xl md:shadow-inner">
               <button
                 onClick={() => router.push('/')}
                 className={`flex flex-col md:flex-row items-center justify-center gap-0.5 md:gap-1.5 min-h-[48px] md:min-h-0 px-0.5 md:px-3 py-1 md:py-1.5 rounded-xl md:rounded-lg text-[9.5px] sm:text-[10px] md:text-xs font-bold leading-tight tracking-tight md:tracking-normal transition-all cursor-pointer ${
@@ -218,7 +218,7 @@ export default function AppNavbar() {
                     className="fixed inset-0 z-40 bg-transparent"
                     onClick={() => setIsSwitcherOpen(false)}
                   />
-                  <div className="fixed inset-x-3 top-[calc(3.75rem+env(safe-area-inset-top))] sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-72 bg-[#16171B]/95 backdrop-blur-2xl border border-white/10 rounded-2xl shadow-2xl p-2.5 z-50 animate-[fadeIn_120ms_ease-out] ring-1 ring-black/60">
+                  <div className="fixed inset-x-3 top-[calc(3.75rem+env(safe-area-inset-top))] sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-72 bg-card-bg/95 backdrop-blur-2xl border border-white/10 rounded-2xl shadow-2xl p-2.5 z-50 animate-[fadeIn_120ms_ease-out] ring-1 ring-black/60">
                     <div className="px-2.5 py-2 text-[10px] font-bold text-text-muted uppercase tracking-wider border-b border-white/[0.08] mb-1.5 flex items-center justify-between">
                       <span>{isEditorRoute ? 'Load Recipe into Editor' : 'Select Active Recipe'}</span>
                       <span className="text-[10px] text-accent font-mono">

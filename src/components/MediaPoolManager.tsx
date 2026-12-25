@@ -5,6 +5,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { RootState } from '@/store/store';
 import { addPhotosToPool, removePhotoFromPool, updatePoolPhoto } from '@/store/editorSlice';
 import { PoolPhoto, StepImageStage } from '@/lib/types';
+import { uploadCompressedImage } from '@/lib/cloudinaryUpload';
 
 export default function MediaPoolManager() {
   const dispatch = useDispatch();
@@ -13,7 +14,10 @@ export default function MediaPoolManager() {
 
   const [batchUrls, setBatchUrls] = useState('');
   const [showBatchUrlInput, setShowBatchUrlInput] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
+  const [uploadStatus, setUploadStatus] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const cameraInputRef = useRef<HTMLInputElement>(null);
 
   // Calculate usage of pool photos across all steps in prep, passive, cook
   const usageMap = React.useMemo(() => {
@@ -37,33 +41,42 @@ export default function MediaPoolManager() {
     return map;
   }, [photoPool, editorState.prepBlocks, editorState.passiveBlocks, editorState.cookBlocks]);
 
-  // Handle local file uploads (multiple files)
-  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
+  // Handle local file or mobile camera uploads with WebP compression & Cloudinary signing (Story 83)
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files ? Array.from(e.target.files) : [];
+    e.target.value = '';
+    if (files.length === 0) return;
 
+    setIsUploading(true);
+    setUploadStatus(null);
     const newPhotos: Array<{ url: string; caption?: string; defaultStage?: StepImageStage }> = [];
-    let filesProcessed = 0;
+    let cloudCount = 0;
 
-    Array.from(files).forEach((file, idx) => {
-      const reader = new FileReader();
-      reader.onload = event => {
-        if (event.target?.result) {
-          const fileNameWithoutExt = file.name.replace(/\.[^/.]+$/, '').replace(/[-_]/g, ' ');
-          newPhotos.push({
-            url: event.target.result as string,
-            caption: fileNameWithoutExt,
-            defaultStage: idx % 2 === 0 ? 'while_cooking' : 'after_step',
-          });
-        }
-        filesProcessed++;
-        if (filesProcessed === files.length) {
-          dispatch(addPhotosToPool(newPhotos));
-          if (fileInputRef.current) fileInputRef.current.value = '';
-        }
-      };
-      reader.readAsDataURL(file);
-    });
+    try {
+      for (let idx = 0; idx < files.length; idx += 1) {
+        const file = files[idx];
+        const uploaded = await uploadCompressedImage(file, 'pool');
+        if (uploaded.mode === 'cloudinary') cloudCount += 1;
+        const fileNameWithoutExt = file.name.replace(/\.[^/.]+$/, '').replace(/[-_]/g, ' ');
+        newPhotos.push({
+          url: uploaded.url,
+          caption: fileNameWithoutExt || `Photo ${photoPool.length + idx + 1}`,
+          defaultStage: idx % 2 === 0 ? 'while_cooking' : 'after_step',
+        });
+      }
+      if (newPhotos.length > 0) {
+        dispatch(addPhotosToPool(newPhotos));
+        setUploadStatus(
+          cloudCount > 0
+            ? `Uploaded ${cloudCount} compressed WebP photo(s) to Cloudinary CDN.`
+            : `Added ${newPhotos.length} compressed WebP photo(s) locally.`
+        );
+      }
+    } catch {
+      setUploadStatus('Could not process selected photo. Try another image.');
+    } finally {
+      setIsUploading(false);
+    }
   };
 
   // Handle batch URL addition
@@ -149,12 +162,33 @@ export default function MediaPoolManager() {
             accept="image/*"
             className="hidden"
           />
+          {/* Hidden Mobile Camera Input (Story 83) */}
+          <input
+            type="file"
+            ref={cameraInputRef}
+            onChange={handleFileUpload}
+            accept="image/*"
+            capture="environment"
+            className="hidden"
+          />
 
           <button
             type="button"
+            disabled={isUploading}
+            onClick={() => cameraInputRef.current?.click()}
+            className="min-h-[40px] px-3.5 py-1.5 rounded-xl bg-accent/15 border border-accent/40 text-accent text-xs font-bold hover:bg-accent/25 disabled:opacity-50 transition-all flex items-center gap-1.5 shadow-sm cursor-pointer"
+            title="Snap a step photo with mobile camera (auto-compressed WebP)"
+          >
+            <span>📷</span>
+            <span>{isUploading ? 'Compressing...' : 'Take Photo'}</span>
+          </button>
+
+          <button
+            type="button"
+            disabled={isUploading}
             onClick={() => fileInputRef.current?.click()}
-            className="px-3.5 py-1.5 rounded-xl bg-accent text-background text-xs font-bold hover:bg-accent/85 transition-all flex items-center gap-1.5 shadow-sm cursor-pointer"
-            title="Upload multiple images from computer"
+            className="min-h-[40px] px-3.5 py-1.5 rounded-xl bg-accent text-background text-xs font-bold hover:bg-accent/85 disabled:opacity-50 transition-all flex items-center gap-1.5 shadow-sm cursor-pointer"
+            title="Upload multiple images from device"
           >
             <span>📁</span>
             <span>Upload Photos</span>
@@ -163,7 +197,7 @@ export default function MediaPoolManager() {
           <button
             type="button"
             onClick={() => setShowBatchUrlInput(!showBatchUrlInput)}
-            className="px-3 py-1.5 rounded-xl bg-background border border-border-subtle hover:border-accent/40 text-foreground text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer"
+            className="min-h-[40px] px-3 py-1.5 rounded-xl bg-background border border-border-subtle hover:border-accent/40 text-foreground text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer"
           >
             <span>🔗</span>
             <span>Paste URLs</span>
@@ -172,13 +206,19 @@ export default function MediaPoolManager() {
           <button
             type="button"
             onClick={handleLoadSamplePresets}
-            className="px-3 py-1.5 rounded-xl bg-background border border-border-subtle hover:border-accent/40 text-text-muted hover:text-foreground text-xs font-medium transition-all"
+            className="min-h-[40px] px-3 py-1.5 rounded-xl bg-background border border-border-subtle hover:border-accent/40 text-text-muted hover:text-foreground text-xs font-medium transition-all"
             title="Load sample high-quality cooking photography"
           >
             Sample Presets
           </button>
         </div>
       </div>
+
+      {uploadStatus && (
+        <div className="px-3.5 py-2 rounded-xl bg-background border border-white/[0.08] text-xs text-emerald-400 font-medium">
+          {uploadStatus}
+        </div>
+      )}
 
       {/* Batch URL Textarea Modal/Drawer */}
       {showBatchUrlInput && (

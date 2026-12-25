@@ -72,21 +72,23 @@ export default function RecipeLibraryModal({ isOpen, onClose }: RecipeLibraryMod
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md animate-[fadeIn_150ms_ease-out]">
-      <div className="bg-[#181818] border border-white/10 rounded-2xl w-full max-w-4xl max-h-[88dvh] sm:max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div className="bg-card-bg border border-white/10 rounded-2xl w-full max-w-4xl max-h-[88dvh] sm:max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
         {/* Header */}
-        <div className="p-6 border-b border-border-subtle flex items-center justify-between bg-card-bg">
-          <div className="flex items-center gap-3">
-            <span className="text-3xl">📚</span>
-            <div>
-              <h2 className="text-xl font-bold text-foreground">Recipe Library & Catalogue</h2>
+        <div className="p-4 sm:p-6 border-b border-border-subtle flex items-start justify-between gap-3 bg-card-bg shrink-0">
+          <div className="flex items-start gap-2.5 sm:gap-3 min-w-0 flex-1">
+            <span className="text-2xl sm:text-3xl shrink-0">📚</span>
+            <div className="min-w-0">
+              <h2 className="text-lg sm:text-xl font-bold text-foreground">Recipe Library & Catalogue</h2>
               <p className="text-xs text-text-muted">
                 Select a verified modular recipe to cook stove-side or customize in the Noter Studio.
               </p>
             </div>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-border-subtle/50 text-text-muted hover:text-foreground hover:bg-border-subtle flex items-center justify-center transition-colors text-sm"
+            aria-label="Close recipe library modal"
+            className="w-11 h-11 min-w-[44px] min-h-[44px] shrink-0 rounded-xl bg-white/[0.08] hover:bg-white/[0.15] border border-white/[0.12] hover:border-accent/50 text-foreground flex items-center justify-center transition-all text-base font-bold cursor-pointer"
             title="Close library"
           >
             ✕

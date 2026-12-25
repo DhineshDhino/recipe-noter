@@ -1,4 +1,5 @@
 'use client';
+import { buildClientAuthHeaders } from '@/lib/firebase/authGuard';
 
 import { useMemo, useCallback, useState, useEffect, useRef } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
@@ -34,11 +35,19 @@ import GroceryListModal from '@/components/GroceryListModal';
 import RecipeJourneyTimeline from '@/components/RecipeJourneyTimeline';
 import RecipeDiscussionSection from '@/components/RecipeDiscussionSection';
 import { SupportedLanguage, formatLocalizedIngredient, UnitSystem, getConvertedIngredientDisplay, formatCulinaryFraction } from '@/lib/conversions';
-import { getUiString } from '@/lib/translations';
+import { getUiString, getLocalizedRecipe, generateAutoTranslatedLocale } from '@/lib/translations';
 import { IngredientRegistry } from '@/lib/types';
-import { setLanguage, toggleFavorite, setRecipeNote, setUnitSystem } from '@/store/recipeSlice';
+import {
+  setLanguage,
+  toggleFavorite,
+  setRecipeNote,
+  setUnitSystem,
+  toggleHeaderCollapsed,
+  cacheRecipeTranslation,
+} from '@/store/recipeSlice';
 import InteractiveStepText from '@/components/InteractiveStepText';
 import HomeFeatureMatrix from '@/components/HomeFeatureMatrix';
+import StickyCookingHud from '@/components/StickyCookingHud';
 
 // --- SUB-COMPONENTS ---
 
@@ -408,7 +417,7 @@ const ImageLightboxModal = ({
     >
       <div
         onClick={e => e.stopPropagation()}
-        className="relative max-w-2xl w-full bg-[#181818] border border-border-subtle rounded-2xl overflow-hidden shadow-2xl space-y-3"
+        className="relative max-w-2xl w-full bg-card-bg border border-border-subtle rounded-2xl overflow-hidden shadow-2xl space-y-3"
       >
         <div className="relative max-h-[60vh] bg-black flex items-center justify-center overflow-hidden">
           <img
@@ -598,6 +607,8 @@ export default function Home() {
     favorites = [],
     recipeNotes = {},
     unitSystem = 'metric',
+    isHeaderCollapsed = false,
+    translatedLocalesCache = {},
   } = useSelector((state: RootState) => state.recipe);
 
   const [showTasteControls, setShowTasteControls] = useState(false);
@@ -611,6 +622,75 @@ export default function Home() {
     stage: 'while_cooking' | 'after_step';
     stepText?: string;
   } | null>(null);
+
+  const cachedLocaleForActive =
+    recipe && language !== 'en' ? translatedLocalesCache?.[recipe.id]?.[language] : undefined;
+
+  const displayRecipe = useMemo(() => {
+    if (!recipe) return null;
+    return getLocalizedRecipe(recipe, language, cachedLocaleForActive);
+  }, [recipe, language, cachedLocaleForActive]);
+
+  // Story 58: On-demand translation fallback + local cache for custom recipes missing locales
+  useEffect(() => {
+    if (!recipe || (language !== 'ta' && language !== 'hi')) return;
+    if (recipe.locales?.[language] || translatedLocalesCache?.[recipe.id]?.[language]) return;
+
+    let cancelled = false;
+    const run = async () => {
+      try {
+        if (typeof fetch === 'function') {
+          const res = await fetch(`/api/recipes/${recipe.id}/translate`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', ...(await buildClientAuthHeaders()) },
+            body: JSON.stringify({ recipe, targetLang: language }),
+          });
+          if (res.ok) {
+            const data = (await res.json()) as { ok?: boolean; localeData?: any };
+            if (!cancelled && data.ok && data.localeData) {
+              dispatch(
+                cacheRecipeTranslation({
+                  recipeId: recipe.id,
+                  language,
+                  localeData: data.localeData,
+                })
+              );
+              return;
+            }
+          }
+        }
+      } catch {
+        // Fallback to deterministic client glossary translation
+      }
+
+      if (!cancelled) {
+        const localData = generateAutoTranslatedLocale(
+          {
+            name: recipe.name,
+            versionName: recipe.versionHistory?.[0]?.versionName,
+            requiredEquipment: recipe.requiredEquipment,
+            pairings: recipe.pairings,
+            masterIngredients: recipe.masterIngredients,
+            prepBlocks: recipe.prepBlocks,
+            passiveBlocks: recipe.passiveBlocks,
+            cookBlocks: recipe.cookBlocks,
+          },
+          language
+        );
+        dispatch(
+          cacheRecipeTranslation({
+            recipeId: recipe.id,
+            language,
+            localeData: localData,
+          })
+        );
+      }
+    };
+    void run();
+    return () => {
+      cancelled = true;
+    };
+  }, [recipe, language, translatedLocalesCache, dispatch]);
 
   const isFavorite = Boolean(recipe && favorites.includes(recipe.id));
 
@@ -672,12 +752,12 @@ export default function Home() {
   }, [recipe, calculateBlockDuration]);
 
   const prepIngredients = useMemo(
-    () => (recipe?.prepBlocks ? getGlobalIngredients(recipe.prepBlocks) : []),
-    [recipe]
+    () => (displayRecipe?.prepBlocks ? getGlobalIngredients(displayRecipe.prepBlocks) : []),
+    [displayRecipe]
   );
   const cookIngredients = useMemo(
-    () => (recipe?.cookBlocks ? getGlobalIngredients(recipe.cookBlocks) : []),
-    [recipe]
+    () => (displayRecipe?.cookBlocks ? getGlobalIngredients(displayRecipe.cookBlocks) : []),
+    [displayRecipe]
   );
 
   // Story 24: Calculate total steps and completed count
@@ -714,7 +794,7 @@ export default function Home() {
     dispatch(loadRecipe(mockAdaiRecipe));
   };
 
-  if (!recipe) {
+  if (!recipe || !displayRecipe) {
     return (
       <div className="min-h-screen flex items-center justify-center text-foreground">
         Loading Recipe...
@@ -722,7 +802,7 @@ export default function Home() {
     );
   }
 
-  const baseYield = recipe.baseYield || 4;
+  const baseYield = displayRecipe.baseYield || 4;
   const accordionProps = {
     baseYield,
     targetYield,
@@ -731,13 +811,25 @@ export default function Home() {
     ingredientOverrides,
     onOverride: handleOverride,
     language,
-    masterIngredients: recipe.masterIngredients,
+    masterIngredients: displayRecipe.masterIngredients,
     onLanguageChange: (l: SupportedLanguage) => dispatch(setLanguage(l)),
     unitSystem,
   };
 
   return (
     <div className="min-h-screen p-4 sm:p-6 lg:p-8 font-sans flex flex-col gap-6 sm:gap-8 max-w-7xl mx-auto">
+      {/* Story 52: Sticky Stove-Side HUD (only mounts when scrollY > 240) */}
+      <StickyCookingHud
+        recipeName={displayRecipe.name}
+        versionName={displayRecipe.versionHistory?.[0]?.versionName}
+        targetYield={targetYield}
+        completedStepsCount={completedStepsCount}
+        totalStepsCount={totalStepsCount}
+        onDecreaseYield={() => dispatch(setTargetYield(Math.max(1, targetYield - 1)))}
+        onIncreaseYield={() => dispatch(setTargetYield(targetYield + 1))}
+        onOpenFocusMode={() => setIsGuidedModeOpen(true)}
+      />
+
       <HomeFeatureMatrix
         onOpenFocusMode={() => setIsGuidedModeOpen(true)}
         onOpenGroceryList={() => setIsGroceryModalOpen(true)}
@@ -747,28 +839,32 @@ export default function Home() {
           }
         }}
       />
-      {/* Header */}
-      <header id="active-recipe-header" className="space-y-5 border-b border-white/[0.08] pb-6">
+      {/* Header (Story 53: Collapsible Compact Mode) */}
+      <header id="active-recipe-header" className="space-y-4 sm:space-y-5 border-b border-white/[0.08] pb-5 sm:pb-6 transition-all">
         {/* Breadcrumbs & Status */}
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-text-muted">
-          <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
-            <span className="hidden sm:inline">🍳 What 2 Cook</span>
-            <span className="hidden sm:inline text-white/20">/</span>
-            <span className="text-accent font-semibold shrink-0">📖 Cook Mode</span>
-            <span className="text-white/20">/</span>
-            <span className="text-foreground font-medium truncate max-w-[160px] sm:max-w-[200px]">{recipe.name}</span>
+        {!isHeaderCollapsed && (
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-text-muted">
+            <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+              <span className="hidden sm:inline">🍳 What 2 Cook</span>
+              <span className="hidden sm:inline text-white/20">/</span>
+              <span className="text-accent font-semibold shrink-0">📖 {getUiString('cookMode', language)}</span>
+              <span className="text-white/20">/</span>
+              <span className="text-foreground font-medium truncate max-w-[160px] sm:max-w-[200px]">{displayRecipe.name}</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-0.5 rounded-full shrink-0">
+                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                <span className="text-emerald-400 font-mono text-[11px] font-semibold">{getUiString('stoveSideActive', language)}</span>
+              </div>
+            </div>
           </div>
-          <div className="flex items-center gap-2 bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-0.5 rounded-full shrink-0">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            <span className="text-emerald-400 font-mono text-[11px] font-semibold">Stove-side Active</span>
-          </div>
-        </div>
+        )}
 
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-3">
-              <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-foreground">
-                {recipe.name}
+        <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+              <h1 className={`${isHeaderCollapsed ? 'text-2xl sm:text-3xl' : 'text-3xl sm:text-4xl'} font-extrabold tracking-tight text-foreground`}>
+                {displayRecipe.name}
               </h1>
               <button
                 type="button"
@@ -785,43 +881,64 @@ export default function Home() {
                   Custom Recipe
                 </span>
               )}
-            </div>
-            <p className="text-text-muted text-xs sm:text-sm mt-1.5">
-              Version:{' '}
-              <span className="text-foreground font-medium">
-                {recipe.versionHistory?.[0]?.versionName || 'Original'}
-              </span>
-              {recipe.versionHistory?.[0]?.author && (
-                <> • By <span className="text-foreground font-medium">{recipe.versionHistory[0].author}</span></>
+              {isHeaderCollapsed && (
+                <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-card-bg border border-white/[0.08] text-accent tabular-nums">
+                  {targetYield} {getUiString('servings', language)}
+                </span>
               )}
-            </p>
+            </div>
+            {!isHeaderCollapsed && (
+              <p className="text-text-muted text-xs sm:text-sm mt-1.5">
+                {getUiString('version', language)}:{' '}
+                <span className="text-foreground font-medium">
+                  {displayRecipe.versionHistory?.[0]?.versionName || 'Original'}
+                </span>
+                {displayRecipe.versionHistory?.[0]?.author && (
+                  <> • {getUiString('byAuthor', language)} <span className="text-foreground font-medium">{displayRecipe.versionHistory[0].author}</span></>
+                )}
+              </p>
+            )}
           </div>
 
           <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
-            {/* Story 74: Print Recipe Button */}
+            {/* Story 53: Minimize / Expand Header Toggle */}
             <button
-              id="print-recipe-btn"
+              id="toggle-header-collapse-btn"
               type="button"
-              onClick={() => {
-                if (typeof window !== 'undefined') window.print();
-              }}
-              className="min-h-[42px] flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl bg-card-bg/90 border border-white/[0.08] hover:border-accent/40 text-foreground text-xs font-semibold transition-all cursor-pointer shadow-xs"
-              title="Print ink-friendly recipe card or export to PDF"
+              onClick={() => dispatch(toggleHeaderCollapsed())}
+              className="min-h-[42px] flex items-center gap-1.5 px-3 py-2 rounded-xl bg-card-bg/90 border border-white/[0.08] hover:border-accent/40 text-text-muted hover:text-foreground text-xs font-semibold transition-all cursor-pointer shadow-xs"
             >
-              <span>🖨️</span>
-              <span className="hidden sm:inline">Print / PDF</span>
+              <span>{isHeaderCollapsed ? '▼ Expand Header' : '▲ Minimize Header'}</span>
             </button>
 
-            {/* Smart Grocery List Button (Story 23) */}
-            <button
-              type="button"
-              onClick={() => setIsGroceryModalOpen(true)}
-              className="min-h-[42px] flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl bg-card-bg/90 border border-white/[0.08] hover:border-accent/40 text-foreground text-xs font-semibold transition-all cursor-pointer shadow-xs"
-              title="Open smart grocery list for this recipe"
-            >
-              <span>🛒</span>
-              <span className="hidden sm:inline">{getUiString('groceryList', language)}</span>
-            </button>
+            {!isHeaderCollapsed && (
+              <>
+                {/* Story 74: Print Recipe Button */}
+                <button
+                  id="print-recipe-btn"
+                  type="button"
+                  onClick={() => {
+                    if (typeof window !== 'undefined') window.print();
+                  }}
+                  className="min-h-[42px] flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl bg-card-bg/90 border border-white/[0.08] hover:border-accent/40 text-foreground text-xs font-semibold transition-all cursor-pointer shadow-xs"
+                  title="Print ink-friendly recipe card or export to PDF"
+                >
+                  <span>🖨️</span>
+                  <span className="hidden sm:inline">Print / PDF</span>
+                </button>
+
+                {/* Smart Grocery List Button (Story 23) */}
+                <button
+                  type="button"
+                  onClick={() => setIsGroceryModalOpen(true)}
+                  className="min-h-[42px] flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl bg-card-bg/90 border border-white/[0.08] hover:border-accent/40 text-foreground text-xs font-semibold transition-all cursor-pointer shadow-xs"
+                  title="Open smart grocery list for this recipe"
+                >
+                  <span>🛒</span>
+                  <span className="hidden sm:inline">{getUiString('groceryList', language)}</span>
+                </button>
+              </>
+            )}
 
             <button
               id="focus-mode-btn"
@@ -832,18 +949,21 @@ export default function Home() {
               <span>🎯</span>
               <span>{getUiString('focusMode', language)}</span>
             </button>
-            <Link
-              href="/editor"
-              onClick={handleEditInNoter}
-              className="min-h-[42px] flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-accent/15 text-accent border border-accent/40 hover:bg-accent/25 text-xs font-bold transition-all shadow-xs"
-            >
-              <span>📝</span>
-              <span>Edit in Noter</span>
-            </Link>
+            {!isHeaderCollapsed && (
+              <Link
+                href="/editor"
+                onClick={handleEditInNoter}
+                className="min-h-[42px] flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-accent/15 text-accent border border-accent/40 hover:bg-accent/25 text-xs font-bold transition-all shadow-xs"
+              >
+                <span>📝</span>
+                <span>Edit in Noter</span>
+              </Link>
+            )}
           </div>
         </div>
 
-        {/* Global Recipe Controls */}
+        {/* Global Recipe Controls (collapsed in compact mode) */}
+        {!isHeaderCollapsed && (
         <div className="flex flex-wrap gap-x-6 gap-y-3 items-center justify-between">
           <div className="flex flex-wrap gap-2.5 sm:gap-3 items-center w-full sm:w-auto">
             {/* Servings input with thumb-friendly -/+ steppers */}
@@ -879,6 +999,31 @@ export default function Home() {
               {targetYield !== baseYield && (
                 <span className="text-[10px] text-text-muted font-mono ml-1">(base: {baseYield})</span>
               )}
+            </div>
+
+            {/* Story 55: Whole-Recipe Language Pill Switcher */}
+            <div className="flex items-center bg-card-bg/90 border border-white/[0.08] rounded-xl p-1 text-xs font-semibold shadow-xs min-h-[42px]">
+              {(
+                [
+                  { id: 'en', label: 'EN', aria: 'Switch to English' },
+                  { id: 'ta', label: 'தமிழ்', aria: 'Switch to Tamil' },
+                  { id: 'hi', label: 'हिंदी', aria: 'Switch to Hindi' },
+                ] as const
+              ).map(opt => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  aria-label={opt.aria}
+                  onClick={() => dispatch(setLanguage(opt.id))}
+                  className={`min-h-[34px] px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                    language === opt.id
+                      ? 'bg-accent text-background shadow-xs'
+                      : 'text-text-muted hover:text-foreground'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
             </div>
 
             {/* Story 70: Unit System Toggle */}
@@ -976,9 +1121,10 @@ export default function Home() {
             </div>
           )}
         </div>
+        )}
 
         {/* Story 26: Taste Profile Adjustment Bar */}
-        {showTasteControls && (
+        {!isHeaderCollapsed && showTasteControls && (
           <div className="p-5 rounded-2xl bg-card-bg/95 backdrop-blur-md border border-accent/40 space-y-4 animate-[fadeIn_200ms_ease-out] shadow-xl">
             <div className="flex items-center justify-between">
               <h3 className="text-xs font-bold uppercase tracking-wider text-accent">
@@ -1083,7 +1229,7 @@ export default function Home() {
         {/* Left Column: Prep & Passive */}
         <div className="flex flex-col gap-8">
           {/* Prep Phase */}
-          {recipe.prepBlocks && recipe.prepBlocks.length > 0 && (
+          {displayRecipe.prepBlocks && displayRecipe.prepBlocks.length > 0 && (
             <section>
               <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground mb-4">{getUiString('prepPhase', language)}</h2>
               <PhaseIngredientsAccordion
@@ -1093,7 +1239,7 @@ export default function Home() {
                 {...accordionProps}
               />
               <div className="space-y-6">
-                {recipe.prepBlocks.map((block, idx) => (
+                {displayRecipe.prepBlocks.map((block, idx) => (
                   <div
                     key={idx}
                     className="bg-card-bg/90 backdrop-blur-sm border border-white/[0.08] rounded-2xl p-5 sm:p-6 shadow-xl hover:border-white/[0.14] transition-all"
@@ -1129,7 +1275,7 @@ export default function Home() {
                               onImageClick={(img, stepText) => setLightboxImage({ ...img, stepText })}
                               textSize="text-sm"
                               padding="p-3.5 sm:p-4"
-                              masterIngredients={recipe.masterIngredients}
+                              masterIngredients={displayRecipe.masterIngredients}
                             />
                           );
                         })}
@@ -1142,11 +1288,11 @@ export default function Home() {
           )}
 
           {/* Passive Phase */}
-          {recipe.passiveBlocks && recipe.passiveBlocks.length > 0 && (
+          {displayRecipe.passiveBlocks && displayRecipe.passiveBlocks.length > 0 && (
             <section>
               <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground mb-4">{getUiString('restPhase', language)}</h2>
               <div className="space-y-6">
-                {recipe.passiveBlocks.map((block, idx) => (
+                {displayRecipe.passiveBlocks.map((block, idx) => (
                   <div
                     key={idx}
                     className="bg-card-bg/90 backdrop-blur-sm border border-white/[0.08] rounded-2xl p-5 sm:p-6 shadow-xl opacity-90 hover:opacity-100 hover:border-white/[0.14] transition-all"
@@ -1178,7 +1324,7 @@ export default function Home() {
                             onImageClick={(img, stepText) => setLightboxImage({ ...img, stepText })}
                             textSize="text-sm"
                             padding="p-3.5 sm:p-4"
-                            masterIngredients={recipe.masterIngredients}
+                            masterIngredients={displayRecipe.masterIngredients}
                           />
                         );
                       })}
@@ -1191,7 +1337,7 @@ export default function Home() {
         </div>
 
         {/* Right Column: Active Cooking */}
-        {recipe.cookBlocks && recipe.cookBlocks.length > 0 && (
+        {displayRecipe.cookBlocks && displayRecipe.cookBlocks.length > 0 && (
           <div className="flex flex-col gap-8">
             <section className="lg:sticky lg:top-8">
               <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-accent mb-4 flex items-center gap-2">
@@ -1205,7 +1351,7 @@ export default function Home() {
                 {...accordionProps}
               />
               <div className="space-y-6">
-                {recipe.cookBlocks.map((block, idx) => (
+                {displayRecipe.cookBlocks.map((block, idx) => (
                   <div
                     key={idx}
                     className="bg-card-bg/95 backdrop-blur-sm border border-accent/35 rounded-2xl p-5 sm:p-6 shadow-2xl relative overflow-hidden ring-1 ring-accent/15"
@@ -1242,7 +1388,7 @@ export default function Home() {
                               onImageClick={(img, stepText) => setLightboxImage({ ...img, stepText })}
                               textSize="text-base"
                               padding="p-4 sm:p-4.5"
-                              masterIngredients={recipe.masterIngredients}
+                              masterIngredients={displayRecipe.masterIngredients}
                             />
                           );
                         })}
@@ -1260,7 +1406,7 @@ export default function Home() {
           <div className="mt-8">
             <RecipeJourneyTimeline
               recipeId={recipe.id}
-              recipeName={recipe.name}
+              recipeName={displayRecipe.name}
               baseYield={recipe.baseYield}
             />
           </div>
@@ -1271,7 +1417,7 @@ export default function Home() {
           <div className="mt-6">
             <RecipeDiscussionSection
               recipeId={recipe.id}
-              recipeName={recipe.name}
+              recipeName={displayRecipe.name}
             />
           </div>
         )}
@@ -1301,7 +1447,7 @@ export default function Home() {
       <GroceryListModal
         isOpen={isGroceryModalOpen}
         onClose={() => setIsGroceryModalOpen(false)}
-        recipe={recipe}
+        recipe={displayRecipe}
         targetYield={targetYield}
         baseYield={recipe.baseYield}
         spiceMultiplier={spiceToleranceMultiplier}

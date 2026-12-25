@@ -1,4 +1,8 @@
-import { getAudioExtensionFromMime, MAX_AUDIO_BYTES } from '../apiHelpers';
+import {
+  getAudioExtensionFromMime,
+  MAX_AUDIO_BYTES,
+  normalizeAudioMimeType,
+} from '../apiHelpers';
 import {
   isGeminiConfigured,
   isGroqConfigured,
@@ -51,7 +55,7 @@ export const VOICE_LAB_PROMPTS: VoiceLabPromptCard[] = [
       'ஃபில்டர் காபிக்கு 1 டம்ளர் பால், 2 ஸ்பூன் டிகாஷன், தேவையான அளவு சர்க்கரை சேர்த்து ஆத்தி குடிக்கணும்.',
     tanglishPrompt:
       'Filter coffee ku 1 tumbler milk, decoction, vellam or sugar serthu aerate pannanum.',
-    recipeId: 'filter_coffee_03',
+    recipeId: 'recipe_coffee_003',
   },
   {
     id: 'prompt_upma',
@@ -61,7 +65,7 @@ export const VOICE_LAB_PROMPTS: VoiceLabPromptCard[] = [
       'உப்புமா செய்ய 1 உழக்கு ரவை, நெய், கடுகு, கடலைப் பருப்பு, பச்சை மிளகாய், இஞ்சி, கருவேப்பிலை தாளிச்சு வறுத்து செய்யணும்.',
     tanglishPrompt:
       '1 ulakku rava, nei, kadugu, kadalai parupu, pacha milagai, inji, karuveppilai thalichu 2 tumbler water la cook pannanum.',
-    recipeId: 'upma_04',
+    recipeId: 'recipe_upma_003',
   },
 ];
 
@@ -71,7 +75,7 @@ export const PIPELINE_METADATA: Record<
 > = {
   'gemini-direct': {
     label: 'Combo 1: Gemini 3.5 Flash Direct',
-    providerSummary: 'Gemini 3.5 Flash Multimodal Audio -> Tamil/Tanglish + Recipe JSON',
+    providerSummary: 'Gemini Interactions Multimodal Audio -> Tamil/Tanglish + Recipe JSON',
     shortTag: 'Multimodal Direct',
   },
   'groq-lexicon-llama': {
@@ -81,7 +85,7 @@ export const PIPELINE_METADATA: Record<
   },
   'sarvam-lexicon-gemini': {
     label: 'Combo 3: Sarvam Saaras + Converter + Gemini',
-    providerSummary: 'Sarvam AI Saaras (Indic STT) -> Culinary Word Converter -> Gemini 3.5 Flash',
+    providerSummary: 'Sarvam AI Saaras (Indic STT) -> Culinary Word Converter -> Gemini Interactions',
     shortTag: 'Sarvam Indic + Lexicon + Gemini',
   },
 };
@@ -113,11 +117,81 @@ export interface BenchmarkPipelineInput {
   transcriptHint?: string;
   audioBase64?: string;
   mimeType?: string;
+  fileName?: string;
   audioUrl?: string;
 }
 
-const getFallbackRecipeForPrompt = (promptId?: string): Recipe => {
-  const prompt = VOICE_LAB_PROMPTS.find((p) => p.id === promptId);
+const cleanRecipeTitleFromFileName = (fileName: string): string => {
+  const base = fileName.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!base) return 'Uploaded Voice Recipe';
+  return base.replace(/\b\w/g, (ch) => ch.toUpperCase()).slice(0, 60);
+};
+
+const getFallbackRecipeForInput = (input: BenchmarkPipelineInput): Recipe => {
+  const haystack = `${input.fileName || ''} ${input.transcriptHint || ''}`.toLowerCase();
+
+  if (input.fileName || input.promptId === 'freeform') {
+    if (haystack.includes('coffee') || haystack.includes('காபி')) {
+      return recipeLibrary.find((r) => r.id === 'recipe_coffee_003') || mockAdaiRecipe;
+    }
+    if (haystack.includes('upma') || haystack.includes('rava') || haystack.includes('உப்புமா')) {
+      return recipeLibrary.find((r) => r.id === 'recipe_upma_003') || mockAdaiRecipe;
+    }
+    if (haystack.includes('paneer') || haystack.includes('masala') || haystack.includes('பனீர்')) {
+      return recipeLibrary.find((r) => r.id === 'recipe_pbm_002') || mockAdaiRecipe;
+    }
+    if (haystack.includes('adai') || haystack.includes('அடை')) {
+      return mockAdaiRecipe;
+    }
+
+    const title = input.fileName
+      ? cleanRecipeTitleFromFileName(input.fileName)
+      : 'Voice Note Recipe Draft';
+    const noteText =
+      input.transcriptHint?.trim() ||
+      `Demo draft created from "${input.fileName || 'uploaded audio'}". Configure GEMINI_API_KEY, GROQ_API_KEY, or SARVAM_API_KEY on the server for live speech transcription.`;
+    return {
+      id: `recipe_voice_${Date.now().toString(36)}`,
+      name: title,
+      baseYield: 4,
+      versionHistory: [
+        {
+          versionName: 'Voice Note Demo Draft',
+          author: 'Voice AI (Demo)',
+          timestamp: new Date().toISOString(),
+        },
+      ],
+      masterIngredients: [],
+      requiredEquipment: ['Mixing bowl', 'Stove & heavy-bottom pan'],
+      ratioGroups: [],
+      prepBlocks: [
+        {
+          name: 'Voice Note Preparation',
+          totalDurationInMinutes: 10,
+          ingredients: [],
+          steps: [{ text: noteText, isCritical: false }],
+        },
+      ],
+      passiveBlocks: [],
+      cookBlocks: [
+        {
+          name: 'Cooking Steps (Review Required)',
+          totalDurationInMinutes: 15,
+          ingredients: [],
+          steps: [
+            {
+              text: 'Review and finalize ingredients and steps after connecting a live STT provider key.',
+              isCritical: false,
+            },
+          ],
+        },
+      ],
+      pairings: [],
+      isCustom: true,
+    };
+  }
+
+  const prompt = VOICE_LAB_PROMPTS.find((p) => p.id === input.promptId);
   if (prompt) {
     const matched = recipeLibrary.find((r) => r.id === prompt.recipeId);
     if (matched) return matched;
@@ -134,6 +208,15 @@ const safeParseJsonObject = (rawText: string): Record<string, unknown> | null =>
       .replace(/\s*```$/, '');
     return JSON.parse(cleaned) as Record<string, unknown>;
   } catch {
+    const start = rawText.indexOf('{');
+    const end = rawText.lastIndexOf('}');
+    if (start !== -1 && end > start) {
+      try {
+        return JSON.parse(rawText.slice(start, end + 1)) as Record<string, unknown>;
+      } catch {
+        return null;
+      }
+    }
     return null;
   }
 };
@@ -180,9 +263,14 @@ const buildDemoResult = (
   startedAt: number,
   extraError?: string
 ): VoicePipelineResult => {
+  const isCustomUpload = Boolean(input.fileName || input.promptId === 'freeform');
   const prompt =
     VOICE_LAB_PROMPTS.find((p) => p.id === input.promptId) || VOICE_LAB_PROMPTS[0];
-  const baseText = input.transcriptHint?.trim() || prompt.tanglishPrompt;
+  const baseText =
+    input.transcriptHint?.trim() ||
+    (isCustomUpload
+      ? `Uploaded audio clip: ${input.fileName || 'voice_note.mp3'} (Offline demo mode — configure GEMINI_API_KEY or GROQ_API_KEY to transcribe real speech.)`
+      : prompt.tanglishPrompt);
 
   const rawByCombo: Record<VoicePipelineComboId, string> = {
     'gemini-direct': baseText,
@@ -196,7 +284,7 @@ const buildDemoResult = (
 
   const rawTranscript = rawByCombo[comboId];
   const conversion = convertCulinaryTranscript(rawTranscript);
-  const recipe = getFallbackRecipeForPrompt(input.promptId);
+  const recipe = getFallbackRecipeForInput(input);
   const meta = PIPELINE_METADATA[comboId];
 
   const simulatedOffsetMs =
@@ -209,7 +297,9 @@ const buildDemoResult = (
     mode: 'demo',
     latencyMs: Math.max(1, Date.now() - startedAt + simulatedOffsetMs),
     rawTranscript,
-    tamilTranscript: prompt.tamilPrompt,
+    tamilTranscript: isCustomUpload
+      ? `[Demo Mode] "${input.fileName || 'audio'}" பதிவேற்றப்பட்டது. நேரடி தமிழ் மொழிபெயர்ப்புக்கு GEMINI_API_KEY அல்லது GROQ_API_KEY அமைக்கவும்.`
+      : prompt.tamilPrompt,
     tanglishTranscript: rawTranscript,
     convertedTranscript: conversion.convertedTranscript,
     conversionMatches: conversion.matches,
@@ -237,33 +327,67 @@ Return ONLY valid JSON with keys:
     "pairings": string[]
   }`;
 
-async function callGeminiGenerateContent(
-  parts: Record<string, unknown>[]
+function extractGeminiResponseText(data: Record<string, unknown>): string {
+  if (typeof data.output_text === 'string' && data.output_text.trim()) {
+    return data.output_text;
+  }
+  if (Array.isArray(data.steps)) {
+    const chunks: string[] = [];
+    for (const step of data.steps) {
+      if (step && typeof step === 'object' && (step as { type?: string }).type === 'model_output') {
+        const content = (step as { content?: Array<{ type?: string; text?: string }> }).content;
+        if (Array.isArray(content)) {
+          for (const item of content) {
+            if (item?.type === 'text' && typeof item.text === 'string') {
+              chunks.push(item.text);
+            }
+          }
+        }
+      }
+    }
+    if (chunks.length > 0) return chunks.join('');
+  }
+  const candidates = data.candidates as Array<{ content?: { parts?: Array<{ text?: string }> } }> | undefined;
+  return candidates?.[0]?.content?.parts?.[0]?.text || '';
+}
+
+async function callGeminiInteraction(
+  inputItems: Record<string, unknown>[]
 ): Promise<{ ok: true; parsed: Record<string, unknown> | null } | { ok: false; error: string }> {
-  const res = await fetch(
-    'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent',
-    {
+  const modelsToTry = Array.from(
+    new Set([process.env.GEMINI_MODEL || 'gemini-helium', 'gemini-3.5-flash-lite'])
+  );
+
+  let lastError = 'Gemini request failed';
+  for (const model of modelsToTry) {
+    const res = await fetch('https://generativelanguage.googleapis.com/v1beta/interactions', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         'x-goog-api-key': process.env.GEMINI_API_KEY || '',
+        'Api-Revision': '2026-05-20',
       },
       body: JSON.stringify({
-        contents: [{ parts }],
-        generationConfig: { responseMimeType: 'application/json' },
+        model,
+        store: false,
+        input: inputItems,
       }),
-    }
-  );
+    });
 
-  if (!res.ok) {
-    return { ok: false, error: `Gemini HTTP ${res.status}` };
+    if (!res.ok) {
+      lastError = `Gemini HTTP ${res.status} (${model})`;
+      if (res.status === 404 || res.status === 503) {
+        continue;
+      }
+      return { ok: false, error: lastError };
+    }
+
+    const data = (await res.json()) as Record<string, unknown>;
+    const text = extractGeminiResponseText(data);
+    return { ok: true, parsed: safeParseJsonObject(text) };
   }
 
-  const data = (await res.json()) as {
-    candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
-  };
-  const text = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
-  return { ok: true, parsed: safeParseJsonObject(text) };
+  return { ok: false, error: lastError };
 }
 
 async function runGeminiDirect(input: BenchmarkPipelineInput): Promise<VoicePipelineResult> {
@@ -275,24 +399,26 @@ async function runGeminiDirect(input: BenchmarkPipelineInput): Promise<VoicePipe
   }
 
   try {
-    const parts: Record<string, unknown>[] = [
+    const normalized = normalizeAudioMimeType(input.mimeType, input.fileName);
+    const inputItems: Record<string, unknown>[] = [
       {
+        type: 'text',
         text: `${RECIPE_EXTRACTION_SYSTEM_PROMPT}\n\nUser kitchen voice context: ${
-          input.transcriptHint || 'Transcribe the attached Tamil/Tanglish cooking audio.'
+          input.transcriptHint ||
+          `Transcribe the attached Tamil/Tanglish cooking audio file (${input.fileName || 'clip.' + normalized.ext}).`
         }`,
       },
     ];
 
     if (input.audioBase64) {
-      parts.push({
-        inlineData: {
-          mimeType: input.mimeType || 'audio/webm',
-          data: input.audioBase64,
-        },
+      inputItems.push({
+        type: 'audio',
+        data: input.audioBase64,
+        mime_type: normalized.geminiMime,
       });
     }
 
-    const gemResult = await callGeminiGenerateContent(parts);
+    const gemResult = await callGeminiInteraction(inputItems);
     if (!gemResult.ok) {
       return buildDemoResult('gemini-direct', input, startedAt, gemResult.error);
     }
@@ -339,12 +465,17 @@ async function runGroqLexiconLlama(input: BenchmarkPipelineInput): Promise<Voice
 
   try {
     let rawTranscript = input.transcriptHint?.trim() || '';
+    const normalized = normalizeAudioMimeType(input.mimeType, input.fileName);
 
     if (input.audioBase64 && typeof FormData !== 'undefined' && typeof Blob !== 'undefined') {
       const buffer = Buffer.from(input.audioBase64, 'base64');
-      const ext = getAudioExtensionFromMime(input.mimeType || 'audio/webm');
+      const ext = normalized.ext || getAudioExtensionFromMime(normalized.canonicalMime);
       const form = new FormData();
-      form.append('file', new Blob([buffer], { type: input.mimeType || 'audio/webm' }), `clip.${ext}`);
+      form.append(
+        'file',
+        new Blob([buffer], { type: normalized.canonicalMime }),
+        `clip.${ext}`
+      );
       form.append('model', 'whisper-large-v3-turbo');
 
       const sttRes = await fetch('https://api.groq.com/openai/v1/audio/transcriptions', {
@@ -371,25 +502,35 @@ async function runGroqLexiconLlama(input: BenchmarkPipelineInput): Promise<Voice
     }
 
     const conversion = convertCulinaryTranscript(rawTranscript);
+    const groqModels = ['openai/gpt-oss-120b', 'llama-3.3-70b-versatile'];
+    let llmRes: Response | null = null;
+    for (const model of groqModels) {
+      const attempt = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${process.env.GROQ_API_KEY}`,
+        },
+        body: JSON.stringify({
+          model,
+          response_format: { type: 'json_object' },
+          messages: [
+            { role: 'system', content: RECIPE_EXTRACTION_SYSTEM_PROMPT },
+            { role: 'user', content: conversion.convertedTranscript },
+          ],
+        }),
+      });
+      llmRes = attempt;
+      if (attempt.ok) break;
+    }
 
-    const llmRes = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${process.env.GROQ_API_KEY}`,
-      },
-      body: JSON.stringify({
-        model: 'openai/gpt-oss-120b',
-        response_format: { type: 'json_object' },
-        messages: [
-          { role: 'system', content: RECIPE_EXTRACTION_SYSTEM_PROMPT },
-          { role: 'user', content: conversion.convertedTranscript },
-        ],
-      }),
-    });
-
-    if (!llmRes.ok) {
-      return buildDemoResult('groq-lexicon-llama', input, startedAt, `Groq HTTP ${llmRes.status}`);
+    if (!llmRes || !llmRes.ok) {
+      return buildDemoResult(
+        'groq-lexicon-llama',
+        input,
+        startedAt,
+        `Groq HTTP ${llmRes?.status || 'error'}`
+      );
     }
 
     const llmData = (await llmRes.json()) as {
@@ -435,12 +576,17 @@ async function runSarvamLexiconGemini(
 
   try {
     let rawTranscript = input.transcriptHint?.trim() || '';
+    const normalized = normalizeAudioMimeType(input.mimeType, input.fileName);
 
     if (input.audioBase64 && typeof FormData !== 'undefined' && typeof Blob !== 'undefined') {
       const buffer = Buffer.from(input.audioBase64, 'base64');
-      const ext = getAudioExtensionFromMime(input.mimeType || 'audio/webm');
+      const ext = normalized.ext || getAudioExtensionFromMime(normalized.canonicalMime);
       const form = new FormData();
-      form.append('file', new Blob([buffer], { type: input.mimeType || 'audio/webm' }), `clip.${ext}`);
+      form.append(
+        'file',
+        new Blob([buffer], { type: normalized.canonicalMime }),
+        `clip.${ext}`
+      );
       form.append('model', 'saaras:v2');
 
       const sttRes = await fetch('https://api.sarvam.ai/speech-to-text', {
@@ -476,8 +622,9 @@ async function runSarvamLexiconGemini(
     }
 
     const conversion = convertCulinaryTranscript(rawTranscript);
-    const gemResult = await callGeminiGenerateContent([
+    const gemResult = await callGeminiInteraction([
       {
+        type: 'text',
         text: `${RECIPE_EXTRACTION_SYSTEM_PROMPT}\n\nNormalized Tamil/Tanglish transcript:\n${conversion.convertedTranscript}`,
       },
     ]);

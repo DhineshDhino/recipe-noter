@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useDispatch, useSelector } from 'react-redux';
@@ -17,6 +17,8 @@ import {
   saveVoiceLabEvaluation,
   saveVoiceLabRecording,
 } from '@/lib/ai/voiceLabStorage';
+import { buildClientAuthHeaders } from '@/lib/firebase/authGuard';
+import { MAX_AUDIO_BYTES, normalizeAudioMimeType } from '@/lib/apiHelpers';
 import { useVoiceRecorder } from '@/lib/useVoiceRecorder';
 import {
   VoiceBenchmarkEvaluation,
@@ -36,18 +38,37 @@ function shuffleArray<T>(items: T[]): T[] {
   return copy;
 }
 
+const readAudioFileAsBase64 = (file: File): Promise<string> =>
+  new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = typeof reader.result === 'string' ? reader.result : '';
+      resolve(result.includes(',') ? result.split(',')[1] : result);
+    };
+    reader.onerror = () => reject(new Error('Failed to read audio file'));
+    reader.readAsDataURL(file);
+  });
+
 export default function VoiceLabPage() {
   const router = useRouter();
   const dispatch = useDispatch();
   const currentUser = useSelector((state: RootState) => state.recipe.currentUser);
 
   const recorder = useVoiceRecorder();
+  const uploadInputRef = useRef<HTMLInputElement>(null);
+  const uploadedObjectUrlRef = useRef<string | null>(null);
 
   const [mounted, setMounted] = useState(false);
   const [selectedPromptId, setSelectedPromptId] = useState<string>(VOICE_LAB_PROMPTS[0].id);
   const [transcriptHint, setTranscriptHint] = useState<string>(
     VOICE_LAB_PROMPTS[0].tanglishPrompt
   );
+  const [uploadedAudio, setUploadedAudio] = useState<{
+    fileName: string;
+    mimeType: string;
+    audioBase64: string;
+    previewUrl: string | null;
+  } | null>(null);
   const [blindMode, setBlindMode] = useState<boolean>(true);
   const [activeCombos, setActiveCombos] = useState<VoicePipelineComboId[]>(ALL_COMBO_IDS);
   const [isRunning, setIsRunning] = useState(false);
@@ -88,9 +109,25 @@ export default function VoiceLabPage() {
         setBlindMode(true);
       }
     }
+
+    return () => {
+      if (uploadedObjectUrlRef.current) {
+        URL.revokeObjectURL(uploadedObjectUrlRef.current);
+        uploadedObjectUrlRef.current = null;
+      }
+    };
   }, []);
 
+  const clearUploadedAudio = () => {
+    if (uploadedObjectUrlRef.current) {
+      URL.revokeObjectURL(uploadedObjectUrlRef.current);
+      uploadedObjectUrlRef.current = null;
+    }
+    setUploadedAudio(null);
+  };
+
   const handleSelectPrompt = (promptId: string) => {
+    clearUploadedAudio();
     setSelectedPromptId(promptId);
     const card = VOICE_LAB_PROMPTS.find((p) => p.id === promptId);
     if (card) {
@@ -98,15 +135,56 @@ export default function VoiceLabPage() {
     }
   };
 
-  const archiveClipIfPresent = async (): Promise<VoiceRecordingMetadata | null> => {
-    if (!recorder.audioBase64) return null;
+  const handleAudioFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    if (file.size > MAX_AUDIO_BYTES) {
+      setStatusMessage('Audio file exceeds the 5 MB limit.');
+      return;
+    }
+
     try {
+      const audioBase64 = await readAudioFileAsBase64(file);
+      const normalized = normalizeAudioMimeType(file.type, file.name);
+      const previewUrl =
+        typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function'
+          ? URL.createObjectURL(file)
+          : null;
+      if (uploadedObjectUrlRef.current) {
+        URL.revokeObjectURL(uploadedObjectUrlRef.current);
+      }
+      uploadedObjectUrlRef.current = previewUrl;
+      recorder.clearRecording();
+      setUploadedAudio({
+        fileName: file.name,
+        mimeType: normalized.canonicalMime,
+        audioBase64,
+        previewUrl,
+      });
+      setSelectedPromptId('freeform');
+      setTranscriptHint('');
+      setStatusMessage(`Loaded "${file.name}" (${normalized.canonicalMime}). Ready to benchmark!`);
+    } catch {
+      setStatusMessage('Failed to read selected audio file.');
+    }
+  };
+
+  const archiveClipIfPresent = async (): Promise<VoiceRecordingMetadata | null> => {
+    const activeBase64 = uploadedAudio?.audioBase64 || recorder.audioBase64;
+    const activeMime = uploadedAudio?.mimeType || recorder.mimeType;
+    const activeFileName = uploadedAudio?.fileName;
+    if (!activeBase64) return null;
+    try {
+      const headers = await buildClientAuthHeaders({ 'Content-Type': 'application/json' });
       const res = await fetch('/api/audio/upload', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify({
-          audioBase64: recorder.audioBase64,
-          mimeType: recorder.mimeType,
+          audioBase64: activeBase64,
+          mimeType: activeMime,
+          fileName: activeFileName,
           durationSec: recorder.elapsedSec,
           speakerId: currentUser?.id || 'guest',
           promptId: selectedPromptId,
@@ -116,7 +194,6 @@ export default function VoiceLabPage() {
       const data = (await res.json()) as { ok: boolean; metadata?: VoiceRecordingMetadata };
       if (!data.ok || !data.metadata) return null;
 
-      // Persist only remote HTTPS URLs (never ephemeral blob: URLs)
       const persistedMeta: VoiceRecordingMetadata = {
         ...data.metadata,
         audioUrl: data.metadata.audioUrl || '',
@@ -147,25 +224,37 @@ export default function VoiceLabPage() {
     setStatusMessage(null);
 
     try {
+      const activeBase64 = overrideAudioUrl
+        ? undefined
+        : uploadedAudio?.audioBase64 || recorder.audioBase64 || undefined;
+      const activeMime = uploadedAudio?.mimeType || recorder.mimeType;
+      const activeFileName = uploadedAudio?.fileName;
+
       let uploadedMeta: VoiceRecordingMetadata | null = null;
-      if (recorder.audioBase64 && !overrideAudioUrl) {
+      if (activeBase64 && !overrideAudioUrl) {
         uploadedMeta = await archiveClipIfPresent();
       }
 
+      const headers = await buildClientAuthHeaders({ 'Content-Type': 'application/json' });
       const res = await fetch('/api/ai/benchmark', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify({
           promptId: targetPromptId,
           transcriptHint,
-          audioBase64: overrideAudioUrl ? undefined : recorder.audioBase64 || undefined,
-          mimeType: recorder.mimeType,
+          audioBase64: activeBase64,
+          mimeType: activeMime,
+          fileName: activeFileName,
           audioUrl: overrideAudioUrl || uploadedMeta?.audioUrl || undefined,
           combos: activeCombos,
         }),
       });
 
-      const data = (await res.json()) as { ok: boolean; results?: VoicePipelineResult[] };
+      const data = (await res.json()) as {
+        ok: boolean;
+        error?: string;
+        results?: VoicePipelineResult[];
+      };
       if (res.ok && data.ok && Array.isArray(data.results)) {
         const displayResults = blindMode ? shuffleArray(data.results) : data.results;
         setResults(displayResults);
@@ -182,7 +271,7 @@ export default function VoiceLabPage() {
           setRevealed(true);
         }
       } else {
-        setStatusMessage('Benchmark returned an unexpected response.');
+        setStatusMessage(data.error || `Benchmark returned HTTP ${res.status}.`);
       }
     } catch {
       setStatusMessage('Failed to run voice benchmark.');
@@ -329,12 +418,23 @@ export default function VoiceLabPage() {
           </div>
         )}
 
-        {/* Voice Recorder Controls */}
+        {/* Voice Recorder & File Upload Controls */}
         <div className="flex flex-wrap items-center gap-2">
+          <input
+            ref={uploadInputRef}
+            type="file"
+            accept="audio/*,.mp3,.m4a,.wav,.ogg,.webm"
+            onChange={handleAudioFileUpload}
+            className="hidden"
+            data-testid="voice-lab-file-input"
+          />
           {!recorder.isRecording ? (
             <button
               type="button"
-              onClick={recorder.startRecording}
+              onClick={() => {
+                clearUploadedAudio();
+                void recorder.startRecording();
+              }}
               className="min-h-[44px] px-4 py-2 rounded-xl bg-accent text-white text-xs font-bold hover:opacity-90 cursor-pointer flex items-center gap-2"
             >
               <span>🎙️</span>
@@ -351,7 +451,34 @@ export default function VoiceLabPage() {
             </button>
           )}
 
-          {recorder.audioUrl && (
+          <button
+            type="button"
+            onClick={() => uploadInputRef.current?.click()}
+            className="min-h-[44px] px-4 py-2 rounded-xl bg-card-elevated border border-white/[0.08] hover:border-accent/50 text-foreground text-xs font-semibold cursor-pointer flex items-center gap-2"
+          >
+            <span>📁</span>
+            <span>Upload Audio (.mp3 / .m4a)</span>
+          </button>
+
+          {uploadedAudio && (
+            <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+              <span className="text-[11px] font-mono text-accent truncate max-w-[200px]">
+                {uploadedAudio.fileName}
+              </span>
+              {uploadedAudio.previewUrl && (
+                <audio controls src={uploadedAudio.previewUrl} className="h-10 w-full sm:w-auto max-w-full" />
+              )}
+              <button
+                type="button"
+                onClick={clearUploadedAudio}
+                className="min-h-[44px] px-3 py-2 rounded-xl bg-card-elevated border border-white/[0.08] text-xs text-text-muted hover:text-foreground cursor-pointer"
+              >
+                Clear Upload
+              </button>
+            </div>
+          )}
+
+          {!uploadedAudio && recorder.audioUrl && (
             <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
               <audio controls src={recorder.audioUrl} className="h-10 w-full sm:w-auto max-w-full" />
               <button

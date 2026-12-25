@@ -181,7 +181,7 @@ export default function RecipeJourneyTimeline({
       {/* Compare Side-by-Side Modal */}
       {showCompareModal && comparedTries.length >= 2 && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-md animate-[fadeIn_150ms_ease-out]">
-          <div className="bg-[#181818] border border-border-subtle rounded-2xl w-full max-w-4xl max-h-[88dvh] sm:max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+          <div className="bg-card-bg border border-border-subtle rounded-2xl w-full max-w-4xl max-h-[88dvh] sm:max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
             <div className="p-4 border-b border-border-subtle bg-card-bg flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <span className="text-xl">⚖️</span>

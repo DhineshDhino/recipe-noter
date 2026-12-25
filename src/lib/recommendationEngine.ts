@@ -1,4 +1,8 @@
 import { Recipe, MealSlot, DietaryCategory, RecipeDifficulty } from './types';
+import {
+  findPantrySubstitutionsForMissing,
+  PantrySubstitutionSuggestion,
+} from './substitutions';
 
 export interface PhaseTimeBreakdown {
   prepMinutes: number;
@@ -12,7 +16,11 @@ export interface PantryMatchResult {
   requiredIngredientIds: string[];
   matchedIngredientIds: string[];
   missingIngredientIds: string[];
+  substitutedMatches: PantrySubstitutionSuggestion[];
+  unresolvedMissingIds: string[];
+  canCookWithSubstitutions: boolean;
   matchPercentage: number;
+  effectiveMatchScore: number;
   missingCount: number;
   missingCornerStoreBasics: string[];
   missingSpecialty: string[];
@@ -116,12 +124,16 @@ export const calculatePantryMatch = (
   pantryIngredientIds: string[] = []
 ): PantryMatchResult => {
   const requiredSet = new Set<string>();
+  const criticalSet = new Set<string>();
 
   const extractIngredients = (blocks: any[] = []) => {
     blocks.forEach(b => {
       (b.ingredients || []).forEach((i: any) => {
         if (i.ingredientId && i.ingredientId !== 'ing_water') {
           requiredSet.add(i.ingredientId);
+          if (i.isCritical) {
+            criticalSet.add(i.ingredientId);
+          }
         }
       });
     });
@@ -153,6 +165,20 @@ export const calculatePantryMatch = (
   const canCookImmediately = missingIngredientIds.length === 0;
   const canCookWithOneOrTwoBuys =
     missingIngredientIds.length > 0 && missingIngredientIds.length <= 2;
+  const substitutedMatches = findPantrySubstitutionsForMissing(
+    missingIngredientIds,
+    pantryIngredientIds,
+    recipe,
+    criticalSet
+  );
+  const substitutedMissingIds = new Set(substitutedMatches.map((s) => s.missingIngredientId));
+  const unresolvedMissingIds = missingIngredientIds.filter((id) => !substitutedMissingIds.has(id));
+  const canCookWithSubstitutions = !canCookImmediately && unresolvedMissingIds.length === 0;
+  // Substituted matches count at 0.5x exact matches so they help break ties without inflating matchPercentage.
+  const effectiveMatchScore =
+    totalRequired === 0
+      ? 100
+      : Math.round(((matchedIngredientIds.length + substitutedMatches.length * 0.5) / totalRequired) * 100);
 
   const timeBreakdown = calculatePhaseTimes(recipe);
 
@@ -161,7 +187,11 @@ export const calculatePantryMatch = (
     requiredIngredientIds,
     matchedIngredientIds,
     missingIngredientIds,
+    substitutedMatches,
+    unresolvedMissingIds,
+    canCookWithSubstitutions,
     matchPercentage,
+    effectiveMatchScore,
     missingCount: missingIngredientIds.length,
     missingCornerStoreBasics,
     missingSpecialty,
@@ -277,12 +307,19 @@ export const filterAndRankRecipes = (
 
   // 9. Sort / Rank
   // Priority:
-  // 1) Highest Pantry Match Percentage
-  // 2) Can cook with 1-2 buys
-  // 3) Fastest total time
+  // 1) Highest exact Pantry Match Percentage
+  // 2) Highest Effective Match Score (substituted matches weighted 0.5x)
+  // 3) Fewest unresolved missing ingredients
+  // 4) Fastest total time
   return results.sort((a, b) => {
     if (b.matchPercentage !== a.matchPercentage) {
       return b.matchPercentage - a.matchPercentage;
+    }
+    if (b.effectiveMatchScore !== a.effectiveMatchScore) {
+      return b.effectiveMatchScore - a.effectiveMatchScore;
+    }
+    if (a.unresolvedMissingIds.length !== b.unresolvedMissingIds.length) {
+      return a.unresolvedMissingIds.length - b.unresolvedMissingIds.length;
     }
     if (a.missingCount !== b.missingCount) {
       return a.missingCount - b.missingCount;

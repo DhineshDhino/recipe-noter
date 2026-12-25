@@ -14,11 +14,69 @@ export const jsonResponse = (data: unknown, options: { status?: number } = {}) =
 
 export const getAudioExtensionFromMime = (mimeType: string): string => {
   const normalized = (mimeType || '').toLowerCase().split(';')[0].trim();
-  if (normalized === 'audio/mp4' || normalized === 'audio/aac') return 'm4a';
+  if (normalized === 'audio/mp4' || normalized === 'audio/aac' || normalized === 'audio/x-m4a' || normalized === 'audio/m4a') return 'm4a';
   if (normalized === 'audio/ogg') return 'ogg';
-  if (normalized === 'audio/wav') return 'wav';
-  if (normalized === 'audio/mpeg' || normalized === 'audio/mp3') return 'mp3';
+  if (normalized === 'audio/wav' || normalized === 'audio/x-wav') return 'wav';
+  if (normalized === 'audio/mpeg' || normalized === 'audio/mp3' || normalized === 'audio/x-mp3') return 'mp3';
   return 'webm';
+};
+
+/**
+ * Normalizes vendor-prefixed or missing browser MIME types using file extension fallback
+ * (e.g., `.mp3` -> `audio/mpeg` for Groq/Blob and `audio/mp3` for Gemini Interactions API).
+ * Preserves explicit non-audio MIME types (like `application/pdf`) so upload validators reject them.
+ */
+export const normalizeAudioMimeType = (
+  mimeType?: string,
+  fileName?: string
+): { canonicalMime: string; geminiMime: string; ext: string } => {
+  const rawMime = (mimeType || '').toLowerCase().split(';')[0].trim();
+  const extFromName = (fileName || '').toLowerCase().split('.').pop() || '';
+  const hasAudioExt = ['mp3', 'm4a', 'mp4', 'wav', 'ogg', 'opus', 'aac', 'webm'].includes(extFromName);
+
+  if (
+    rawMime === 'audio/mpeg' ||
+    rawMime === 'audio/mp3' ||
+    rawMime === 'audio/x-mp3' ||
+    rawMime === 'audio/x-mpeg' ||
+    ((!rawMime || rawMime === 'application/octet-stream') && extFromName === 'mp3')
+  ) {
+    return { canonicalMime: 'audio/mpeg', geminiMime: 'audio/mp3', ext: 'mp3' };
+  }
+  if (
+    rawMime === 'audio/mp4' ||
+    rawMime === 'audio/x-m4a' ||
+    rawMime === 'audio/m4a' ||
+    ((!rawMime || rawMime === 'application/octet-stream') && (extFromName === 'm4a' || extFromName === 'mp4'))
+  ) {
+    return { canonicalMime: 'audio/mp4', geminiMime: 'audio/mp4', ext: 'm4a' };
+  }
+  if (
+    rawMime === 'audio/aac' ||
+    rawMime === 'audio/x-aac' ||
+    ((!rawMime || rawMime === 'application/octet-stream') && extFromName === 'aac')
+  ) {
+    return { canonicalMime: 'audio/aac', geminiMime: 'audio/aac', ext: 'm4a' };
+  }
+  if (
+    rawMime === 'audio/wav' ||
+    rawMime === 'audio/x-wav' ||
+    ((!rawMime || rawMime === 'application/octet-stream') && extFromName === 'wav')
+  ) {
+    return { canonicalMime: 'audio/wav', geminiMime: 'audio/wav', ext: 'wav' };
+  }
+  if (
+    rawMime === 'audio/ogg' ||
+    rawMime === 'audio/opus' ||
+    rawMime === 'audio/x-opus' ||
+    ((!rawMime || rawMime === 'application/octet-stream') && (extFromName === 'ogg' || extFromName === 'opus'))
+  ) {
+    return { canonicalMime: 'audio/ogg', geminiMime: 'audio/ogg', ext: 'ogg' };
+  }
+  if ((!rawMime && (hasAudioExt || !fileName)) || rawMime === 'audio/webm' || rawMime === 'video/webm' || (rawMime === 'application/octet-stream' && hasAudioExt)) {
+    return { canonicalMime: 'audio/webm', geminiMime: 'audio/webm', ext: 'webm' };
+  }
+  return { canonicalMime: rawMime, geminiMime: rawMime, ext: getAudioExtensionFromMime(rawMime) };
 };
 
 export const sanitizeBlobSegment = (value: string, fallback = 'guest'): string => {
@@ -41,6 +99,10 @@ export async function verifyOptionalFirebaseChefAuth(request: {
   headers?: { get?: (name: string) => string | null };
 }): Promise<AuthGuardResult> {
   if (!isFirebaseConfigured()) {
+    // Fail closed in production so paid AI / storage routes are never left open.
+    if (process.env.NODE_ENV === 'production') {
+      return { ok: false, status: 503, error: 'Server auth is not configured' };
+    }
     return { ok: true };
   }
 
@@ -68,6 +130,9 @@ export async function verifyOptionalFirebaseChefAuth(request: {
     const email = (data.users?.[0]?.email || '').toLowerCase();
     const allowlist = getAllowedChefEmails();
 
+    if (allowlist.length === 0 && process.env.NODE_ENV === 'production') {
+      return { ok: false, status: 403, error: 'ALLOWED_CHEF_EMAILS is not configured' };
+    }
     if (allowlist.length > 0 && (!email || !allowlist.includes(email))) {
       return { ok: false, status: 403, error: 'Chef email not in ALLOWED_CHEF_EMAILS' };
     }

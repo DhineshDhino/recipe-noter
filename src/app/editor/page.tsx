@@ -63,6 +63,8 @@ import { formatIngredientName, formatTime, exportEditorToRecipe, calculateScaled
 import { IngredientRegistry, StepImageStage, StepImage, PoolPhoto, MealSlot, DietaryCategory, RecipeDifficulty } from '@/lib/types';
 import MediaPoolManager from '@/components/MediaPoolManager';
 import StepAutocompleteInput from '@/components/StepAutocompleteInput';
+import RecipeTranslationDrawer from '@/components/RecipeTranslationDrawer';
+import { saveRecipeToFirestore } from '@/lib/firebase/firestoreSync';
 
 // --- Phase Configuration ---
 const PHASES: { key: PhaseKey; label: string; icon: string; placeholder: string }[] = [
@@ -2313,6 +2315,15 @@ export default function EditorPage() {
   } = editorState;
 
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
+  const [isStudioHudVisible, setIsStudioHudVisible] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const handleScroll = () => setIsStudioHudVisible(window.scrollY > 220);
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
   const stepCounts: Record<PhaseKey, number> = {
     setup: 0,
@@ -2347,11 +2358,62 @@ export default function EditorPage() {
     };
     dispatch(upsertCustomRecipe(scopedRecipe));
     dispatch(loadRecipe(scopedRecipe));
+    if (currentUser?.authMethod === 'google' && currentUser.id) {
+      void saveRecipeToFirestore(scopedRecipe, currentUser.id).catch(() => undefined);
+    }
     router.push('/');
   };
 
   return (
     <div className="min-h-screen p-4 sm:p-8 font-sans flex flex-col gap-6 max-w-4xl mx-auto">
+      {/* Story 54: Studio Sticky Action & Phase Navigation HUD (only mounted when scrolled) */}
+      {isStudioHudVisible && (
+        <div
+          data-testid="studio-sticky-hud"
+          className="fixed inset-x-0 top-[calc(3.35rem+env(safe-area-inset-top))] sm:top-[calc(4rem+env(safe-area-inset-top))] z-30 px-2.5 sm:px-6 pointer-events-none"
+        >
+          <div className="pointer-events-auto max-w-4xl mx-auto backdrop-blur-xl bg-card-bg/95 border border-white/[0.1] rounded-2xl px-3 sm:px-4 py-2 shadow-2xl flex items-center justify-between gap-2 animate-[fadeIn_150ms_ease-out]">
+            <span className="font-bold text-xs sm:text-sm text-foreground truncate max-w-[110px] sm:max-w-[180px]">
+              {recipeName || 'Untitled Draft'}
+            </span>
+            <div className="flex items-center gap-1 shrink-0">
+              {PHASES.map(phase => (
+                <button
+                  key={phase.key}
+                  type="button"
+                  onClick={() => dispatch(setActivePhase(phase.key))}
+                  title={phase.label}
+                  aria-label={`Jump to ${phase.label}`}
+                  className={`min-w-[34px] min-h-[34px] px-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                    activePhase === phase.key
+                      ? 'bg-accent text-background'
+                      : 'bg-background/80 text-text-muted hover:text-foreground border border-white/[0.08]'
+                  }`}
+                >
+                  {phase.icon}
+                </button>
+              ))}
+            </div>
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => setIsPreviewOpen(true)}
+                className="min-h-[36px] px-2.5 py-1 rounded-xl bg-background/80 border border-white/[0.08] text-xs font-semibold text-foreground hover:border-accent/40 cursor-pointer"
+              >
+                👁️ <span className="hidden sm:inline">Preview</span>
+              </button>
+              <button
+                type="button"
+                onClick={handlePublishToReader}
+                className="min-h-[36px] px-2.5 sm:px-3 py-1 rounded-xl bg-accent text-background text-xs font-bold hover:bg-accent/85 cursor-pointer"
+              >
+                🚀 <span className="hidden sm:inline">Publish</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Recipe Header */}
       <RecipeHeader
         name={recipeName}
@@ -2377,8 +2439,9 @@ export default function EditorPage() {
         className="flex flex-col gap-4"
       >
         {activePhase === 'setup' ? (
-          <div className="animate-[fadeIn_200ms_ease-out]">
+          <div className="animate-[fadeIn_200ms_ease-out] space-y-6">
             <RecipeMetadataForm />
+            <RecipeTranslationDrawer />
           </div>
         ) : (
           <>

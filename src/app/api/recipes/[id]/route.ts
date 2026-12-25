@@ -1,4 +1,5 @@
 import { recipeLibrary } from '@/lib/mockRecipes';
+import { verifyFirebaseChefAuth } from '@/lib/firebase/authGuard';
 
 const jsonResponse = (data: any, options: { status?: number } = {}) => {
   if (typeof Response !== 'undefined' && typeof Response.json === 'function') {
@@ -25,15 +26,24 @@ export async function GET(
 }
 
 export async function PUT(
-  request: { json: () => Promise<any> },
+  request: {
+    headers?: { get?: (name: string) => string | null };
+    json: () => Promise<any>;
+  },
   context: { params: Promise<{ id: string }> }
 ) {
   const { id } = await context.params;
   try {
+    const auth = await verifyFirebaseChefAuth(request);
+    if (!auth.ok) {
+      return jsonResponse({ success: false, error: auth.error }, { status: auth.status || 401 });
+    }
+
     const body = await request.json();
     return jsonResponse({
       success: true,
-      message: `Recipe ${id} updated`,
+      message: `Recipe ${id} updated (in-memory mock; client Firestore sync is authoritative)`,
+      persistence: 'memory-mock',
       recipe: { ...body, id },
     });
   } catch (err) {
@@ -42,12 +52,21 @@ export async function PUT(
 }
 
 export async function DELETE(
-  _request: { url: string },
+  request: {
+    url: string;
+    headers?: { get?: (name: string) => string | null };
+  },
   context: { params: Promise<{ id: string }> }
 ) {
+  const auth = await verifyFirebaseChefAuth(request);
+  if (!auth.ok) {
+    return jsonResponse({ success: false, error: auth.error }, { status: auth.status || 401 });
+  }
+
   const { id } = await context.params;
   return jsonResponse({
     success: true,
-    message: `Recipe ${id} removed successfully`,
+    message: `Recipe ${id} removed successfully (in-memory mock; client Firestore sync is authoritative)`,
+    persistence: 'memory-mock',
   });
 }

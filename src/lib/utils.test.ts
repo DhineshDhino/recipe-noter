@@ -282,6 +282,11 @@ describe('exportEditorToRecipe (Story 12.1)', () => {
         },
       ],
       editingStepId: null,
+      photoPool: [],
+      mealSlots: [],
+      dietary: [],
+      difficulty: 'medium',
+      locales: {},
     };
 
     const recipe = exportEditorToRecipe(mockEditorState);
@@ -315,6 +320,11 @@ describe('exportEditorToRecipe (Story 12.1)', () => {
       passiveBlocks: [],
       cookBlocks: [],
       editingStepId: null,
+      photoPool: [],
+      mealSlots: [],
+      dietary: [],
+      difficulty: 'medium',
+      locales: {},
     };
 
     const recipe = exportEditorToRecipe(emptyState);

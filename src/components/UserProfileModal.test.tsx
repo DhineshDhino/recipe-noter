@@ -6,6 +6,25 @@ import UserProfileModal from './UserProfileModal';
 import recipeReducer from '@/store/recipeSlice';
 import editorReducer from '@/store/editorSlice';
 
+const mockSignInWithGoogleChef = jest.fn();
+const mockSignOutFirebaseUser = jest.fn();
+const mockGetFirebaseClientAuth = jest.fn();
+const mockLoadUserWorkspaceFromFirestore = jest.fn();
+const mockSyncUserWorkspaceToFirestore = jest.fn();
+
+jest.mock('@/lib/firebase/client', () => ({
+  signInWithGoogleChef: (...args: unknown[]) => mockSignInWithGoogleChef(...args),
+  signOutFirebaseUser: (...args: unknown[]) => mockSignOutFirebaseUser(...args),
+  getFirebaseClientAuth: (...args: unknown[]) => mockGetFirebaseClientAuth(...args),
+}));
+
+jest.mock('@/lib/firebase/firestoreSync', () => ({
+  loadUserWorkspaceFromFirestore: (...args: unknown[]) =>
+    mockLoadUserWorkspaceFromFirestore(...args),
+  syncUserWorkspaceToFirestore: (...args: unknown[]) =>
+    mockSyncUserWorkspaceToFirestore(...args),
+}));
+
 const renderWithRedux = (component: React.ReactElement) => {
   const store = configureStore({
     reducer: {
@@ -18,7 +37,10 @@ const renderWithRedux = (component: React.ReactElement) => {
 
 describe('Epic 19 & Story 80.1: UserProfileModal & Isolated Friend Login', () => {
   beforeEach(() => {
+    jest.clearAllMocks();
     window.localStorage.clear();
+    mockGetFirebaseClientAuth.mockReturnValue(null);
+    mockSignOutFirebaseUser.mockResolvedValue(undefined);
   });
 
   it('renders signed in chef profile with email and statistics', () => {
@@ -88,5 +110,69 @@ describe('Epic 19 & Story 80.1: UserProfileModal & Isolated Friend Login', () =>
 
     expect(store.getState().recipe.currentUser.name).toBe('Priya');
     expect(store.getState().recipe.customCollections['Priya Brunch']).toEqual([]);
+  });
+
+  it('wires real Firebase Google Sign-In and Sign-Out when Firebase env is configured', async () => {
+    const prevKey = process.env.NEXT_PUBLIC_FIREBASE_API_KEY;
+    const prevDomain = process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN;
+    const prevProj = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID;
+    const prevApp = process.env.NEXT_PUBLIC_FIREBASE_APP_ID;
+
+    process.env.NEXT_PUBLIC_FIREBASE_API_KEY = 'k';
+    process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN = 'a.firebaseapp.com';
+    process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID = 'p';
+    process.env.NEXT_PUBLIC_FIREBASE_APP_ID = '1:1:web:1';
+
+    mockSignInWithGoogleChef.mockResolvedValue({
+      ok: true,
+      idToken: 'tok_google',
+      user: {
+        id: 'uid_google_1',
+        name: 'Cloud Chef',
+        email: 'cloudchef@gmail.com',
+        isLoggedIn: true,
+        authMethod: 'google',
+      },
+    });
+    mockLoadUserWorkspaceFromFirestore.mockResolvedValue({ ok: true, mode: 'cloud', data: null });
+    mockSyncUserWorkspaceToFirestore.mockResolvedValue({ ok: true, mode: 'cloud' });
+
+    try {
+      const { store } = renderWithRedux(<UserProfileModal isOpen={true} onClose={jest.fn()} />);
+
+      fireEvent.click(screen.getByText(/Switch \/ Add Friend Tester/i));
+      const googleBtn = screen.getByRole('button', { name: /Sign in with Google/i });
+      fireEvent.click(googleBtn);
+
+      await screen.findByText('Cloud Chef');
+      expect(mockSignInWithGoogleChef).toHaveBeenCalledTimes(1);
+      expect(mockLoadUserWorkspaceFromFirestore).toHaveBeenCalledWith('uid_google_1');
+      expect(mockSyncUserWorkspaceToFirestore).toHaveBeenCalled();
+      expect(store.getState().recipe.currentUser.email).toBe('cloudchef@gmail.com');
+
+      fireEvent.click(screen.getByRole('button', { name: /Log Out/i }));
+      expect(mockSignOutFirebaseUser).toHaveBeenCalledTimes(1);
+    } finally {
+      process.env.NEXT_PUBLIC_FIREBASE_API_KEY = prevKey;
+      process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN = prevDomain;
+      process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID = prevProj;
+      process.env.NEXT_PUBLIC_FIREBASE_APP_ID = prevApp;
+    }
+  });
+
+  it('switches the app color theme via the Color Theme picker', () => {
+    window.localStorage.clear();
+    document.documentElement.removeAttribute('data-theme');
+    renderWithRedux(<UserProfileModal isOpen={true} onClose={jest.fn()} />);
+
+    const ivoryBtn = screen.getByRole('button', { name: /Madras Filter Ivory/i });
+    fireEvent.click(ivoryBtn);
+    expect(document.documentElement.getAttribute('data-theme')).toBe('ivory');
+    expect(ivoryBtn).toHaveAttribute('aria-pressed', 'true');
+
+    const emberBtn = screen.getByRole('button', { name: /Obsidian Chef Ember/i });
+    fireEvent.click(emberBtn);
+    expect(document.documentElement.getAttribute('data-theme')).toBeNull();
+    expect(emberBtn).toHaveAttribute('aria-pressed', 'true');
   });
 });

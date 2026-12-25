@@ -160,7 +160,7 @@ export default function StepAutocompleteInput({
 
       {/* Floating Autocomplete Dropdown */}
       {isOpen && totalItems > 0 && (
-        <div className="absolute left-0 right-0 top-full mt-1.5 bg-[#1C1C1E] border border-accent/40 rounded-xl shadow-2xl z-50 overflow-hidden max-h-64 overflow-y-auto animate-[fadeIn_100ms_ease-out]">
+        <div className="absolute left-0 right-0 top-full mt-1.5 bg-card-elevated border border-accent/40 rounded-xl shadow-2xl z-50 overflow-hidden max-h-64 overflow-y-auto animate-[fadeIn_100ms_ease-out]">
           {/* Ingredients Section */}
           {matchedIngredients.length > 0 && (
             <div className="p-1.5 border-b border-border-subtle/50">

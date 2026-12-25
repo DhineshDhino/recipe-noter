@@ -21,6 +21,9 @@ import reducer, {
   logoutUser,
   createCollection,
   toggleRecipeInCollection,
+  toggleHeaderCollapsed,
+  setHeaderCollapsed,
+  cacheRecipeTranslation,
 } from './recipeSlice';
 import { mockAdaiRecipe } from '../lib/mockRecipe';
 
@@ -441,5 +444,22 @@ describe('recipeSlice — Story 17 & 21: Localization, Favorites & Notes', () =>
 
     state = reducer(state, toggleRecipeInCollection({ collectionName: 'Weekend Feasts', recipeId: 'recipe_pbm_002' }));
     expect(state.customCollections['Weekend Feasts']).toContain('recipe_pbm_002');
+  });
+});
+
+describe("recipeSlice — Stories 53 & 55: header collapse & translation cache", () => {
+  it("toggles and sets header collapsed", () => {
+    let state = reducer(undefined, { type: "unknown" });
+    expect(state.isHeaderCollapsed).toBeFalsy();
+    state = reducer(state, toggleHeaderCollapsed());
+    expect(state.isHeaderCollapsed).toBe(true);
+    state = reducer(state, setHeaderCollapsed(false));
+    expect(state.isHeaderCollapsed).toBe(false);
+  });
+
+  it("caches a recipe translation", () => {
+    let state = reducer(undefined, { type: "unknown" });
+    state = reducer(state, cacheRecipeTranslation({ recipeId: "r1", language: "ta", localeData: { name: "அடை" } as never }));
+    expect(state.translatedLocalesCache["r1"].ta?.name).toBe("அடை");
   });
 });

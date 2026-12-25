@@ -1,5 +1,31 @@
 # 🔄 Session Handoff & Exact Continuation State
 
+> **LATEST UPDATE (for the next Claude session) — read this block first; older sections below may be stale.**
+
+## 0. Current state (2026-12-24)
+- Branch `main`, HEAD `b9f6604`. **All work below is UNCOMMITTED.** Per AGENTS.md §5.4, ask the user before `git commit` / `git push`.
+- Verified after the final edits:
+  - `npx tsc --noEmit -p .` → **0 errors (`TSC_OK`)**
+  - `npx jest --no-cache` → **48/48 suites, 386/386 tests pass** (`task-497` + updated `recommendationEngine.test.ts` 16/16 pass)
+  - `npm run build` → **Compiled successfully in 8.5s**, **16 routes** (adds `/api/ai/voice-to-recipe`, `/api/audio/blob-token`, `/api/recipes/[id]/translate`)
+- **NOT verified:** live 375×812 browser pass. The browser subagent failed on an account quota error (`Individual quota reached`). Re-run it against `npm run build && npx next start -p 3001` (`next dev` panics in this sandbox). Checklist: What-to-Cook ✕ pinned top-right ≥44px; MP3 upload in Tamil AI + `/voice-lab`; sticky HUD on scroll; header collapse; EN/தமிழ்/हिंदी switch; Studio translate drawer + sticky HUD; no console/hydration errors.
+- Backlog Stories 52–58, 76, 80, 84 are marked ✅ in `docs/Implementation_Backlog.md` (code + Jest; live browser pending). Initiative 18: Stories 91 & 92 (design-token migration + 4 selectable color themes in Profile modal) are now `✅ [COMPLETED]`; Story 93 (page wireframe refresh) remains `⏳ [PLANNED]`.
+- **All P0/P1/P2 review items in `docs/UX_UI_Improvement_Plan.md` §1 are now closed.**
+
+## 0.1 What changed this session
+1. Mobile modal close buttons: 44×44 `shrink-0` (WhatToCook, Library, Grocery, Try, Profile, TamilVoice); WhatToCook Escape/backdrop close.
+2. MP3 upload bug (4 root causes fixed): fake-timer Adai mock in `TamilVoiceNoteModal`, no upload on `/voice-lab`, MIME normalization (`normalizeAudioMimeType` in `apiHelpers.ts` incl. `audio/opus`, `audio/x-opus`, `audio/x-aac`, strict empty-MIME check), broken Gemini endpoint + Adai-only fallback in `benchmarkPipelines.ts` (now Interactions REST API, filename-derived fallback). New `/api/ai/voice-to-recipe`, `/api/audio/blob-token` (`@vercel/blob/client` direct upload for 3.2–5 MB clips), `voiceRecipeExtractor.ts`, promoted-combo (`Promote to Tamil AI`) on leaderboard.
+3. Story 80: `firebase/authGuard.ts`, dynamic `firebase/auth` import in `firebase/client.ts` (Jest fetch crash fix), Firestore sync in `StoreProvider`, Cloudinary WebP upload, camera capture inputs.
+4. Stories 52–54: `StickyCookingHud`, collapsible header, Studio sticky HUD. 55–58: `locales` schema, ta/hi mock data, `getLocalizedRecipe`, `RecipeTranslationDrawer`, `ollamaBatchTranslator` + `npm run translate:recipes`, `/api/recipes/[id]/translate`. 76: `substitutions.ts` + engine/UI integration.
+5. Fresh-eyes review fixes (all closed): auth fails closed in production; empty `ALLOWED_CHEF_EMAILS` denied in production; translate route guarded + 200 KB cap; pre-parse `content-length` + base64 length guards + `500` server-fault responses; `AbortController` on modal close; always-on `demo-mode-banner` + demo confidence lowered to `40`; 401 appends friendly Google sign-in prompt; REST-based Upstash Redis durable rate limiter (`src/lib/rateLimit.ts`) with bounded pruned in-memory fallback wired into `voice-to-recipe` and `benchmark`; loopback-only Ollama SSRF guard (`isAllowedOllamaEndpoint`); `persistence: 'memory-mock'` labels on `/api/recipes` POST/PUT/DELETE; `criticalIngredientIds` guard + `effectiveMatchScore` (`0.5×` swap weight) in `recommendationEngine.ts`.
+6. TypeScript & tests: fixed `EditorState` fixtures in `utils.test.ts` and added tests in `rateLimit.test.ts`, `substitutions.test.ts`, `ollamaBatchTranslator.test.ts`, `editorSlice.test.ts`, `recommendationEngine.test.ts`, `editor/page.test.tsx`, `src/app/api/audio/blob-token/route.test.ts`, `src/app/page.test.tsx`, and `src/store/recipeSlice.test.ts`.
+
+## 0.2 Next tasks (priority)
+1. Retry live `375×812` browser verification above once browser quota resets, then ask the user to approve a commit.
+2. UX/UI V2 (Initiative 18, Stories 91–93, deferred): token migration, 4 selectable color themes, wireframe refresh — awaiting the user's theme choice.
+
+---
+
 > **For Incoming AI Agents (GPT / Claude / Gemini):** Read this file first before taking any action. It captures the exact git state, completed work, live `375×812` mobile Chrome test findings, locked-in architecture decisions, and immediate next steps.
 
 ---

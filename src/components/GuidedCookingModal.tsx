@@ -8,6 +8,7 @@ import { toggleStepCompleted } from '@/store/recipeSlice';
 import { formatTime, calculateScaledQuantity, calculateScaledDuration, formatIngredientName, playTimerChime } from '@/lib/utils';
 import { useVoiceNavigation } from '@/lib/useVoiceNavigation';
 import { formatLocalizedIngredient, SupportedLanguage } from '@/lib/conversions';
+import { getLocalizedRecipe } from '@/lib/translations';
 import { useScreenWakeLock } from '@/lib/useScreenWakeLock';
 import InteractiveStepText from '@/components/InteractiveStepText';
 
@@ -30,6 +31,7 @@ interface FlattenedStep {
   stepIndex: number;
   stepKey: string;
   step: AtomicStep;
+  originalText?: string;
   ingredients: ScopedIngredient[];
 }
 
@@ -50,11 +52,16 @@ export default function GuidedCookingModal({
     autoRequest: isOpen,
   });
 
+  const localizedRecipe = useMemo(
+    () => getLocalizedRecipe(recipe, language),
+    [recipe, language]
+  );
+
   // Flatten all steps across prep, passive, and cook blocks
   const allSteps: FlattenedStep[] = useMemo(() => {
     const list: FlattenedStep[] = [];
 
-    recipe.prepBlocks?.forEach((block, bIdx) => {
+    localizedRecipe.prepBlocks?.forEach((block, bIdx) => {
       block.steps?.forEach((step, sIdx) => {
         list.push({
           phase: 'prep',
@@ -64,12 +71,13 @@ export default function GuidedCookingModal({
           stepIndex: sIdx,
           stepKey: `prep-${bIdx}-${sIdx}`,
           step,
+          originalText: recipe.prepBlocks?.[bIdx]?.steps?.[sIdx]?.text,
           ingredients: block.ingredients || [],
         });
       });
     });
 
-    recipe.passiveBlocks?.forEach((block, bIdx) => {
+    localizedRecipe.passiveBlocks?.forEach((block, bIdx) => {
       block.steps?.forEach((step, sIdx) => {
         list.push({
           phase: 'passive',
@@ -79,12 +87,13 @@ export default function GuidedCookingModal({
           stepIndex: sIdx,
           stepKey: `passive-${bIdx}-${sIdx}`,
           step,
+          originalText: recipe.passiveBlocks?.[bIdx]?.steps?.[sIdx]?.text,
           ingredients: block.ingredients || [],
         });
       });
     });
 
-    recipe.cookBlocks?.forEach((block, bIdx) => {
+    localizedRecipe.cookBlocks?.forEach((block, bIdx) => {
       block.steps?.forEach((step, sIdx) => {
         list.push({
           phase: 'cook',
@@ -94,13 +103,14 @@ export default function GuidedCookingModal({
           stepIndex: sIdx,
           stepKey: `cook-${bIdx}-${sIdx}`,
           step,
+          originalText: recipe.cookBlocks?.[bIdx]?.steps?.[sIdx]?.text,
           ingredients: block.ingredients || [],
         });
       });
     });
 
     return list;
-  }, [recipe]);
+  }, [localizedRecipe, recipe]);
 
   // Find first uncompleted step or start at 0
   const initialIndex = useMemo(() => {
@@ -231,9 +241,9 @@ export default function GuidedCookingModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-[#0B0C0E] text-foreground animate-[fadeIn_150ms_ease-out]">
+    <div className="fixed inset-0 z-50 flex flex-col bg-background text-foreground animate-[fadeIn_150ms_ease-out]">
       {/* Top Header Bar */}
-      <header className="px-3.5 sm:px-6 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 sm:py-4 border-b border-white/[0.08] bg-[#131418]/90 backdrop-blur-xl flex items-center justify-between gap-2 sm:gap-4 shadow-sm">
+      <header className="px-3.5 sm:px-6 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 sm:py-4 border-b border-white/[0.08] bg-card-bg/90 backdrop-blur-xl flex items-center justify-between gap-2 sm:gap-4 shadow-sm">
         <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
           <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-tr from-accent to-amber-500 text-background flex items-center justify-center font-bold text-base sm:text-lg shadow-[0_0_15px_rgba(255,109,0,0.35)] shrink-0">
             🎯
@@ -394,7 +404,7 @@ export default function GuidedCookingModal({
                 completedStepIds[currentStep.stepKey]
                   ? 'bg-emerald-950/25 border-emerald-500/50 shadow-[0_0_30px_rgba(16,185,129,0.15)] ring-1 ring-emerald-500/20'
                   : currentStep.step.isCritical
-                  ? 'bg-[#1C1313] border-warning/50 shadow-[0_0_30px_rgba(239,68,68,0.2)] ring-1 ring-warning/20'
+                  ? 'bg-warning/10 border-warning/50 shadow-[0_0_30px_rgba(239,68,68,0.2)] ring-1 ring-warning/20'
                   : 'bg-card-bg/90 backdrop-blur-xl border-white/[0.08]'
               }`}
             >
@@ -413,6 +423,13 @@ export default function GuidedCookingModal({
                   masterIngredients={recipe.masterIngredients}
                   className="text-xl sm:text-2xl md:text-3xl font-medium text-foreground leading-snug block"
                 />
+                {language !== 'en' &&
+                  currentStep.originalText &&
+                  currentStep.originalText !== currentStep.step.text && (
+                    <p className="text-xs sm:text-sm text-text-muted italic border-l-2 border-accent/40 pl-3">
+                      {currentStep.originalText}
+                    </p>
+                  )}
 
                 {/* Badges Bar (Heat, Duration) */}
                 <div className="flex flex-wrap gap-2 pt-2">
@@ -675,7 +692,7 @@ export default function GuidedCookingModal({
         >
           <div
             onClick={e => e.stopPropagation()}
-            className="relative max-w-2xl w-full bg-[#181818] border border-border-subtle rounded-2xl overflow-hidden shadow-2xl space-y-3"
+            className="relative max-w-2xl w-full bg-card-bg border border-border-subtle rounded-2xl overflow-hidden shadow-2xl space-y-3"
           >
             <div className="relative max-h-[60vh] bg-black flex items-center justify-center">
               <img

@@ -197,4 +197,25 @@ describe('Editor Page — Story 12.1 & 16', () => {
       expect(screen.getByText(/Click a Photo to Attach:/i)).toBeInTheDocument();
     });
   });
+
+  // Stories 54 & 56: Sticky HUD & Translation Drawer
+  describe('Stories 54 & 56: Sticky Studio HUD & Translation Drawer', () => {
+    it('shows the Auto-Translate (Tamil / Hindi) button in the Setup tab', () => {
+      renderWithRedux(<EditorPage />);
+      expect(
+        screen.getByRole('button', { name: /Auto-Translate \(Tamil \/ Hindi\)/i })
+      ).toBeInTheDocument();
+    });
+
+    it('renders studio-sticky-hud only after scrolling past 220px', () => {
+      renderWithRedux(<EditorPage />);
+      expect(screen.queryByTestId('studio-sticky-hud')).not.toBeInTheDocument();
+
+      act(() => {
+        Object.defineProperty(window, 'scrollY', { value: 300, configurable: true });
+        window.dispatchEvent(new Event('scroll'));
+      });
+      expect(screen.getByTestId('studio-sticky-hud')).toBeInTheDocument();
+    });
+  });
 });

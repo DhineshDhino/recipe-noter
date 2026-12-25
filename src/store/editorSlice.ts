@@ -1,6 +1,6 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { generateId } from '../lib/id';
-import { RatioGroup, IngredientRegistry, Recipe, ComponentBlock, StepImage, StepImageStage, PoolPhoto, MealSlot, DietaryCategory, RecipeDifficulty } from '../lib/types';
+import { RatioGroup, IngredientRegistry, Recipe, ComponentBlock, StepImage, StepImageStage, PoolPhoto, MealSlot, DietaryCategory, RecipeDifficulty, RecipeLocaleData } from '../lib/types';
 import { mockAdaiRecipe } from '../lib/mockRecipe';
 
 // --- Types ---
@@ -52,6 +52,7 @@ export interface EditorState {
   mealSlots: MealSlot[];
   dietary: DietaryCategory[];
   difficulty: RecipeDifficulty;
+  locales: Partial<Record<'ta' | 'hi', RecipeLocaleData>>;
 }
 
 // --- Starter Pantry Master Ingredients ---
@@ -113,6 +114,7 @@ export const initialEditorState: EditorState = {
   mealSlots: [],
   dietary: [],
   difficulty: 'medium',
+  locales: {},
 };
 
 // --- Slice ---
@@ -836,6 +838,12 @@ export const editorSlice = createSlice({
       state.prepBlocks = mapBlocks(r.prepBlocks, 'prep');
       state.passiveBlocks = mapBlocks(r.passiveBlocks, 'passive');
       state.cookBlocks = mapBlocks(r.cookBlocks, 'cook');
+      state.locales = r.locales
+        ? {
+            ...(r.locales.ta ? { ta: r.locales.ta } : {}),
+            ...(r.locales.hi ? { hi: r.locales.hi } : {}),
+          }
+        : {};
       state.activePhase = 'setup';
       state.editingStepId = null;
     },
@@ -858,6 +866,31 @@ export const editorSlice = createSlice({
       state.mealSlots = [];
       state.dietary = [];
       state.difficulty = 'medium';
+      state.locales = {};
+    },
+
+    setEditorLocaleData: (
+      state,
+      action: PayloadAction<{ language: 'ta' | 'hi'; data: RecipeLocaleData }>
+    ) => {
+      state.locales = {
+        ...(state.locales || {}),
+        [action.payload.language]: action.payload.data,
+      };
+    },
+
+    setAllEditorLocales: (
+      state,
+      action: PayloadAction<Partial<Record<'ta' | 'hi', RecipeLocaleData>>>
+    ) => {
+      state.locales = {
+        ...(state.locales || {}),
+        ...action.payload,
+      };
+    },
+
+    clearEditorLocales: (state) => {
+      state.locales = {};
     },
 
     /** Hydrate editor draft for an isolated user workspace */
@@ -881,6 +914,7 @@ export const editorSlice = createSlice({
         state.mealSlots = [];
         state.dietary = [];
         state.difficulty = 'medium';
+        state.locales = {};
         return;
       }
 
@@ -903,6 +937,7 @@ export const editorSlice = createSlice({
       state.mealSlots = next.mealSlots ?? [];
       state.dietary = next.dietary ?? [];
       state.difficulty = next.difficulty ?? 'medium';
+      state.locales = next.locales ?? {};
     },
   },
 });
@@ -957,6 +992,9 @@ export const {
   setDifficulty,
   loadRecipeIntoEditor,
   resetEditorState,
+  setEditorLocaleData,
+  setAllEditorLocales,
+  clearEditorLocales,
   hydrateEditorWorkspace,
 } = editorSlice.actions;
 

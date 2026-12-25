@@ -333,3 +333,21 @@ describe('Dashboard UI Shell — Story 24.1: Step-by-Step Focus Mode', () => {
   });
 });
 
+
+describe("Dashboard — Stories 53 & 55: Header collapse and language", () => {
+  it("toggles the compact header", () => {
+    renderWithRedux(<Home />);
+    fireEvent.click(screen.getByText(/Minimize Header/i));
+    expect(screen.getByText(/Expand Header/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByText(/Expand Header/i));
+    expect(screen.getByText(/Minimize Header/i)).toBeInTheDocument();
+  });
+
+  it("switches the whole recipe title to Tamil and back", () => {
+    renderWithRedux(<Home />);
+    fireEvent.click(screen.getByRole("button", { name: /Switch to Tamil/i }));
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("அடை");
+    fireEvent.click(screen.getByRole("button", { name: /Switch to English/i }));
+    expect(screen.getByRole("heading", { level: 1, name: "Adai" })).toBeInTheDocument();
+  });
+});

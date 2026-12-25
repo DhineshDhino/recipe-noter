@@ -48,6 +48,9 @@ import editorReducer, {
   setDifficulty,
   loadRecipeIntoEditor,
   resetEditorState,
+  setEditorLocaleData,
+  setAllEditorLocales,
+  clearEditorLocales,
   EditorState,
   PhaseKey,
 } from './editorSlice';
@@ -1130,6 +1133,36 @@ describe('editorSlice', () => {
       );
       expect(result.prepBlocks[0].ingredients[0].isCritical).toBe(false);
       expect(result.prepBlocks[0].ingredients[0].isOptional).toBe(false);
+    });
+  });
+
+  // --- Story 56: Multilingual Recipe Locales ---
+  describe('Story 56: Recipe Locales Reducers', () => {
+    it('sets, bulk-replaces, and clears editor locales', () => {
+      let result = editorReducer(
+        state,
+        setEditorLocaleData({ language: 'ta', data: { name: 'அடை' } as never })
+      );
+      expect(result.locales.ta?.name).toBe('அடை');
+
+      result = editorReducer(
+        result,
+        setAllEditorLocales({
+          ta: { name: 'அடை புதியது' } as never,
+          hi: { name: 'अडै' } as never,
+        })
+      );
+      expect(result.locales.ta?.name).toBe('அடை புதியது');
+      expect(result.locales.hi?.name).toBe('अडै');
+
+      result = editorReducer(result, clearEditorLocales());
+      expect(result.locales).toEqual({});
+    });
+
+    it('preserves recipe locales when loading a recipe into the editor', () => {
+      const result = editorReducer(state, loadRecipeIntoEditor(mockAdaiRecipe));
+      expect(result.locales.ta?.name).toBe('அடை');
+      expect(result.locales.hi?.name).toBeDefined();
     });
   });
 });

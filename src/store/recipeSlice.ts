@@ -1,5 +1,5 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { Recipe, RecipeTry, RecipeComment, UserProfile } from '../lib/types';
+import { Recipe, RecipeTry, RecipeComment, UserProfile, RecipeLocaleData } from '../lib/types';
 import { mockAdaiRecipe } from '../lib/mockRecipe';
 
 import { SupportedLanguage } from '../lib/conversions';
@@ -60,6 +60,10 @@ export interface RecipeState {
   unitSystem: 'metric' | 'us_customary';
   // User-scoped custom/published recipes (isolated per user workspace)
   customRecipes: Recipe[];
+  // Story 53: Collapsible recipe header compact mode preference
+  isHeaderCollapsed: boolean;
+  // Story 58: On-demand dynamic translation cache (recipeId -> { ta, hi })
+  translatedLocalesCache: Record<string, Partial<Record<'ta' | 'hi', RecipeLocaleData>>>;
 }
 
 const defaultUser: UserProfile = {
@@ -135,6 +139,8 @@ export const initialRecipeState: RecipeState = {
   activeTimers: {},
   unitSystem: 'metric',
   customRecipes: [],
+  isHeaderCollapsed: false,
+  translatedLocalesCache: {},
 };
 
 export const recipeSlice = createSlice({
@@ -555,6 +561,41 @@ export const recipeSlice = createSlice({
     },
 
     /**
+     * Story 53: Toggle compact collapsible recipe header mode
+     */
+    toggleHeaderCollapsed: (state) => {
+      state.isHeaderCollapsed = !state.isHeaderCollapsed;
+    },
+
+    /**
+     * Story 53: Explicitly set compact header collapsed preference
+     */
+    setHeaderCollapsed: (state, action: PayloadAction<boolean>) => {
+      state.isHeaderCollapsed = action.payload;
+    },
+
+    /**
+     * Story 58: Cache an on-demand dynamically translated recipe locale
+     */
+    cacheRecipeTranslation: (
+      state,
+      action: PayloadAction<{
+        recipeId: string;
+        language: 'ta' | 'hi';
+        localeData: RecipeLocaleData;
+      }>
+    ) => {
+      const { recipeId, language, localeData } = action.payload;
+      if (!state.translatedLocalesCache) {
+        state.translatedLocalesCache = {};
+      }
+      state.translatedLocalesCache[recipeId] = {
+        ...(state.translatedLocalesCache[recipeId] || {}),
+        [language]: localeData,
+      };
+    },
+
+    /**
      * Hydrate an isolated user workspace when signing in or switching tester profiles
      */
     hydrateUserWorkspace: (state, action: PayloadAction<Partial<RecipeState>>) => {
@@ -576,6 +617,8 @@ export const recipeSlice = createSlice({
       state.language = next.language ?? 'en';
       state.unitSystem = next.unitSystem ?? 'metric';
       state.activeTimers = next.activeTimers ?? {};
+      state.isHeaderCollapsed = next.isHeaderCollapsed ?? false;
+      state.translatedLocalesCache = next.translatedLocalesCache ?? {};
     },
   },
 });
@@ -615,6 +658,9 @@ export const {
   setUnitSystem,
   upsertCustomRecipe,
   deleteCustomRecipe,
+  toggleHeaderCollapsed,
+  setHeaderCollapsed,
+  cacheRecipeTranslation,
   hydrateUserWorkspace,
 } = recipeSlice.actions;
 

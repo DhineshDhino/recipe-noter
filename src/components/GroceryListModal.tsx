@@ -166,21 +166,24 @@ export default function GroceryListModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-md animate-[fadeIn_150ms_ease-out]">
-      <div className="bg-[#141519]/95 backdrop-blur-2xl border border-white/10 rounded-2xl w-full max-w-2xl max-h-[88dvh] sm:max-h-[90vh] flex flex-col shadow-2xl overflow-hidden ring-1 ring-white/10">
+      <div className="bg-card-bg/95 backdrop-blur-2xl border border-white/10 rounded-2xl w-full max-w-2xl max-h-[88dvh] sm:max-h-[90vh] flex flex-col shadow-2xl overflow-hidden ring-1 ring-white/10">
         {/* Header */}
-        <div className="p-6 border-b border-white/[0.08] flex items-center justify-between bg-card-bg/60">
-          <div className="flex items-center gap-3">
-            <span className="text-3xl">🛒</span>
-            <div>
-              <h2 className="text-xl font-bold text-foreground">Smart Grocery List</h2>
+        <div className="p-4 sm:p-6 border-b border-white/[0.08] flex items-start justify-between gap-3 bg-card-bg/60 shrink-0">
+          <div className="flex items-start gap-2.5 sm:gap-3 min-w-0 flex-1">
+            <span className="text-2xl sm:text-3xl shrink-0">🛒</span>
+            <div className="min-w-0">
+              <h2 className="text-lg sm:text-xl font-bold text-foreground">Smart Grocery List</h2>
               <p className="text-xs text-text-muted">
                 Aggregated for <strong className="text-accent">{recipe.name}</strong> ({targetYield} servings)
               </p>
             </div>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-text-muted hover:text-foreground flex items-center justify-center text-sm cursor-pointer transition-colors"
+            aria-label="Close grocery list modal"
+            title="Close"
+            className="w-11 h-11 min-w-[44px] min-h-[44px] shrink-0 rounded-xl bg-white/[0.08] hover:bg-white/[0.15] border border-white/[0.12] hover:border-accent/50 text-foreground flex items-center justify-center text-base font-bold cursor-pointer transition-all"
           >
             ✕
           </button>

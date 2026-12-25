@@ -152,6 +152,9 @@ export const exportEditorToRecipe = (editorState: EditorState): Recipe => {
     mealSlots: editorState.mealSlots || [],
     dietary: editorState.dietary || [],
     difficulty: editorState.difficulty || 'medium',
+    ...(editorState.locales && Object.keys(editorState.locales).length > 0
+      ? { locales: editorState.locales }
+      : {}),
   };
 };
 

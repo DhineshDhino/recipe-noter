@@ -26,6 +26,7 @@ Every story is rated in terms of **[NECESSARY - MVP]** (critical for a complete,
 | **Initiative 15** | Epics 36, 37, 38, 39 | 🛠️ **Essential Stove-Side Kitchen Ergonomics & Utility Engine** | ✅ `[COMPLETED]` (Stories 68–75; Story 76 Planned) |
 | **Initiative 16** | Epics 40, 41, 42, 43, 44, 45 | 📱 **Free Mobile Cloud Stack & Voice AI Lab — Installable PWA, Vercel Hosting/Blob Audio Vault, Firebase Spark DB/Auth, Cloudinary & 3-Combo Voice Benchmarking** | ⏳ `[IN PROGRESS]` (Stories 77–79, 80.1 & 85–88 Done; 80–84 Planned) |
 | **Initiative 17** | Epic 46 | 🧭 **First-Timer Onboarding: Project Mission/Vision & Homepage Interactive Feature Matrix (`/`)** | ✅ `[COMPLETED]` (Stories 89–90) |
+| **Initiative 18** | Epic 47 | 🎨 **UX/UI V2 — Wireframe Refresh \& Selectable Color Themes** | ⏳ `[PLANNED]` (Stories 91–92 Done; Story 93 Planned) |
 
 ---
 
@@ -661,7 +662,7 @@ Every story is rated in terms of **[NECESSARY - MVP]** (critical for a complete,
 **Goal:** Keep essential recipe controls, progress, and focus actions pinned when scrolling deep into preparation and cooking blocks.
 
 ### Feature 27.1: Reader View Sticky Floating Action HUD
-#### Story 52: Sticky Stove-Side HUD on Scroll [MVP] ⏳ [PLANNED]
+#### Story 52: Sticky Stove-Side HUD on Scroll [MVP] ✅ [COMPLETED]
 **Description:** When scrolling down past the main recipe header on Reader View (`/`), smoothly slide down a glassmorphism floating HUD pinning essential cooking controls.
 **Acceptance Criteria (Gherkin):**
 - **Given** the user is viewing a recipe on Reader View (`/`)
@@ -689,7 +690,7 @@ Every story is rated in terms of **[NECESSARY - MVP]** (critical for a complete,
 **Goal:** Empower cooks to manually minimize top metadata for zero-distraction cooking and provide sticky phase navigation in Noter Studio.
 
 ### Feature 28.1: Reader Manual Header Collapse
-#### Story 53: Collapsible Recipe Header & Compact Mode Toggle [POLISH - MVP] ⏳ [PLANNED]
+#### Story 53: Collapsible Recipe Header & Compact Mode Toggle [POLISH - MVP] ✅ [COMPLETED]
 **Description:** Allow users to collapse the recipe header metadata (description, author, version, taste tuning) into a compact bar with 1-click.
 **Acceptance Criteria (Gherkin):**
 - **Given** the user is on Reader View (`/`)
@@ -705,7 +706,7 @@ Every story is rated in terms of **[NECESSARY - MVP]** (critical for a complete,
 - Task 3: Add unit tests in `recipeSlice.test.ts` and `page.test.tsx`.
 
 ### Feature 28.2: Studio Editor Sticky Action Bar
-#### Story 54: Studio Sticky Action & Phase Navigation HUD [POLISH] ⏳ [PLANNED]
+#### Story 54: Studio Sticky Action & Phase Navigation HUD [POLISH] ✅ [COMPLETED]
 **Description:** Provide a compact sticky top bar in Recipe Noter Studio (`/editor`) when editing long recipe phases.
 **Acceptance Criteria (Gherkin):**
 - **Given** the author is editing a recipe in Noter Studio (`/editor`)
@@ -726,7 +727,7 @@ Every story is rated in terms of **[NECESSARY - MVP]** (critical for a complete,
 **Goal:** Expand recipe data structures to support rich language dictionaries and render full recipe translations in Reader & Focus Mode.
 
 ### Feature 29.1: Multi-Locale Schema & Localized Reader Hydration
-#### Story 55: Multi-Locale Recipe Schema & Full Reader/Focus Mode Localization [MVP] ⏳ [PLANNED]
+#### Story 55: Multi-Locale Recipe Schema & Full Reader/Focus Mode Localization [MVP] ✅ [COMPLETED]
 **Description:** Extend the `Recipe` schema with a `locales` dictionary (supporting `ta`, `hi`, and future languages) and wire Reader View (`/`) and Focus Mode (`GuidedCookingModal`) to reactively display translated Recipe Title, Version, Block Names, Step Instructions, and Equipment.
 **Acceptance Criteria (Gherkin):**
 - **Given** a recipe contains multi-locale definitions for `ta` (Tamil) or `hi` (Hindi) in `recipe.locales`
@@ -748,7 +749,7 @@ Every story is rated in terms of **[NECESSARY - MVP]** (critical for a complete,
 **Goal:** Empower authors to auto-translate recipes during authoring and provide dynamic translation for community recipes.
 
 ### Feature 30.1: Studio 1-Click AI Translation Assistant
-#### Story 56: Studio 1-Click AI Recipe Translation & Multi-Language Review [POLISH - MVP] ⏳ [PLANNED]
+#### Story 56: Studio 1-Click AI Recipe Translation & Multi-Language Review [POLISH - MVP] ✅ [COMPLETED]
 **Description:** Add a "✨ Auto-Translate Recipe" feature in Recipe Noter Studio (`/editor`) allowing authors to generate, review, and edit Tamil and Hindi translations before publishing.
 **Acceptance Criteria (Gherkin):**
 - **Given** an author is authoring or editing a recipe in Noter Studio (`/editor`)
@@ -764,7 +765,7 @@ Every story is rated in terms of **[NECESSARY - MVP]** (critical for a complete,
 - Task 4: Write unit tests in `src/store/editorSlice.test.ts` and `src/app/editor/page.test.tsx`.
 
 ### Feature 30.2: Zero-Cost Local LLaMA Batch Translation Pipeline
-#### Story 57: Zero-Cost Local LLaMA / Ollama Batch Translation Pipeline [TOOLING / PERFORMANCE - MVP] ⏳ [PLANNED]
+#### Story 57: Zero-Cost Local LLaMA / Ollama Batch Translation Pipeline [TOOLING / PERFORMANCE - MVP] ✅ [COMPLETED]
 **Description:** Build an offline batch translation CLI script (`npm run translate:recipes`) that connects to a local LLaMA instance (via Ollama on Apple Silicon / local GPU) to translate all recipes into Tamil (`ta`) and Hindi (`hi`) at $0 cost and save pre-computed strings directly into recipe JSON for 0ms runtime switching.
 **Acceptance Criteria (Gherkin):**
 - **Given** one or more recipes in `src/lib/mockRecipes.ts` or storage lack `locales.ta` or `locales.hi` translations
@@ -781,7 +782,7 @@ Every story is rated in terms of **[NECESSARY - MVP]** (critical for a complete,
 - Task 4: Add unit/mock tests for the batch translation pipeline in `scripts/translate-recipes.test.ts`.
 
 ### Feature 30.3: Dynamic On-Demand Translation API
-#### Story 58: Dynamic On-Demand Translation API & Local Cache [POST-MVP] ⏳ [PLANNED]
+#### Story 58: Dynamic On-Demand Translation API & Local Cache [POST-MVP] ✅ [COMPLETED]
 **Description:** Provide optional fallback on-the-fly translation for live user-generated recipes lacking pre-authored locales, caching results in `localStorage` to eliminate repeat requests.
 **Acceptance Criteria (Gherkin):**
 - **Given** a user views a custom recipe on Reader View (`/`) that lacks a `ta` or `hi` locale
@@ -1067,7 +1068,7 @@ Every story is rated in terms of **[NECESSARY - MVP]** (critical for a complete,
 - Task 3: Render substitution tooltip pills in `PhaseIngredientsAccordion` and `GuidedCookingModal`.
 - Task 4: Write unit tests in `src/store/editorSlice.test.ts` and `src/app/editor/page.test.tsx`.
 
-#### Story 76: Algorithmic Smart Pantry Substitution Engine [POST-MVP] ⏳ [PLANNED]
+#### Story 76: Algorithmic Smart Pantry Substitution Engine [POST-MVP] ✅ [COMPLETED]
 **Description:** Automated culinary substitution recommendation engine that cross-references user pantry items with missing recipe ingredients in the "What to Cook" matcher.
 **Acceptance Criteria (Gherkin):**
 - **Given** a user has missing ingredients in the "What to Cook" pantry radar
@@ -1191,7 +1192,7 @@ Every story is rated in terms of **[NECESSARY - MVP]** (critical for a complete,
 - Task 3: Overhaul responsive phone layouts across `AppNavbar.tsx`, `GlobalTimersBar.tsx`, `src/app/page.tsx`, `src/app/editor/page.tsx`, `GuidedCookingModal.tsx`, and modal sheets.
 - Task 4: Write unit tests in `persistence.test.ts`, `UserProfileModal.test.tsx`, and `page.test.tsx`, and verify with `npx jest` and `npm run build`.
 
-#### Story 80: Firebase Google OAuth Integration & Authorized Chef Allowlist [MVP] ⏳ [PLANNED]
+#### Story 80: Firebase Google OAuth Integration & Authorized Chef Allowlist [MVP] ✅ [COMPLETED]
 **Description:** As the chef-owner, I want real Google Sign-In powered by Firebase Auth and an email allowlist on AI/write routes, so that my personal recipes sync across devices while strangers cannot burn my free AI or storage quotas.
 **Acceptance Criteria (Gherkin):**
 - **Given** a user opens `UserProfileModal.tsx` on mobile or desktop
@@ -1260,7 +1261,7 @@ Every story is rated in terms of **[NECESSARY - MVP]** (critical for a complete,
 **Goal:** Power live Tamil & Tanglish voice-note-to-recipe extraction on mobile at \$0/month, optionally persisting raw audio clips in Vercel Blob (`1 GB` free) for benchmarking while keeping Firestore documents free of raw audio blobs.
 
 ### Feature 44.1: Cross-Mobile MediaRecorder & Gemini Flash Multimodal Extraction
-#### Story 84: Mobile Voice Capture & Gemini 2.5 Flash Multimodal Tamil/Tanglish Recipe Extraction (with Groq Fallback) [MVP] ⏳ [PLANNED]
+#### Story 84: Mobile Voice Capture & Gemini 2.5 Flash Multimodal Tamil/Tanglish Recipe Extraction (with Groq Fallback) [MVP] ✅ [COMPLETED]
 **Description:** As a home cook recording a spoken Tamil or Tanglish recipe note on my phone, I want my audio transcribed into dual scripts and structured into modular `What 2 Cook` recipe blocks in one fast cloud step, with optional audio vault archival for R&D benchmarking, so I can load it straight into Studio for review.
 **Acceptance Criteria (Gherkin):**
 - **Given** the user opens `TamilVoiceNoteModal.tsx` on iOS Safari or Android Chrome and records up to 3 minutes of Tamil/Tanglish speech (or uploads an audio clip)
@@ -1381,6 +1382,20 @@ Every story is rated in terms of **[NECESSARY - MVP]** (critical for a complete,
 - Task 3: Update `src/app/page.test.tsx` and `src/components/HomeFeatureMatrix.test.tsx` to cover filtering and navigation/modal triggers.
 
 
+---
 
+# 🎨 INITIATIVE 18: UX/UI V2 — Wireframe Refresh & Selectable Color Themes `[POST-MVP]` ⏳ [PLANNED]
 
+> Source: `docs/UX_UI_Improvement_Plan.md` and the interactive wireframes (mobile 375×812 / laptop 1440×900). **Deferred by the user until the functional backlog is finished.**
 
+#### Story 91: Design-Token Migration (prerequisite) [POLISH] ✅ [COMPLETED]
+- Replace hard-coded colors (e.g. `bg-[#0B0C0E]` in `GuidedCookingModal`) with Tailwind v4 `@theme` tokens so themes can be swapped via `data-theme`.
+
+#### Story 92: Selectable Color Themes [POLISH] ✅ [COMPLETED]
+- Themes: Obsidian Chef Ember (current), Cast-Iron & Cardamom, Madras Filter Ivory (light), Midnight Banana Leaf. Theme picker in the Profile modal, persisted; contrast checked.
+
+#### Story 93: Page Wireframe Refresh (Mobile + Laptop) [POLISH] ⏳ [PLANNED]
+- Cook Mode: safe-area HUD, collapsed accordions, inline substitution row, laptop two-column with sticky Cook.
+- What to Cook: bottom-sheet filters with sticky "Show N recipes" CTA, why-ranked on cards, persisted pantry.
+- Editor: sticky phase tabs, drag handles, autosave chip, laptop live-preview split pane.
+- Voice AI: stage progress with cancel, confirm step before submit, editable transcript, field-level confidence, DEMO/LIVE badge.

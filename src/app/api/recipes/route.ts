@@ -1,5 +1,6 @@
 import { recipeLibrary } from '@/lib/mockRecipes';
 import { Recipe } from '@/lib/types';
+import { verifyFirebaseChefAuth } from '@/lib/firebase/authGuard';
 
 // In-memory persistent storage store during server lifecycle
 let storedRecipes: Recipe[] = [...recipeLibrary];
@@ -34,8 +35,16 @@ export async function GET(request: { url: string }) {
   });
 }
 
-export async function POST(request: { json: () => Promise<any> }) {
+export async function POST(request: {
+  headers?: { get?: (name: string) => string | null };
+  json: () => Promise<any>;
+}) {
   try {
+    const auth = await verifyFirebaseChefAuth(request);
+    if (!auth.ok) {
+      return jsonResponse({ success: false, error: auth.error }, { status: auth.status || 401 });
+    }
+
     const body = await request.json();
 
     if (!body.name || !body.baseYield) {
@@ -65,7 +74,12 @@ export async function POST(request: { json: () => Promise<any> }) {
     storedRecipes.unshift(newRecipe);
 
     return jsonResponse(
-      { success: true, message: 'Recipe created successfully', recipe: newRecipe },
+      {
+        success: true,
+        message: 'Recipe created successfully (in-memory mock; client Firestore sync is authoritative)',
+        persistence: 'memory-mock',
+        recipe: newRecipe,
+      },
       { status: 201 }
     );
   } catch (error) {

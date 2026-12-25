@@ -61,6 +61,17 @@ export default function WhatToCookModal({ isOpen, onClose }: WhatToCookModalProp
     }
   }, [isOpen]);
 
+  useEffect(() => {
+    if (!isOpen || focusRecipe) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, focusRecipe, onClose]);
+
   // Aggregate all master ingredients across library for pantry selector
   const allMasterIngredients = useMemo(() => {
     const map = new Map<string, { id: string; defaultName: string; category: string }>();
@@ -145,41 +156,49 @@ export default function WhatToCookModal({ isOpen, onClose }: WhatToCookModalProp
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-6 bg-black/85 backdrop-blur-md animate-[fadeIn_150ms_ease-out]">
-      <div className="bg-[#141519]/95 backdrop-blur-2xl border border-white/10 rounded-2xl w-full max-w-5xl max-h-[88dvh] sm:max-h-[92vh] flex flex-col shadow-2xl overflow-hidden ring-1 ring-white/10">
+    <div
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      className="fixed inset-0 z-50 flex items-center justify-center pt-[max(0.5rem,env(safe-area-inset-top))] pb-[max(0.5rem,env(safe-area-inset-bottom))] px-2 sm:p-6 bg-black/85 backdrop-blur-md animate-[fadeIn_150ms_ease-out]"
+    >
+      <div className="bg-card-bg/95 backdrop-blur-2xl border border-white/10 rounded-2xl w-full max-w-5xl max-h-[88dvh] sm:max-h-[92vh] flex flex-col shadow-2xl overflow-hidden ring-1 ring-white/10">
         {/* Header */}
-        <div className="p-5 border-b border-white/[0.08] bg-card-bg/60 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-accent to-amber-500 text-background flex items-center justify-center text-xl font-bold shadow-[0_0_15px_rgba(255,109,0,0.3)]">
+        <div className="p-3.5 sm:p-5 border-b border-white/[0.08] bg-card-bg/80 flex items-start justify-between gap-2.5 shrink-0">
+          <div className="flex items-start gap-2.5 sm:gap-3 min-w-0 flex-1">
+            <div className="w-10 h-10 shrink-0 rounded-xl bg-gradient-to-tr from-accent to-amber-500 text-background flex items-center justify-center text-xl font-bold shadow-[0_0_15px_rgba(255,109,0,0.3)]">
               🍽️
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-lg sm:text-xl font-bold text-foreground">What to Cook</h2>
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-accent/20 text-accent border border-accent/40 uppercase shadow-xs">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                <h2 className="text-base sm:text-xl font-bold text-foreground">What to Cook</h2>
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-accent/20 text-accent border border-accent/40 uppercase shadow-xs whitespace-nowrap">
                   Circadian Matcher
                 </span>
               </div>
-              <p className="text-xs text-text-muted">
+              <p className="text-[11px] sm:text-xs text-text-muted mt-0.5 leading-snug">
                 Right now it&apos;s <strong className="text-accent">{currentSlotMeta.emoji} {currentSlotMeta.label}</strong> ({currentSlotMeta.timeRange})
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button
               type="button"
               onClick={handleSurpriseMe}
-              className="px-3.5 py-1.5 rounded-xl bg-amber-500/20 text-amber-300 border border-amber-500/40 hover:bg-amber-500/30 text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shadow-xs"
+              className="min-h-[44px] px-2.5 sm:px-3.5 py-1.5 rounded-xl bg-amber-500/20 text-amber-300 border border-amber-500/40 hover:bg-amber-500/30 text-[11px] sm:text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-xs whitespace-nowrap"
               title="Pick a random recipe matching your constraints"
+              aria-label="Surprise Me"
             >
               <span>🎲</span>
-              <span>Surprise Me</span>
+              <span className="sr-only sm:not-sr-only">Surprise Me</span>
             </button>
             <button
               type="button"
               onClick={onClose}
-              className="w-8 h-8 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-text-muted hover:text-foreground flex items-center justify-center text-sm cursor-pointer transition-colors"
+              aria-label="Close What to Cook modal"
+              title="Close"
+              className="w-11 h-11 min-w-[44px] min-h-[44px] shrink-0 rounded-xl bg-white/[0.08] hover:bg-white/[0.15] border border-white/[0.12] hover:border-accent/50 text-foreground flex items-center justify-center text-base font-bold cursor-pointer transition-all"
             >
               ✕
             </button>
@@ -187,8 +206,8 @@ export default function WhatToCookModal({ isOpen, onClose }: WhatToCookModalProp
         </div>
 
         {/* Circadian Meal Slot Pill Bar (Story 33) */}
-        <div className="px-5 py-3 border-b border-white/[0.06] bg-background/50 flex flex-wrap items-center gap-2">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-text-muted mr-1">Meal Time:</span>
+        <div className="px-3.5 sm:px-5 py-2.5 sm:py-3 border-b border-white/[0.06] bg-background/50 flex items-center gap-2 overflow-x-auto flex-nowrap sm:flex-wrap shrink-0">
+          <span className="text-[10px] font-bold uppercase tracking-wider text-text-muted mr-1 whitespace-nowrap shrink-0">Meal Time:</span>
           {[
             { id: 'all', label: 'All Meals', emoji: '✨' },
             { id: 'breakfast', label: 'Breakfast / Tiffin', emoji: '🌅' },
@@ -205,7 +224,7 @@ export default function WhatToCookModal({ isOpen, onClose }: WhatToCookModalProp
                 key={slot.id}
                 type="button"
                 onClick={() => setActiveMealSlot(slot.id as any)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer flex items-center gap-1.5 shadow-xs ${
+                className={`px-3 py-1.5 min-h-[38px] rounded-xl text-xs font-semibold border transition-all cursor-pointer flex items-center gap-1.5 shadow-xs whitespace-nowrap shrink-0 ${
                   isSelected
                     ? 'bg-accent text-background font-bold border-accent shadow-sm'
                     : 'bg-card-bg/90 border-white/[0.08] text-text-muted hover:text-foreground hover:border-accent/40'
@@ -222,7 +241,7 @@ export default function WhatToCookModal({ isOpen, onClose }: WhatToCookModalProp
         </div>
 
         {/* Filter Controls Bar */}
-        <div className="px-5 py-3 border-b border-white/[0.06] bg-card-bg/40 flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div className="px-3.5 sm:px-5 py-2.5 sm:py-3 border-b border-white/[0.06] bg-card-bg/40 flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 text-xs shrink-0">
           {/* Quick Filters */}
           <div className="flex flex-wrap items-center gap-2">
             {/* 3-Tier Scope Switcher (Story 45) */}
@@ -505,6 +524,19 @@ export default function WhatToCookModal({ isOpen, onClose }: WhatToCookModalProp
                               </span>
                             )}
                           </div>
+                          {res.substitutedMatches.length > 0 && (
+                            <div className="pt-1.5 flex flex-wrap gap-1">
+                              {res.substitutedMatches.slice(0, 2).map((swap) => (
+                                <span
+                                  key={swap.missingIngredientId}
+                                  className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30"
+                                  title={swap.ratioNote}
+                                >
+                                  🔄 Swap: use {swap.substituteName}
+                                </span>
+                              ))}
+                            </div>
+                          )}
                         </div>
                       )}
                     </div>

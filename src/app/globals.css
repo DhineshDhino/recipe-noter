@@ -30,6 +30,64 @@
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
+/* Story 92: Selectable Color Themes (Obsidian Chef Ember is default above) */
+[data-theme="cardamom"] {
+  --color-background: #12100E;
+  --color-foreground: #F5F0EB;
+  --color-card-bg: #1C1917;
+  --color-card-elevated: #292524;
+  --color-card-surface: #332E2A;
+  --color-border-subtle: #3A332E;
+  --color-border-subtle-hover: #4F463F;
+  --color-text-muted: #A8A29E;
+  --color-text-dim: #78716C;
+  --color-accent: #EA580C;
+  --color-accent-hover: #F97316;
+  --color-accent-light: #FB923C;
+  --color-accent-subtle: rgba(234, 88, 12, 0.14);
+  --color-accent-surface: rgba(234, 88, 12, 0.08);
+  --color-success: #84CC16;
+  --color-success-subtle: rgba(132, 204, 22, 0.14);
+}
+
+[data-theme="ivory"] {
+  --color-background: #FAF7F2;
+  --color-foreground: #1C1917;
+  --color-card-bg: #FFFFFF;
+  --color-card-elevated: #F1EBE1;
+  --color-card-surface: #E7DFD3;
+  --color-border-subtle: #DDD3C4;
+  --color-border-subtle-hover: #C8BBA7;
+  --color-text-muted: #57534E;
+  --color-text-dim: #78716C;
+  --color-accent: #C2410C;
+  --color-accent-hover: #9A3412;
+  --color-accent-light: #EA580C;
+  --color-accent-subtle: rgba(194, 65, 12, 0.12);
+  --color-accent-surface: rgba(194, 65, 12, 0.06);
+  --color-success: #15803D;
+  --color-success-subtle: rgba(21, 128, 61, 0.12);
+}
+
+[data-theme="banana"] {
+  --color-background: #0B1114;
+  --color-foreground: #E6F1F2;
+  --color-card-bg: #131C21;
+  --color-card-elevated: #1B272D;
+  --color-card-surface: #223138;
+  --color-border-subtle: #25363E;
+  --color-border-subtle-hover: #354C57;
+  --color-text-muted: #8AA3A8;
+  --color-text-dim: #647B80;
+  --color-accent: #14B8A6;
+  --color-accent-hover: #2DD4BF;
+  --color-accent-light: #5EEAD4;
+  --color-accent-subtle: rgba(20, 184, 166, 0.14);
+  --color-accent-surface: rgba(20, 184, 166, 0.07);
+  --color-success: #FB923C;
+  --color-success-subtle: rgba(251, 146, 60, 0.14);
+}
+
 html,
 body {
   background-color: var(--color-background);
@@ -102,6 +160,28 @@ a {
 
 .glass-card:hover {
   border-color: rgba(255, 255, 255, 0.14);
+}
+
+/* Light-theme (Madras Filter Ivory) overrides for alpha utilities */
+[data-theme="ivory"] ::-webkit-scrollbar-thumb {
+  background: rgba(28, 25, 23, 0.2);
+}
+[data-theme="ivory"] ::-webkit-scrollbar-thumb:hover {
+  background: rgba(28, 25, 23, 0.35);
+}
+[data-theme="ivory"] .glass-panel {
+  background: rgba(255, 255, 255, 0.9);
+  border-color: rgba(28, 25, 23, 0.12);
+}
+[data-theme="ivory"] .glass-card {
+  background: rgba(255, 255, 255, 0.85);
+  border-color: rgba(28, 25, 23, 0.12);
+  box-shadow: 0 4px 20px -2px rgba(28, 25, 23, 0.08);
+}
+[data-theme="ivory"] .border-white\/\[0\.08\],
+[data-theme="ivory"] .border-white\/\[0\.12\],
+[data-theme="ivory"] .border-white\/10 {
+  border-color: rgba(28, 25, 23, 0.12);
 }
 
 /* Chef Accent Glows */

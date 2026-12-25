@@ -21,6 +21,23 @@ import {
   saveUserWorkspaceSnapshot,
 } from '@/store/persistence';
 import { UserProfile } from '@/lib/types';
+import { isFirebaseConfigured } from '@/lib/env';
+import {
+  getFirebaseClientAuth,
+  signInWithGoogleChef,
+  signOutFirebaseUser,
+} from '@/lib/firebase/client';
+import {
+  loadUserWorkspaceFromFirestore,
+  syncUserWorkspaceToFirestore,
+} from '@/lib/firebase/firestoreSync';
+import {
+  APP_THEMES,
+  AppThemeId,
+  DEFAULT_THEME_ID,
+  applyThemeToDocument,
+  getStoredTheme,
+} from '@/lib/themes';
 
 interface UserProfileModalProps {
   isOpen: boolean;
@@ -46,6 +63,12 @@ export default function UserProfileModal({ isOpen, onClose }: UserProfileModalPr
   const [enteredPin, setEnteredPin] = useState('');
   const [pinError, setPinError] = useState('');
   const [confirmReset, setConfirmReset] = useState(false);
+  const [isSigningIn, setIsSigningIn] = useState(false);
+  const [authError, setAuthError] = useState<string | null>(null);
+  const [activeTheme, setActiveTheme] = useState<AppThemeId>(DEFAULT_THEME_ID);
+
+  const firebaseReady = isFirebaseConfigured();
+  const hasLiveGoogleSession = Boolean(firebaseReady && getFirebaseClientAuth()?.currentUser);
 
   useEffect(() => {
     if (isOpen) {
@@ -55,6 +78,8 @@ export default function UserProfileModal({ isOpen, onClose }: UserProfileModalPr
       setEnteredPin('');
       setPinError('');
       setConfirmReset(false);
+      setAuthError(null);
+      setActiveTheme(getStoredTheme());
     }
   }, [isOpen, currentUser?.isLoggedIn]);
 
@@ -138,6 +163,56 @@ export default function UserProfileModal({ isOpen, onClose }: UserProfileModalPr
     });
   };
 
+  const handleFirebaseGoogleLogin = async () => {
+    setAuthError(null);
+    if (!isFirebaseConfigured()) {
+      handleGoogleSignIn(
+        'dhinesh@gmail.com',
+        'Chef Dhinesh',
+        'https://images.unsplash.com/photo-1577219491135-ce391730fb2c?auto=format&fit=crop&w=120&q=80'
+      );
+      return;
+    }
+
+    setIsSigningIn(true);
+    try {
+      const result = await signInWithGoogleChef();
+      if (!result.ok) {
+        setAuthError(result.error);
+        return;
+      }
+
+      const remote = await loadUserWorkspaceFromFirestore(result.user.id);
+      if (remote.ok && remote.data) {
+        const cloudRecipe = (remote.data.recipe as Record<string, unknown> | undefined) || {};
+        const cloudEditor = (remote.data.editor as Record<string, unknown> | undefined) || {};
+        const fresh = buildFreshWorkspaceForUser(result.user);
+        const merged = {
+          recipe: { ...fresh.recipe, ...cloudRecipe, currentUser: result.user },
+          editor: { ...fresh.editor, ...cloudEditor },
+        };
+        registerKnownUser(result.user);
+        saveUserWorkspaceSnapshot(result.user.id, merged);
+        dispatch(hydrateUserWorkspace(merged.recipe));
+        dispatch(hydrateEditorWorkspace(merged.editor));
+        setKnownUsers(getKnownUsers());
+        setShowSwitchForm(false);
+      } else {
+        switchIntoUserWorkspace(result.user);
+        void syncUserWorkspaceToFirestore(result.user.id, {
+          recipe: { ...recipeState, currentUser: result.user },
+          editor: editorState,
+        });
+      }
+    } catch (err) {
+      setAuthError(
+        err instanceof Error ? err.message : 'Google Sign-In failed. Please try again.'
+      );
+    } finally {
+      setIsSigningIn(false);
+    }
+  };
+
   const handleSelectSavedProfile = (profile: UserProfile) => {
     if (profile.pin && profile.id !== currentUser?.id) {
       setPinPromptUser(profile);
@@ -183,6 +258,7 @@ export default function UserProfileModal({ isOpen, onClose }: UserProfileModalPr
       registerKnownUser(currentUser);
       setKnownUsers(getKnownUsers());
     }
+    void signOutFirebaseUser().catch(() => undefined);
     dispatch(logoutUser());
     setShowSwitchForm(true);
   };
@@ -191,20 +267,21 @@ export default function UserProfileModal({ isOpen, onClose }: UserProfileModalPr
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm animate-[fadeIn_150ms_ease-out]">
-      <div className="bg-[#181818] border border-white/10 rounded-2xl w-full max-w-md max-h-[88dvh] sm:max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div className="bg-card-bg border border-white/10 rounded-2xl w-full max-w-md max-h-[88dvh] sm:max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
         {/* Header */}
-        <div className="p-4 sm:p-5 border-b border-white/[0.08] bg-card-bg flex items-center justify-between shrink-0">
-          <div className="flex items-center gap-2.5">
-            <span className="text-xl">👤</span>
-            <h2 className="text-base sm:text-lg font-bold text-foreground">
+        <div className="p-4 sm:p-5 border-b border-white/[0.08] bg-card-bg flex items-center justify-between gap-3 shrink-0">
+          <div className="flex items-center gap-2.5 min-w-0 flex-1">
+            <span className="text-xl shrink-0">👤</span>
+            <h2 className="text-base sm:text-lg font-bold text-foreground truncate">
               {currentUser?.isLoggedIn ? 'Chef Profile & Account' : 'Sign In to What 2 Cook'}
             </h2>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="w-9 h-9 rounded-full bg-white/[0.06] text-text-muted hover:text-foreground flex items-center justify-center text-sm cursor-pointer"
+            className="w-11 h-11 min-w-[44px] min-h-[44px] shrink-0 rounded-xl bg-white/[0.08] hover:bg-white/[0.15] border border-white/[0.12] hover:border-accent/50 text-foreground flex items-center justify-center text-base font-bold cursor-pointer transition-all"
             aria-label="Close profile modal"
+            title="Close"
           >
             ✕
           </button>
@@ -459,27 +536,106 @@ export default function UserProfileModal({ isOpen, onClose }: UserProfileModalPr
                 </form>
               )}
 
-              {/* Quick Demo / Google Tester Shortcuts when logged out */}
+              {/* Cloud Sync Google Sign-In when Firebase is configured and not yet signed into Firebase Auth */}
+              {firebaseReady && !hasLiveGoogleSession && currentUser?.isLoggedIn && (
+                <div className="space-y-2 pt-2 border-t border-white/[0.08]">
+                  <span className="block text-[10px] uppercase font-bold text-emerald-400 tracking-wider">
+                    ☁️ Cloud Sync (Firebase Spark)
+                  </span>
+                  <button
+                    type="button"
+                    disabled={isSigningIn}
+                    onClick={handleFirebaseGoogleLogin}
+                    className="w-full min-h-[44px] py-2 px-4 rounded-xl bg-white text-gray-900 font-bold text-xs hover:bg-gray-100 disabled:opacity-60 transition-all flex items-center justify-center gap-2 shadow-md cursor-pointer"
+                  >
+                    <span>🇬</span>
+                    <span>{isSigningIn ? 'Signing in...' : 'Sign in with Google'}</span>
+                  </button>
+                </div>
+              )}
+
+              {authError && (
+                <p className="text-[11px] text-warning font-semibold">{authError}</p>
+              )}
+
+              {/* Quick Demo / Google Sign-In Shortcuts when logged out */}
               {!currentUser?.isLoggedIn && (
                 <div className="space-y-2 pt-2 border-t border-white/[0.08]">
                   <button
                     type="button"
-                    onClick={() =>
-                      handleGoogleSignIn(
-                        'dhinesh@gmail.com',
-                        'Chef Dhinesh',
-                        'https://images.unsplash.com/photo-1577219491135-ce391730fb2c?auto=format&fit=crop&w=120&q=80'
-                      )
-                    }
-                    className="w-full min-h-[42px] py-2 px-4 rounded-xl bg-white text-gray-900 font-bold text-xs hover:bg-gray-100 transition-all flex items-center justify-center gap-2 shadow-md cursor-pointer"
+                    disabled={isSigningIn}
+                    onClick={handleFirebaseGoogleLogin}
+                    className="w-full min-h-[44px] py-2 px-4 rounded-xl bg-white text-gray-900 font-bold text-xs hover:bg-gray-100 disabled:opacity-60 transition-all flex items-center justify-center gap-2 shadow-md cursor-pointer"
                   >
                     <span>🇬</span>
-                    <span>Continue as Chef Dhinesh (dhinesh@gmail.com)</span>
+                    <span>
+                      {isSigningIn
+                        ? 'Signing in...'
+                        : firebaseReady
+                        ? 'Sign in with Google'
+                        : 'Continue as Chef Dhinesh (dhinesh@gmail.com)'}
+                    </span>
                   </button>
                 </div>
               )}
             </div>
           )}
+
+          {/* Story 92: Selectable Color Theme Picker */}
+          <div className="pt-2 border-t border-white/[0.08] space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-text-muted">
+                🎨 Color Theme
+              </span>
+              <span className="text-[10px] text-text-muted">
+                Saved automatically
+              </span>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {APP_THEMES.map((theme) => {
+                const isSelected = activeTheme === theme.id;
+                return (
+                  <button
+                    key={theme.id}
+                    type="button"
+                    aria-pressed={isSelected}
+                    onClick={() => {
+                      setActiveTheme(theme.id);
+                      applyThemeToDocument(theme.id);
+                    }}
+                    className={`min-h-[44px] px-3 py-2 rounded-xl border text-left transition-all cursor-pointer flex items-center gap-2.5 ${
+                      isSelected
+                        ? 'bg-accent/15 border-accent text-foreground shadow-xs'
+                        : 'bg-background border-white/[0.08] text-text-muted hover:border-accent/40 hover:text-foreground'
+                    }`}
+                  >
+                    <span className="flex items-center shrink-0" aria-hidden="true">
+                      <span
+                        className="w-3.5 h-3.5 rounded-full border border-white/20"
+                        style={{ backgroundColor: theme.swatches.bg }}
+                      />
+                      <span
+                        className="w-3.5 h-3.5 rounded-full border border-white/20 -ml-1.5"
+                        style={{ backgroundColor: theme.swatches.accent }}
+                      />
+                      <span
+                        className="w-3.5 h-3.5 rounded-full border border-white/20 -ml-1.5"
+                        style={{ backgroundColor: theme.swatches.success }}
+                      />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block text-xs font-bold text-foreground truncate">
+                        {theme.name}
+                      </span>
+                      <span className="block text-[10px] text-text-muted truncate">
+                        {theme.tagline}
+                      </span>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
 
           {currentUser?.isLoggedIn && (
             <div className="pt-2 border-t border-white/[0.08] flex flex-wrap justify-between items-center gap-2">

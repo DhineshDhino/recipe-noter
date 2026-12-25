@@ -2,6 +2,7 @@ import {
   getAudioExtensionFromMime,
   jsonResponse,
   MAX_AUDIO_BYTES,
+  normalizeAudioMimeType,
   sanitizeBlobSegment,
   verifyOptionalFirebaseChefAuth,
 } from '@/lib/apiHelpers';
@@ -37,9 +38,18 @@ export async function POST(request: MinimalUploadRequest) {
       return jsonResponse({ ok: false, error: auth.error }, { status: auth.status || 401 });
     }
 
+    const declaredLength = Number(request.headers?.get?.('content-length') || 0);
+    if (declaredLength > MAX_AUDIO_BYTES * 1.4) {
+      return jsonResponse(
+        { ok: false, error: 'Audio clip exceeds 5 MB maximum size' },
+        { status: 413 }
+      );
+    }
+
     const contentType = request.headers?.get?.('content-type') || '';
     let buffer: Buffer | null = null;
     let mimeType = 'audio/webm';
+    let fileName = '';
     let durationSec = 0;
     let speakerId = 'guest';
     let promptId = 'freeform';
@@ -50,7 +60,8 @@ export async function POST(request: MinimalUploadRequest) {
       if (!file) {
         return jsonResponse({ ok: false, error: 'Missing audio file' }, { status: 400 });
       }
-      mimeType = file.type || 'audio/webm';
+      fileName = file.name || '';
+      mimeType = normalizeAudioMimeType(file.type, fileName).canonicalMime;
       const arr = await file.arrayBuffer();
       buffer = Buffer.from(arr);
       durationSec = Number(form.get('durationSec') || 0);
@@ -61,7 +72,11 @@ export async function POST(request: MinimalUploadRequest) {
       if (!body || typeof body !== 'object' || Array.isArray(body)) {
         return jsonResponse({ ok: false, error: 'Invalid JSON body' }, { status: 400 });
       }
-      mimeType = String(body.mimeType || 'audio/webm');
+      fileName = typeof body.fileName === 'string' ? body.fileName : '';
+      mimeType = normalizeAudioMimeType(
+        typeof body.mimeType === 'string' ? body.mimeType : undefined,
+        fileName
+      ).canonicalMime;
       durationSec = Number(body.durationSec || 0);
       speakerId = sanitizeBlobSegment(String(body.speakerId || 'guest'), 'guest');
       promptId = sanitizeBlobSegment(String(body.promptId || 'freeform'), 'freeform');

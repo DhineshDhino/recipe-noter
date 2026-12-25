@@ -27,6 +27,26 @@ export type MealSlot = 'breakfast' | 'lunch' | 'snack' | 'dinner' | 'late_night'
 export type DietaryCategory = 'vegetarian' | 'vegan' | 'gluten_free' | 'jain' | 'high_protein';
 export type RecipeDifficulty = 'easy' | 'medium' | 'advanced';
 
+export interface RecipeLocaleStep {
+  text: string;
+  imageCaptions?: string[];
+}
+
+export interface RecipeLocaleBlock {
+  name: string;
+  steps: RecipeLocaleStep[];
+}
+
+export interface RecipeLocaleData {
+  name: string;
+  versionName?: string;
+  requiredEquipment?: string[];
+  pairings?: string[];
+  prepBlocks?: RecipeLocaleBlock[];
+  passiveBlocks?: RecipeLocaleBlock[];
+  cookBlocks?: RecipeLocaleBlock[];
+}
+
 export interface Recipe {
   id: string;
   name: string;
@@ -45,6 +65,7 @@ export interface Recipe {
   difficulty?: RecipeDifficulty;
   ownerId?: string;
   isCustom?: boolean;
+  locales?: Partial<Record<'en' | 'ta' | 'hi', RecipeLocaleData>>;
 }
 
 export interface RatioGroup {

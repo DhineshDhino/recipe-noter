@@ -38,6 +38,8 @@ const extractRecipeSnapshot = (recipeState: any) => ({
   sweetToleranceMultiplier: recipeState?.sweetToleranceMultiplier,
   recipe: recipeState?.recipe,
   targetYield: recipeState?.targetYield,
+  isHeaderCollapsed: Boolean(recipeState?.isHeaderCollapsed),
+  translatedLocalesCache: recipeState?.translatedLocalesCache || {},
 });
 
 const extractEditorSnapshot = (editorState: any) => ({
@@ -56,6 +58,7 @@ const extractEditorSnapshot = (editorState: any) => ({
   mealSlots: editorState?.mealSlots,
   dietary: editorState?.dietary,
   difficulty: editorState?.difficulty,
+  locales: editorState?.locales || {},
 });
 
 /**
