@@ -141,7 +141,7 @@ export default function VoiceLabPage() {
     if (!file) return;
 
     if (file.size > MAX_AUDIO_BYTES) {
-      setStatusMessage('Audio file exceeds the 5 MB limit.');
+      setStatusMessage('Audio file exceeds the 20 MB limit.');
       return;
     }
 

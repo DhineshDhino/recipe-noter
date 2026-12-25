@@ -1,6 +1,6 @@
 import { getAllowedChefEmails, isFirebaseConfigured } from './env';
 
-export const MAX_AUDIO_BYTES = 5 * 1024 * 1024; // 5 MB cap
+export const MAX_AUDIO_BYTES = 20 * 1024 * 1024; // 20 MB cap
 
 export const jsonResponse = (data: unknown, options: { status?: number } = {}) => {
   if (typeof Response !== 'undefined' && typeof Response.json === 'function') {

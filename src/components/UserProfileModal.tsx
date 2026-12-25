@@ -665,6 +665,20 @@ export default function UserProfileModal({ isOpen, onClose }: UserProfileModalPr
               </div>
             </div>
           )}
+
+          {/* Deployment Version Info */}
+          <div
+            data-testid="deployment-version-badge"
+            className="pt-2 border-t border-white/[0.08] flex flex-wrap items-center justify-between gap-2 text-[10px] text-text-muted font-mono"
+          >
+            <span>
+              What 2 Cook v{process.env.NEXT_PUBLIC_APP_VERSION || '0.1.0'}
+            </span>
+            <span>
+              build: {process.env.NEXT_PUBLIC_BUILD_SHA || 'local'}
+              {process.env.NEXT_PUBLIC_BUILD_TIME ? ` · ${process.env.NEXT_PUBLIC_BUILD_TIME}` : ''}
+            </span>
+          </div>
         </div>
       </div>
     </div>

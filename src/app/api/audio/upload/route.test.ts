@@ -49,8 +49,8 @@ describe('Story 85: POST /api/audio/upload', () => {
     expect(data.ok).toBe(false);
   });
 
-  it('rejects clips exceeding 5 MB with 413', async () => {
-    const oversized = Buffer.alloc(5 * 1024 * 1024 + 10, 1).toString('base64');
+  it('rejects clips exceeding 20 MB with 413', async () => {
+    const oversized = Buffer.alloc(20 * 1024 * 1024 + 10, 1).toString('base64');
     const res = await POST({
       headers: { get: () => 'application/json' },
       json: async () => ({

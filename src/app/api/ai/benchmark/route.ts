@@ -30,7 +30,7 @@ export async function POST(request: {
     const declaredLength = Number(request.headers?.get?.('content-length') || 0);
     if (declaredLength > MAX_AUDIO_BYTES * 1.4) {
       return jsonResponse(
-        { ok: false, error: 'Audio clip exceeds 5 MB maximum size' },
+        { ok: false, error: 'Audio clip exceeds 20 MB maximum size' },
         { status: 413 }
       );
     }
@@ -63,14 +63,14 @@ export async function POST(request: {
       // Reject before decoding: base64 length * 3/4 approximates byte size.
       if (audioBase64.length * 0.75 > MAX_AUDIO_BYTES * 1.01) {
         return jsonResponse(
-          { ok: false, error: 'Audio clip exceeds 5 MB maximum size' },
+          { ok: false, error: 'Audio clip exceeds 20 MB maximum size' },
           { status: 413 }
         );
       }
       const byteLength = Buffer.from(audioBase64, 'base64').byteLength;
       if (byteLength > MAX_AUDIO_BYTES) {
         return jsonResponse(
-          { ok: false, error: 'Audio clip exceeds 5 MB maximum size' },
+          { ok: false, error: 'Audio clip exceeds 20 MB maximum size' },
           { status: 413 }
         );
       }

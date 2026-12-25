@@ -35,8 +35,8 @@ describe('Story 84: POST /api/ai/voice-to-recipe', () => {
     expect(data.warning).toBeDefined();
   });
 
-  it('rejects audio clips larger than 5 MB with HTTP 413', async () => {
-    const huge = Buffer.alloc(5 * 1024 * 1024 + 32, 1).toString('base64');
+  it('rejects audio clips larger than 20 MB with HTTP 413', async () => {
+    const huge = Buffer.alloc(20 * 1024 * 1024 + 32, 1).toString('base64');
     const res = await POST({
       json: async () => ({
         audioBase64: huge,

@@ -163,7 +163,7 @@ export default function TamilVoiceNoteModal({ isOpen, onClose }: TamilVoiceNoteM
           res.status === 401
             ? `${data?.error ? `${data.error}. ` : ''}Please sign in with Google (Profile menu) to use Voice AI.`
             : data?.error ||
-                `Voice note extraction failed (HTTP ${res.status}). Check sign-in and audio size (max 5 MB).`
+                `Voice note extraction failed (HTTP ${res.status}). Check sign-in and audio size (max 20 MB).`
         );
         setStep('record');
         return;
@@ -258,7 +258,7 @@ export default function TamilVoiceNoteModal({ isOpen, onClose }: TamilVoiceNoteM
     e.target.value = '';
     if (!file) return;
 
-    // Base64 JSON inflates ~33% and Vercel Hobby caps request bodies at 4.5 MB.
+    // Base64 JSON inflates ~33% and Vercel Hobby caps request bodies at 4.20 MB.
     const inlineCap = 3.2 * 1024 * 1024;
     const clientCap = MAX_AUDIO_BYTES;
     if (file.size > clientCap) {
@@ -278,7 +278,7 @@ export default function TamilVoiceNoteModal({ isOpen, onClose }: TamilVoiceNoteM
 
     try {
       if (file.size > inlineCap) {
-        // Clips between 3.2 MB and 5 MB go straight to Vercel Blob (bypasses the 4.5 MB body cap).
+        // Clips between 3.2 MB and 20 MB go straight to Vercel Blob (bypasses the 4.20 MB body cap).
         const { upload } = await import('@vercel/blob/client');
         const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
         const blob = await upload(`voice-lab/${Date.now().toString(36)}_${safeName}`, file, {

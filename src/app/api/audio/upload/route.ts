@@ -41,7 +41,7 @@ export async function POST(request: MinimalUploadRequest) {
     const declaredLength = Number(request.headers?.get?.('content-length') || 0);
     if (declaredLength > MAX_AUDIO_BYTES * 1.4) {
       return jsonResponse(
-        { ok: false, error: 'Audio clip exceeds 5 MB maximum size' },
+        { ok: false, error: 'Audio clip exceeds 20 MB maximum size' },
         { status: 413 }
       );
     }
@@ -105,7 +105,7 @@ export async function POST(request: MinimalUploadRequest) {
 
     if (buffer.byteLength > MAX_AUDIO_BYTES) {
       return jsonResponse(
-        { ok: false, error: 'Audio clip exceeds 5 MB maximum size' },
+        { ok: false, error: 'Audio clip exceeds 20 MB maximum size' },
         { status: 413 }
       );
     }

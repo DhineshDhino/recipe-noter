@@ -14,6 +14,13 @@ export async function GET() {
   return jsonResponse({
     ok: true,
     app: 'what-2-cook',
+    version: process.env.NEXT_PUBLIC_APP_VERSION || '0.1.0',
+    commitSha:
+      (process.env.VERCEL_GIT_COMMIT_SHA || process.env.NEXT_PUBLIC_BUILD_SHA || 'local').slice(
+        0,
+        7
+      ),
+    buildTime: process.env.NEXT_PUBLIC_BUILD_TIME || null,
     mode: getCloudMode(),
     capabilities: getCloudCapabilities(),
   });
