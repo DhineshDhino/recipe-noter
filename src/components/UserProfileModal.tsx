@@ -66,6 +66,8 @@ export default function UserProfileModal({ isOpen, onClose }: UserProfileModalPr
   const [isSigningIn, setIsSigningIn] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
   const [activeTheme, setActiveTheme] = useState<AppThemeId>(DEFAULT_THEME_ID);
+  const [showReleaseNote, setShowReleaseNote] = useState(false);
+  const longPressTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const firebaseReady = isFirebaseConfigured();
   const hasLiveGoogleSession = Boolean(firebaseReady && getFirebaseClientAuth()?.currentUser);
@@ -80,6 +82,7 @@ export default function UserProfileModal({ isOpen, onClose }: UserProfileModalPr
       setConfirmReset(false);
       setAuthError(null);
       setActiveTheme(getStoredTheme());
+      setShowReleaseNote(false);
     }
   }, [isOpen, currentUser?.isLoggedIn]);
 
@@ -666,19 +669,81 @@ export default function UserProfileModal({ isOpen, onClose }: UserProfileModalPr
             </div>
           )}
 
-          {/* Deployment Version Info */}
-          <div
-            data-testid="deployment-version-badge"
-            className="pt-2 border-t border-white/[0.08] flex flex-wrap items-center justify-between gap-2 text-[10px] text-text-muted font-mono"
-          >
-            <span>
-              What 2 Cook v{process.env.NEXT_PUBLIC_APP_VERSION || '0.1.0'}
-            </span>
-            <span>
-              build: {process.env.NEXT_PUBLIC_BUILD_SHA || 'local'}
-              {process.env.NEXT_PUBLIC_BUILD_TIME ? ` · ${process.env.NEXT_PUBLIC_BUILD_TIME}` : ''}
-            </span>
-          </div>
+          {/* Deployment Version Info + Tap/Hold Release Note */}
+          {(() => {
+            const buildSha = process.env.NEXT_PUBLIC_BUILD_SHA || 'local';
+            const buildTime = process.env.NEXT_PUBLIC_BUILD_TIME;
+            const buildMsg =
+              process.env.NEXT_PUBLIC_BUILD_MESSAGE || 'What 2 Cook cooking & voice workspace';
+            return (
+              <div
+                data-testid="deployment-version-badge"
+                className="pt-2 border-t border-white/[0.08] space-y-2 text-[10px] text-text-muted font-mono relative"
+              >
+                <button
+                  type="button"
+                  title={`Latest (${buildSha}): ${buildMsg}`}
+                  aria-expanded={showReleaseNote}
+                  onClick={() => setShowReleaseNote((prev) => !prev)}
+                  onTouchStart={() => {
+                    if (longPressTimerRef.current) clearTimeout(longPressTimerRef.current);
+                    longPressTimerRef.current = setTimeout(() => {
+                      setShowReleaseNote(true);
+                    }, 350);
+                  }}
+                  onTouchEnd={() => {
+                    if (longPressTimerRef.current) {
+                      clearTimeout(longPressTimerRef.current);
+                      longPressTimerRef.current = null;
+                    }
+                  }}
+                  onTouchCancel={() => {
+                    if (longPressTimerRef.current) {
+                      clearTimeout(longPressTimerRef.current);
+                      longPressTimerRef.current = null;
+                    }
+                  }}
+                  className="w-full text-left rounded-xl p-2 -mx-1 hover:bg-white/[0.04] transition-colors cursor-pointer space-y-1"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-semibold text-foreground/90">
+                      What 2 Cook v{process.env.NEXT_PUBLIC_APP_VERSION || '0.1.0'}
+                    </span>
+                    <span className="flex items-center gap-1.5">
+                      <span>
+                        build: {buildSha}
+                        {buildTime ? ` · ${buildTime}` : ''}
+                      </span>
+                      <span className="px-1.5 py-0.5 rounded-full bg-accent/15 text-accent border border-accent/30 text-[9px] font-bold">
+                        {showReleaseNote ? 'Hide' : "What's new"}
+                      </span>
+                    </span>
+                  </div>
+                  <p className="truncate text-[10px] text-text-muted/90 font-sans">
+                    Latest: {buildMsg}
+                  </p>
+                </button>
+
+                {showReleaseNote && (
+                  <div
+                    role="dialog"
+                    aria-label="Latest deployment details"
+                    className="p-3 rounded-xl bg-card-elevated border border-accent/40 text-xs text-foreground font-sans space-y-1 shadow-lg"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-accent">
+                        Deploy {buildSha}
+                      </span>
+                      {buildTime && (
+                        <span className="text-[10px] font-mono text-text-muted">{buildTime}</span>
+                      )}
+                    </div>
+                    <p className="text-xs leading-relaxed text-foreground">{buildMsg}</p>
+                  </div>
+                )}
+              </div>
+            );
+          })()}
         </div>
       </div>
     </div>

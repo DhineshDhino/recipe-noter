@@ -175,4 +175,27 @@ describe('Epic 19 & Story 80.1: UserProfileModal & Isolated Friend Login', () =>
     expect(document.documentElement.getAttribute('data-theme')).toBeNull();
     expect(emberBtn).toHaveAttribute('aria-pressed', 'true');
   });
+
+  it('shows latest commit summary on deployment badge and toggles details popover', () => {
+    const prevMsg = process.env.NEXT_PUBLIC_BUILD_MESSAGE;
+    const prevSha = process.env.NEXT_PUBLIC_BUILD_SHA;
+    process.env.NEXT_PUBLIC_BUILD_SHA = '4034227';
+    process.env.NEXT_PUBLIC_BUILD_MESSAGE = 'fix: allow any verified Google email';
+
+    try {
+      renderWithRedux(<UserProfileModal isOpen={true} onClose={jest.fn()} />);
+      const badge = screen.getByTestId('deployment-version-badge');
+      expect(badge).toHaveTextContent(/4034227/);
+      expect(badge).toHaveTextContent(/Latest: fix: allow any verified Google email/i);
+
+      expect(screen.queryByRole('dialog', { name: /Latest deployment details/i })).not.toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button', { name: /What 2 Cook v/i }));
+      expect(screen.getByRole('dialog', { name: /Latest deployment details/i })).toHaveTextContent(
+        'fix: allow any verified Google email'
+      );
+    } finally {
+      process.env.NEXT_PUBLIC_BUILD_MESSAGE = prevMsg;
+      process.env.NEXT_PUBLIC_BUILD_SHA = prevSha;
+    }
+  });
 });

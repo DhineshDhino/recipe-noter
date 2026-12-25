@@ -20,6 +20,10 @@ export async function GET() {
         0,
         7
       ),
+    commitMessage:
+      (process.env.VERCEL_GIT_COMMIT_MESSAGE || process.env.NEXT_PUBLIC_BUILD_MESSAGE || '')
+        .split('\n')[0]
+        .trim() || null,
     buildTime: process.env.NEXT_PUBLIC_BUILD_TIME || null,
     mode: getCloudMode(),
     capabilities: getCloudCapabilities(),
