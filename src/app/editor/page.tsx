@@ -499,7 +499,7 @@ const StepCard = ({
           <span>Drop photo here to attach to this step!</span>
         </div>
       )}
-      <div className="flex items-start gap-3">
+      <div className="flex flex-wrap sm:flex-nowrap items-start gap-2.5 sm:gap-3">
         {/* Drag Handle */}
         <span
           className="text-text-muted hover:text-accent cursor-grab active:cursor-grabbing select-none text-base mt-0.5"
@@ -1248,38 +1248,42 @@ const AddStepForm = ({
   const hasMetadataInput = durationMins || heatIntensity !== 'None' || isCritical || imageUrl.trim();
 
   return (
-    <form onSubmit={handleSubmit} className="mt-4 p-4 rounded-xl border border-border-subtle bg-background/60">
-      <div className="flex items-center gap-2">
-        <StepAutocompleteInput
-          inputRef={inputRef}
-          id="add-step-input"
-          value={text}
-          onChange={setText}
-          placeholder={placeholder}
-          masterIngredients={masterIngredients}
-          className="flex-1 bg-background border border-border-subtle rounded-lg px-4 py-2.5 text-foreground text-sm outline-none placeholder:text-text-muted/40 focus:border-accent transition-colors"
-        />
-        <button
-          type="button"
-          onClick={() => setShowMetadata(!showMetadata)}
-          className={`h-10 px-3 rounded-lg flex items-center gap-1.5 border text-xs font-semibold transition-all cursor-pointer ${
-            showMetadata || hasMetadataInput
-              ? 'bg-accent/20 text-accent border-accent/50'
-              : 'bg-background text-text-muted border-border-subtle hover:text-foreground hover:border-accent/40'
-          }`}
-          title="Add step details (duration, heat, critical, image)"
-        >
-          <span>⚙️</span>
-          <span className="hidden sm:inline">Details</span>
-          {hasMetadataInput && <span className="w-2 h-2 rounded-full bg-accent animate-pulse" />}
-        </button>
-        <button
-          type="submit"
-          disabled={!text.trim()}
-          className="h-10 px-5 rounded-lg bg-accent text-background text-sm font-bold hover:bg-accent/80 disabled:opacity-30 disabled:cursor-not-allowed transition-all cursor-pointer whitespace-nowrap"
-        >
-          + Add Step
-        </button>
+    <form onSubmit={handleSubmit} className="mt-4 p-3 sm:p-4 rounded-xl border border-border-subtle bg-background/60">
+      <div className="flex flex-wrap sm:flex-nowrap items-center gap-2">
+        <div className="w-full sm:flex-1 min-w-0">
+          <StepAutocompleteInput
+            inputRef={inputRef}
+            id="add-step-input"
+            value={text}
+            onChange={setText}
+            placeholder={placeholder}
+            masterIngredients={masterIngredients}
+            className="w-full bg-background border border-border-subtle rounded-lg px-3.5 py-2.5 text-foreground text-sm outline-none placeholder:text-text-muted/40 focus:border-accent transition-colors"
+          />
+        </div>
+        <div className="flex items-center gap-2 w-full sm:w-auto justify-end shrink-0">
+          <button
+            type="button"
+            onClick={() => setShowMetadata(!showMetadata)}
+            className={`min-h-[40px] h-10 px-3 rounded-lg flex items-center gap-1.5 border text-xs font-semibold transition-all cursor-pointer ${
+              showMetadata || hasMetadataInput
+                ? 'bg-accent/20 text-accent border-accent/50'
+                : 'bg-background text-text-muted border-border-subtle hover:text-foreground hover:border-accent/40'
+            }`}
+            title="Add step details (duration, heat, critical, image)"
+          >
+            <span>⚙️</span>
+            <span className="hidden sm:inline">Details</span>
+            {hasMetadataInput && <span className="w-2 h-2 rounded-full bg-accent animate-pulse" />}
+          </button>
+          <button
+            type="submit"
+            disabled={!text.trim()}
+            className="min-h-[40px] h-10 px-4 sm:px-5 rounded-lg bg-accent text-background text-sm font-bold hover:bg-accent/80 disabled:opacity-30 disabled:cursor-not-allowed transition-all cursor-pointer whitespace-nowrap"
+          >
+            + Add Step
+          </button>
+        </div>
       </div>
 
       {showMetadata && (

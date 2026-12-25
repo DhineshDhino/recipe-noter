@@ -232,7 +232,7 @@ const isAllowedAudioUrl = (rawUrl: string): boolean => {
   }
 };
 
-async function hydrateAudioFromUrl(
+export async function hydrateAudioFromUrl(
   input: BenchmarkPipelineInput
 ): Promise<BenchmarkPipelineInput> {
   if (input.audioBase64 || !input.audioUrl || !isAllowedAudioUrl(input.audioUrl)) {

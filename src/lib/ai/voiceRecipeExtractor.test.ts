@@ -98,4 +98,50 @@ describe('Story 84: voiceRecipeExtractor', () => {
     expect(result.warning).toBeDefined();
     expect(result.recipe.name.toLowerCase()).not.toContain('adai');
   });
+
+  it('hydrates Cloudinary audioUrl into audioBase64 before running pipeline adapters', async () => {
+    const origFetch = global.fetch;
+    process.env.GEMINI_API_KEY = 'gem_key';
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      headers: { get: () => 'audio/mpeg' },
+      arrayBuffer: async () => new Uint8Array([1, 2, 3, 4]).buffer,
+    }) as unknown as typeof fetch;
+
+    const gemSpy = jest
+      .spyOn(VOICE_PIPELINE_ADAPTERS, 'gemini-direct')
+      .mockImplementation(async (inp) => ({
+        comboId: 'gemini-direct',
+        label: 'Combo 1',
+        providerSummary: 'Gemini',
+        mode: 'live',
+        latencyMs: 50,
+        rawTranscript: 'aval upma',
+        tamilTranscript: 'அவல் உப்புமா',
+        tanglishTranscript: 'aval upma',
+        convertedTranscript: 'aval upma',
+        conversionMatches: [],
+        recipe: mockFilterCoffeeRecipe,
+        schemaValid: true,
+        error: inp.audioBase64 ? undefined : 'missing base64',
+      }));
+
+    try {
+      const result = await extractRecipeFromVoice({
+        fileName: 'aval.mp3',
+        mimeType: 'audio/mpeg',
+        audioUrl: 'https://res.cloudinary.com/demo/video/upload/v1/aval.mp3',
+        preferredCombo: 'gemini-direct',
+      });
+
+      expect(gemSpy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          audioBase64: Buffer.from([1, 2, 3, 4]).toString('base64'),
+        })
+      );
+      expect(result.mode).toBe('live');
+    } finally {
+      global.fetch = origFetch;
+    }
+  });
 });

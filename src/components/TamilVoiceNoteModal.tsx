@@ -520,9 +520,9 @@ export default function TamilVoiceNoteModal({ isOpen, onClose }: TamilVoiceNoteM
                     </div>
 
                     <div className="space-y-2 text-xs text-foreground">
-                      <div className="flex justify-between gap-2 border-b border-accent/20 pb-1">
-                        <span className="text-text-muted">Recipe Name:</span>
-                        <span className="font-bold text-foreground text-right">
+                      <div className="flex justify-between items-start gap-2 border-b border-accent/20 pb-1">
+                        <span className="text-text-muted shrink-0">Recipe Name:</span>
+                        <span className="font-bold text-foreground text-right min-w-0 break-words">
                           {extractedRecipe.name}
                         </span>
                       </div>

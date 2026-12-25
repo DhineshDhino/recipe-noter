@@ -7,6 +7,7 @@ import { CulinaryConversionMatch, Recipe, VoicePipelineComboId } from '../types'
 import {
   ALL_COMBO_IDS,
   BenchmarkPipelineInput,
+  hydrateAudioFromUrl,
   PIPELINE_METADATA,
   VOICE_PIPELINE_ADAPTERS,
 } from './benchmarkPipelines';
@@ -118,15 +119,21 @@ export async function extractRecipeFromVoice(
     ...ALL_COMBO_IDS.filter((c) => c !== preferredCombo),
   ];
 
+  const hydratedInput = await hydrateAudioFromUrl(input);
+
   const primaryAdapter = VOICE_PIPELINE_ADAPTERS[preferredCombo];
-  let bestResult = await primaryAdapter(input);
+  let bestResult = await primaryAdapter(hydratedInput);
   let usedFallback = false;
-  let lastWarning = bestResult.error;
+  let lastWarning =
+    bestResult.error ||
+    (input.audioUrl && !hydratedInput.audioBase64
+      ? 'Could not download uploaded audio clip from cloud URL for transcription.'
+      : undefined);
 
   if (bestResult.mode !== 'live') {
     for (const candidateCombo of fallbackOrder.slice(1)) {
       if (!isComboConfigured(candidateCombo)) continue;
-      const attempt = await VOICE_PIPELINE_ADAPTERS[candidateCombo](input);
+      const attempt = await VOICE_PIPELINE_ADAPTERS[candidateCombo](hydratedInput);
       if (attempt.mode === 'live') {
         bestResult = attempt;
         usedFallback = true;
