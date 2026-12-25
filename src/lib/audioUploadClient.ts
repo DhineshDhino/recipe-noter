@@ -47,9 +47,16 @@ export async function uploadLargeAudioDirect(
       body: JSON.stringify({ folder: 'voice-notes' }),
     });
 
-    if (signRes.status === 401 || signRes.status === 403) {
+    if (signRes.status === 401) {
       throw new Error(
         'Please sign in with Google (Profile menu) to upload audio files larger than 3.2 MB.'
+      );
+    }
+
+    if (signRes.status === 403) {
+      const errJson = (await signRes.json().catch(() => ({}))) as { error?: string };
+      throw new Error(
+        errJson.error || 'Your signed-in Google email is not authorized for large uploads.'
       );
     }
 

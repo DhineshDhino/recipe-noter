@@ -110,9 +110,14 @@ export async function signOutFirebaseUser(): Promise<void> {
 
 export async function getCurrentFirebaseIdToken(): Promise<string | null> {
   const auth = await getFirebaseClientAuthAsync();
-  if (!auth?.currentUser) return null;
-  cachedCurrentUser = auth.currentUser;
-  return auth.currentUser.getIdToken();
+  if (!auth) return null;
+  if (typeof auth.authStateReady === 'function') {
+    await auth.authStateReady();
+  }
+  const activeUser = auth.currentUser || cachedCurrentUser;
+  if (!activeUser) return null;
+  cachedCurrentUser = activeUser;
+  return activeUser.getIdToken();
 }
 
 export async function subscribeToFirebaseAuth(

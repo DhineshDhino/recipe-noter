@@ -130,10 +130,8 @@ export async function verifyOptionalFirebaseChefAuth(request: {
     const email = (data.users?.[0]?.email || '').toLowerCase();
     const allowlist = getAllowedChefEmails();
 
-    if (allowlist.length === 0 && process.env.NODE_ENV === 'production') {
-      return { ok: false, status: 403, error: 'ALLOWED_CHEF_EMAILS is not configured' };
-    }
-    if (allowlist.length > 0 && (!email || !allowlist.includes(email))) {
+    // If ALLOWED_CHEF_EMAILS is unset or includes '*', allow any verified Google sign-in.
+    if (allowlist.length > 0 && !allowlist.includes('*') && (!email || !allowlist.includes(email))) {
       return { ok: false, status: 403, error: 'Chef email not in ALLOWED_CHEF_EMAILS' };
     }
 
