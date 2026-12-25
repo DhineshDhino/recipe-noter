@@ -617,8 +617,12 @@ export default function VoiceLabPage() {
                       </span>
                     </div>
 
-                    {item.error && (!blindMode || revealed) && (
-                      <p className="text-[11px] text-warning">{item.error}</p>
+                    {item.error && (
+                      <p className="text-[11px] text-warning">
+                        {!blindMode || revealed
+                          ? item.error
+                          : 'This option ran in Demo Fallback because its provider API key is not configured on the server.'}
+                      </p>
                     )}
 
                     <div className="p-3 rounded-xl bg-card-elevated border border-white/[0.08] text-xs space-y-1.5">

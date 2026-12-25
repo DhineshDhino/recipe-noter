@@ -275,7 +275,9 @@ const buildDemoResult = (
   const baseText =
     input.transcriptHint?.trim() ||
     (isCustomUpload
-      ? `Uploaded audio clip: ${input.fileName || 'voice_note.mp3'} (Offline demo mode — configure GEMINI_API_KEY or GROQ_API_KEY to transcribe real speech.)`
+      ? `Uploaded audio clip: ${input.fileName || 'voice_note.mp3'} (${
+          extraError || 'Offline demo mode — configure an AI provider key to transcribe real speech.'
+        })`
       : prompt.tanglishPrompt);
 
   const rawByCombo: Record<VoicePipelineComboId, string> = {
@@ -400,8 +402,21 @@ async function runGeminiDirect(input: BenchmarkPipelineInput): Promise<VoicePipe
   const startedAt = Date.now();
   const meta = PIPELINE_METADATA['gemini-direct'];
 
-  if (!isGeminiConfigured() || (!input.audioBase64 && !input.transcriptHint)) {
-    return buildDemoResult('gemini-direct', input, startedAt);
+  if (!isGeminiConfigured()) {
+    return buildDemoResult(
+      'gemini-direct',
+      input,
+      startedAt,
+      'GEMINI_API_KEY is not configured on this server.'
+    );
+  }
+  if (!input.audioBase64 && !input.transcriptHint) {
+    return buildDemoResult(
+      'gemini-direct',
+      input,
+      startedAt,
+      'No audio data or transcript hint available for Gemini.'
+    );
   }
 
   try {
@@ -466,7 +481,12 @@ async function runGroqLexiconLlama(input: BenchmarkPipelineInput): Promise<Voice
   const meta = PIPELINE_METADATA['groq-lexicon-llama'];
 
   if (!isGroqConfigured()) {
-    return buildDemoResult('groq-lexicon-llama', input, startedAt);
+    return buildDemoResult(
+      'groq-lexicon-llama',
+      input,
+      startedAt,
+      'GROQ_API_KEY is not configured on this server.'
+    );
   }
 
   try {
@@ -483,6 +503,10 @@ async function runGroqLexiconLlama(input: BenchmarkPipelineInput): Promise<Voice
         `clip.${ext}`
       );
       form.append('model', 'whisper-large-v3-turbo');
+      form.append(
+        'prompt',
+        'South Indian Tamil and Tanglish cooking recipe: Venkatesh Bhat, Idhayam Thotta Samayal, Aval, Poha, Kadugu, Karuveppilai, Perungayam, Toor Dal, Idli, Dosai, Chutney.'
+      );
 
       const sttRes = await fetch('https://api.groq.com/openai/v1/audio/transcriptions', {
         method: 'POST',
@@ -577,7 +601,12 @@ async function runSarvamLexiconGemini(
   const meta = PIPELINE_METADATA['sarvam-lexicon-gemini'];
 
   if (!isSarvamConfigured()) {
-    return buildDemoResult('sarvam-lexicon-gemini', input, startedAt);
+    return buildDemoResult(
+      'sarvam-lexicon-gemini',
+      input,
+      startedAt,
+      'SARVAM_API_KEY is not configured on this server (Combo 3 demo fallback).'
+    );
   }
 
   try {
