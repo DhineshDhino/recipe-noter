@@ -62,7 +62,22 @@ describe('Story 80: firebase/authGuard', () => {
     expect(res.status).toBe(401);
   });
 
-  it('rejects non-allowlisted chef emails with 403', async () => {
+  it('allows any verified Google email for testing when ENFORCE_CHEF_ALLOWLIST is unset', async () => {
+    delete process.env.ENFORCE_CHEF_ALLOWLIST;
+    enableFirebase('dhinesh@gmail.com');
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ users: [{ email: 'stranger@gmail.com' }] }),
+    }) as jest.Mock;
+
+    const res = await verifyFirebaseChefAuth({
+      headers: { get: () => 'Bearer valid-token' },
+    });
+    expect(res).toEqual({ ok: true, email: 'stranger@gmail.com' });
+  });
+
+  it('rejects non-allowlisted chef emails with 403 when ENFORCE_CHEF_ALLOWLIST=true', async () => {
+    process.env.ENFORCE_CHEF_ALLOWLIST = 'true';
     enableFirebase('dhinesh@gmail.com');
     global.fetch = jest.fn().mockResolvedValue({
       ok: true,
@@ -74,6 +89,7 @@ describe('Story 80: firebase/authGuard', () => {
     });
     expect(res.ok).toBe(false);
     expect(res.status).toBe(403);
+    delete process.env.ENFORCE_CHEF_ALLOWLIST;
   });
 
   it('allows allowlisted chef email and returns normalized email', async () => {
