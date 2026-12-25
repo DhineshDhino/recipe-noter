@@ -19,6 +19,10 @@ import {
 } from '@/lib/ai/voiceLabStorage';
 import { buildClientAuthHeaders } from '@/lib/firebase/authGuard';
 import { MAX_AUDIO_BYTES, normalizeAudioMimeType } from '@/lib/apiHelpers';
+import {
+  INLINE_AUDIO_CAP_BYTES,
+  uploadLargeAudioDirect,
+} from '@/lib/audioUploadClient';
 import { useVoiceRecorder } from '@/lib/useVoiceRecorder';
 import {
   VoiceBenchmarkEvaluation,
@@ -66,7 +70,8 @@ export default function VoiceLabPage() {
   const [uploadedAudio, setUploadedAudio] = useState<{
     fileName: string;
     mimeType: string;
-    audioBase64: string;
+    audioBase64?: string;
+    audioUrl?: string;
     previewUrl: string | null;
   } | null>(null);
   const [blindMode, setBlindMode] = useState<boolean>(true);
@@ -146,7 +151,6 @@ export default function VoiceLabPage() {
     }
 
     try {
-      const audioBase64 = await readAudioFileAsBase64(file);
       const normalized = normalizeAudioMimeType(file.type, file.name);
       const previewUrl =
         typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function'
@@ -157,17 +161,33 @@ export default function VoiceLabPage() {
       }
       uploadedObjectUrlRef.current = previewUrl;
       recorder.clearRecording();
-      setUploadedAudio({
-        fileName: file.name,
-        mimeType: normalized.canonicalMime,
-        audioBase64,
-        previewUrl,
-      });
+
+      if (file.size > INLINE_AUDIO_CAP_BYTES) {
+        setStatusMessage(`Uploading "${file.name}" (${(file.size / 1048576).toFixed(1)} MB) to cloud storage...`);
+        const uploaded = await uploadLargeAudioDirect(file, normalized.canonicalMime);
+        setUploadedAudio({
+          fileName: file.name,
+          mimeType: normalized.canonicalMime,
+          audioUrl: uploaded.audioUrl,
+          previewUrl,
+        });
+      } else {
+        const audioBase64 = await readAudioFileAsBase64(file);
+        setUploadedAudio({
+          fileName: file.name,
+          mimeType: normalized.canonicalMime,
+          audioBase64,
+          previewUrl,
+        });
+      }
+
       setSelectedPromptId('freeform');
       setTranscriptHint('');
       setStatusMessage(`Loaded "${file.name}" (${normalized.canonicalMime}). Ready to benchmark!`);
-    } catch {
-      setStatusMessage('Failed to read selected audio file.');
+    } catch (err) {
+      setStatusMessage(
+        err instanceof Error ? err.message : 'Failed to read selected audio file.'
+      );
     }
   };
 
@@ -245,7 +265,8 @@ export default function VoiceLabPage() {
           audioBase64: activeBase64,
           mimeType: activeMime,
           fileName: activeFileName,
-          audioUrl: overrideAudioUrl || uploadedMeta?.audioUrl || undefined,
+          audioUrl:
+            overrideAudioUrl || uploadedAudio?.audioUrl || uploadedMeta?.audioUrl || undefined,
           combos: activeCombos,
         }),
       });

@@ -221,13 +221,12 @@ const safeParseJsonObject = (rawText: string): Record<string, unknown> | null =>
   }
 };
 
-const isAllowedBlobUrl = (rawUrl: string): boolean => {
+const isAllowedAudioUrl = (rawUrl: string): boolean => {
   try {
     const parsed = new URL(rawUrl);
-    return (
-      parsed.protocol === 'https:' &&
-      parsed.hostname.toLowerCase().endsWith('.blob.vercel-storage.com')
-    );
+    if (parsed.protocol !== 'https:') return false;
+    const host = parsed.hostname.toLowerCase();
+    return host.endsWith('.blob.vercel-storage.com') || host === 'res.cloudinary.com';
   } catch {
     return false;
   }
@@ -236,13 +235,20 @@ const isAllowedBlobUrl = (rawUrl: string): boolean => {
 async function hydrateAudioFromUrl(
   input: BenchmarkPipelineInput
 ): Promise<BenchmarkPipelineInput> {
-  if (input.audioBase64 || !input.audioUrl || !isAllowedBlobUrl(input.audioUrl)) {
+  if (input.audioBase64 || !input.audioUrl || !isAllowedAudioUrl(input.audioUrl)) {
     return input;
   }
 
   try {
-    const res = await fetch(input.audioUrl);
+    const res = await fetch(input.audioUrl, {
+      signal:
+        typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function'
+          ? AbortSignal.timeout(15000)
+          : undefined,
+    });
     if (!res.ok) return input;
+    const declaredSize = Number(res.headers.get('content-length') || 0);
+    if (declaredSize > MAX_AUDIO_BYTES) return input;
     const arr = await res.arrayBuffer();
     if (arr.byteLength === 0 || arr.byteLength > MAX_AUDIO_BYTES) return input;
 

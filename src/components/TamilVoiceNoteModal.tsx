@@ -12,6 +12,10 @@ import { getPromotedVoiceCombo } from '@/lib/ai/voiceLabStorage';
 import { PIPELINE_METADATA } from '@/lib/ai/benchmarkPipelines';
 import { buildClientAuthHeaders } from '@/lib/firebase/authGuard';
 import { normalizeAudioMimeType, MAX_AUDIO_BYTES } from '@/lib/apiHelpers';
+import {
+  INLINE_AUDIO_CAP_BYTES,
+  uploadLargeAudioDirect,
+} from '@/lib/audioUploadClient';
 
 interface TamilVoiceNoteModalProps {
   isOpen: boolean;
@@ -258,8 +262,8 @@ export default function TamilVoiceNoteModal({ isOpen, onClose }: TamilVoiceNoteM
     e.target.value = '';
     if (!file) return;
 
-    // Base64 JSON inflates ~33% and Vercel Hobby caps request bodies at 4.20 MB.
-    const inlineCap = 3.2 * 1024 * 1024;
+    // Base64 JSON inflates ~33% and Vercel Hobby caps request bodies at 4.5 MB.
+    const inlineCap = INLINE_AUDIO_CAP_BYTES;
     const clientCap = MAX_AUDIO_BYTES;
     if (file.size > clientCap) {
       setErrorMessage(
@@ -278,17 +282,10 @@ export default function TamilVoiceNoteModal({ isOpen, onClose }: TamilVoiceNoteM
 
     try {
       if (file.size > inlineCap) {
-        // Clips between 3.2 MB and 20 MB go straight to Vercel Blob (bypasses the 4.20 MB body cap).
-        const { upload } = await import('@vercel/blob/client');
-        const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
-        const blob = await upload(`voice-lab/${Date.now().toString(36)}_${safeName}`, file, {
-          access: 'public',
-          handleUploadUrl: '/api/audio/blob-token',
-          contentType: normalized.canonicalMime,
-          headers: await buildClientAuthHeaders(),
-        } as never);
+        // Clips between 3.2 MB and 20 MB upload straight to Vercel Blob or Cloudinary.
+        const uploaded = await uploadLargeAudioDirect(file, normalized.canonicalMime);
         await submitAudioForExtraction({
-          audioUrl: blob.url,
+          audioUrl: uploaded.audioUrl,
           mimeType: normalized.canonicalMime,
           fileName: file.name,
         });
