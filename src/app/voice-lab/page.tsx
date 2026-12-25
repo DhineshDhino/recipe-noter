@@ -163,8 +163,16 @@ export default function VoiceLabPage() {
       recorder.clearRecording();
 
       if (file.size > INLINE_AUDIO_CAP_BYTES) {
-        setStatusMessage(`Uploading "${file.name}" (${(file.size / 1048576).toFixed(1)} MB) to cloud storage...`);
-        const uploaded = await uploadLargeAudioDirect(file, normalized.canonicalMime);
+        setStatusMessage(`Uploading "${file.name}" (${(file.size / 1048576).toFixed(1)} MB) — 5%`);
+        const uploaded = await uploadLargeAudioDirect(
+          file,
+          normalized.canonicalMime,
+          (pct) => {
+            setStatusMessage(
+              `Uploading "${file.name}" (${(file.size / 1048576).toFixed(1)} MB) — ${pct}%`
+            );
+          }
+        );
         setUploadedAudio({
           fileName: file.name,
           mimeType: normalized.canonicalMime,

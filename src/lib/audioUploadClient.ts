@@ -14,10 +14,12 @@ export interface LargeAudioUploadResult {
 
 export async function uploadLargeAudioDirect(
   file: File,
-  canonicalMime: string
+  canonicalMime: string,
+  onProgress?: (percent: number) => void
 ): Promise<LargeAudioUploadResult> {
   const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
   const authHeaders = await buildClientAuthHeaders();
+  onProgress?.(2);
 
   // 1. Try Vercel Blob direct client upload first when configured
   let blobErrorMsg = '';
@@ -28,8 +30,12 @@ export async function uploadLargeAudioDirect(
       handleUploadUrl: '/api/audio/blob-token',
       contentType: canonicalMime,
       headers: authHeaders,
+      onUploadProgress: ({ percentage }: { percentage: number }) => {
+        onProgress?.(Math.min(100, Math.max(0, Math.round(percentage))));
+      },
     } as never);
     if (blob?.url) {
+      onProgress?.(100);
       return { audioUrl: blob.url, storage: 'vercel-blob' };
     }
   } catch (err) {
@@ -84,13 +90,46 @@ export async function uploadLargeAudioDirect(
         form.append('folder', signData.folder || 'what-2-cook/voice-notes');
         form.append('signature', signData.signature);
 
-        const uploadRes = await fetch(
-          `https://api.cloudinary.com/v1_1/${signData.cloudName}/video/upload`,
-          {
-            method: 'POST',
-            body: form,
-          }
-        );
+        const uploadUrl = `https://api.cloudinary.com/v1_1/${signData.cloudName}/video/upload`;
+
+        if (typeof XMLHttpRequest !== 'undefined' && onProgress) {
+          const remoteUrl = await new Promise<string>((resolve, reject) => {
+            const xhr = new XMLHttpRequest();
+            xhr.open('POST', uploadUrl);
+            xhr.upload.onprogress = (ev) => {
+              if (ev.lengthComputable && ev.total > 0) {
+                onProgress(Math.min(99, Math.round((ev.loaded / ev.total) * 100)));
+              }
+            };
+            xhr.onload = () => {
+              if (xhr.status >= 200 && xhr.status < 300) {
+                try {
+                  const parsed = JSON.parse(xhr.responseText) as {
+                    secure_url?: string;
+                    url?: string;
+                  };
+                  const url = parsed.secure_url || parsed.url;
+                  if (url) {
+                    onProgress(100);
+                    resolve(url);
+                    return;
+                  }
+                } catch {
+                  // fall through
+                }
+              }
+              reject(new Error(`Cloudinary audio upload failed (HTTP ${xhr.status}).`));
+            };
+            xhr.onerror = () => reject(new Error('Network error during Cloudinary audio upload.'));
+            xhr.send(form);
+          });
+          return { audioUrl: remoteUrl, storage: 'cloudinary' };
+        }
+
+        const uploadRes = await fetch(uploadUrl, {
+          method: 'POST',
+          body: form,
+        });
 
         if (uploadRes.ok) {
           const uploadData = (await uploadRes.json()) as {
@@ -99,6 +138,7 @@ export async function uploadLargeAudioDirect(
           };
           const remoteUrl = uploadData.secure_url || uploadData.url;
           if (remoteUrl) {
+            onProgress?.(100);
             return { audioUrl: remoteUrl, storage: 'cloudinary' };
           }
         } else {

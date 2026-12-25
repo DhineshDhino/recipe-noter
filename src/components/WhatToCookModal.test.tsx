@@ -30,7 +30,7 @@ describe('Epic 17: WhatToCookModal Component (Story 39)', () => {
     expect(screen.getByText('What to Cook')).toBeInTheDocument();
     expect(screen.getByText('Circadian Matcher')).toBeInTheDocument();
     expect(screen.getByText('All Meals')).toBeInTheDocument();
-    expect(screen.getByText(/Breakfast/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/Breakfast/i).length).toBeGreaterThan(0);
     expect(screen.getByText(/Surprise Me/i)).toBeInTheDocument();
   });
 

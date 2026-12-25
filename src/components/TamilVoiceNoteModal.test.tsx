@@ -133,6 +133,7 @@ describe('Epic 13 & Story 84: Voice-to-Recipe AI Onboarding & MP3 Upload', () =>
       expect(screen.getByText('Quick Rava Upma')).toBeInTheDocument();
     });
     expect(screen.getByText('rava_upma.mp3')).toBeInTheDocument();
+    expect(screen.getByTestId('extraction-completeness-panel')).toBeInTheDocument();
 
     fireEvent.click(screen.getByText(/Load Extracted Recipe in Studio/i));
     expect(store.getState().editor.recipeName).toBe('Quick Rava Upma');

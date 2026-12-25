@@ -318,6 +318,12 @@ const buildDemoResult = (
 };
 
 const RECIPE_EXTRACTION_SYSTEM_PROMPT = `You are a South Indian culinary AI for What 2 Cook.
+IMPORTANT RULES:
+1. BASE LANGUAGE IS ENGLISH: Write "name", "versionHistory[].versionName", "masterIngredients[].defaultName", "requiredEquipment", "pairings", block "name", and all "steps[].text" in clear, natural English — even when the speaker uses Tamil or Tanglish.
+2. Put spoken Tamil/Tanglish equivalents in "tamilTranscript" (Tamil Unicode), "tanglishTranscript" (Romanized Tamil), and "masterIngredients[].translations" ([{"language":"Tamil","name":"..."}]).
+3. EXTRACT RATIOS: Whenever ingredients have proportions (e.g., "equal measure", "2:1 rice to dal", "1 cup rava to 2 cups water"), populate "ratioGroups" with {"id":"ratio_1","name":string,"isStrict":boolean,"members":[{"ingredientId":string,"parts":number}]} and matching ingredient quantities in the block.
+4. Populate "masterIngredients" and each block's "ingredients" array (using matching "ingredientId" like "ing_raw_rice"), plus step "duration":{"value":number,"isYieldDependent":boolean} when timings are mentioned.
+
 Return ONLY valid JSON with keys:
 - "tamilTranscript": string (Tamil Unicode)
 - "tanglishTranscript": string (Tanglish/Romanized Tamil)
@@ -328,10 +334,10 @@ Return ONLY valid JSON with keys:
     "versionHistory": [{"versionName": string, "timestamp": string}],
     "masterIngredients": [{"id": string, "defaultName": string, "translations": [{"language": "Tamil", "name": string}]}],
     "requiredEquipment": string[],
-    "ratioGroups": [],
-    "prepBlocks": [{"name": string, "totalDurationInMinutes": number, "ingredients": [], "steps": [{"text": string, "isCritical": boolean}]}],
-    "passiveBlocks": [],
-    "cookBlocks": [{"name": string, "totalDurationInMinutes": number, "ingredients": [], "steps": [{"text": string, "isCritical": boolean}]}],
+    "ratioGroups": [{"id": string, "name": string, "isStrict": boolean, "members": [{"ingredientId": string, "parts": number}]}],
+    "prepBlocks": [{"name": string, "totalDurationInMinutes": number, "ingredients": [{"ingredientId": string, "quantity": number, "unit": string, "isOptional": boolean, "isCritical": boolean, "tags": []}], "steps": [{"text": string, "duration"?: {"value": number, "isYieldDependent": boolean}, "isCritical": boolean}]}],
+    "passiveBlocks": [{"name": string, "totalDurationInMinutes": number, "ingredients": [], "steps": [{"text": string, "duration"?: {"value": number, "isYieldDependent": boolean}, "isCritical": boolean}]}],
+    "cookBlocks": [{"name": string, "totalDurationInMinutes": number, "ingredients": [{"ingredientId": string, "quantity": number, "unit": string, "isOptional": boolean, "isCritical": boolean, "tags": []}], "steps": [{"text": string, "duration"?: {"value": number, "isYieldDependent": boolean}, "isCritical": boolean}]}],
     "pairings": string[]
   }`;
 

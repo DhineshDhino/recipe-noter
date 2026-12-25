@@ -16,6 +16,10 @@ import {
   INLINE_AUDIO_CAP_BYTES,
   uploadLargeAudioDirect,
 } from '@/lib/audioUploadClient';
+import {
+  computeExtractionCompleteness,
+  ExtractionCompleteness,
+} from '@/lib/ai/voiceRecipeExtractor';
 
 interface TamilVoiceNoteModalProps {
   isOpen: boolean;
@@ -65,6 +69,8 @@ export default function TamilVoiceNoteModal({ isOpen, onClose }: TamilVoiceNoteM
     '"தேவையான அளவு உப்பு" mapped to Salt: 10g (Optional Taste Override)'
   );
   const [demoWarning, setDemoWarning] = useState<string | null>(null);
+  const [uploadProgress, setUploadProgress] = useState<number | null>(null);
+  const [completeness, setCompleteness] = useState<ExtractionCompleteness | null>(null);
   const [extractedRecipe, setExtractedRecipe] = useState<Recipe>(mockAdaiRecipe);
 
   // Editable Transcripts (Story 28 & 31)
@@ -119,6 +125,8 @@ export default function TamilVoiceNoteModal({ isOpen, onClose }: TamilVoiceNoteM
   const resetExtractionState = () => {
     setErrorMessage(null);
     setDemoWarning(null);
+    setUploadProgress(null);
+    setCompleteness(null);
     setTamilScript('');
     setTanglishScript('');
     setUploadedFileName(null);
@@ -131,6 +139,7 @@ export default function TamilVoiceNoteModal({ isOpen, onClose }: TamilVoiceNoteM
     mimeType: string;
     fileName?: string;
   }) => {
+    setUploadProgress(null);
     setStep('transcribing');
     setErrorMessage(null);
     setDemoWarning(null);
@@ -173,7 +182,13 @@ export default function TamilVoiceNoteModal({ isOpen, onClose }: TamilVoiceNoteM
         return;
       }
 
-      setExtractedRecipe(data.recipe as Recipe);
+      const nextRecipe = data.recipe as Recipe;
+      setExtractedRecipe(nextRecipe);
+      setCompleteness(
+        data.completeness && typeof data.completeness.score === 'number'
+          ? (data.completeness as ExtractionCompleteness)
+          : computeExtractionCompleteness(nextRecipe)
+      );
       setTamilScript(typeof data.tamilTranscript === 'string' ? data.tamilTranscript : '');
       setTanglishScript(typeof data.tanglishTranscript === 'string' ? data.tanglishTranscript : '');
       setProviderLabel(data.provider || PIPELINE_METADATA[activeCombo].label);
@@ -283,7 +298,12 @@ export default function TamilVoiceNoteModal({ isOpen, onClose }: TamilVoiceNoteM
     try {
       if (file.size > inlineCap) {
         // Clips between 3.2 MB and 20 MB upload straight to Vercel Blob or Cloudinary.
-        const uploaded = await uploadLargeAudioDirect(file, normalized.canonicalMime);
+        setUploadProgress(5);
+        const uploaded = await uploadLargeAudioDirect(
+          file,
+          normalized.canonicalMime,
+          (pct) => setUploadProgress(pct)
+        );
         await submitAudioForExtraction({
           audioUrl: uploaded.audioUrl,
           mimeType: normalized.canonicalMime,
@@ -291,13 +311,16 @@ export default function TamilVoiceNoteModal({ isOpen, onClose }: TamilVoiceNoteM
         });
         return;
       }
+      setUploadProgress(25);
       const audioBase64 = await readFileAsBase64(file);
+      setUploadProgress(100);
       await submitAudioForExtraction({
         audioBase64,
         mimeType: normalized.canonicalMime,
         fileName: file.name,
       });
     } catch (err) {
+      setUploadProgress(null);
       setErrorMessage(
         err instanceof Error ? err.message : 'Failed to read uploaded audio file.'
       );
@@ -426,6 +449,26 @@ export default function TamilVoiceNoteModal({ isOpen, onClose }: TamilVoiceNoteM
                   <span>Upload Audio File (.mp3, .m4a, WhatsApp)</span>
                 </button>
               </div>
+
+              {uploadProgress !== null && (
+                <div
+                  data-testid="voice-upload-progress"
+                  className="max-w-md mx-auto p-3 rounded-xl bg-card-bg border border-accent/40 space-y-1.5 text-left"
+                >
+                  <div className="flex items-center justify-between text-xs font-semibold">
+                    <span className="truncate text-foreground">
+                      Uploading {uploadedFileName || 'audio'}...
+                    </span>
+                    <span className="font-mono text-accent">{uploadProgress}%</span>
+                  </div>
+                  <div className="w-full h-2 rounded-full bg-background overflow-hidden border border-white/[0.08]">
+                    <div
+                      className="h-full bg-accent transition-all duration-150"
+                      style={{ width: `${uploadProgress}%` }}
+                    />
+                  </div>
+                </div>
+              )}
             </div>
           )}
 
@@ -545,6 +588,51 @@ export default function TamilVoiceNoteModal({ isOpen, onClose }: TamilVoiceNoteM
                         </span>
                       </div>
                     </div>
+
+                    {completeness && (
+                      <div
+                        data-testid="extraction-completeness-panel"
+                        className="mt-3 p-2.5 rounded-lg bg-background/70 border border-white/[0.08] space-y-2 text-[11px]"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-bold text-foreground">
+                            📊 Audio Extraction Completeness
+                          </span>
+                          <span className="font-mono font-bold text-accent">
+                            {completeness.score}% filled
+                          </span>
+                        </div>
+                        {completeness.filledFields.length > 0 && (
+                          <div className="flex flex-wrap gap-1">
+                            {completeness.filledFields.map((f) => (
+                              <span
+                                key={f}
+                                className="px-2 py-0.5 rounded-full text-[10px] bg-emerald-500/15 text-emerald-300 border border-emerald-500/30"
+                              >
+                                ✓ {f}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                        {completeness.emptyFields.length > 0 && (
+                          <div className="space-y-1">
+                            <span className="text-[10px] text-amber-300 font-semibold block">
+                              Empty / Not found in audio (add in Studio if needed):
+                            </span>
+                            <div className="flex flex-wrap gap-1">
+                              {completeness.emptyFields.map((f) => (
+                                <span
+                                  key={f}
+                                  className="px-2 py-0.5 rounded-full text-[10px] bg-amber-500/10 text-amber-200 border border-amber-500/30"
+                                >
+                                  ○ {f}
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    )}
 
                     <div className="mt-3 p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/30 text-[11px] text-amber-300 space-y-1">
                       <div className="font-bold flex items-center gap-1">

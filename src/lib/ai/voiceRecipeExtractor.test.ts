@@ -140,6 +140,8 @@ describe('Story 84: voiceRecipeExtractor', () => {
         })
       );
       expect(result.mode).toBe('live');
+      expect(result.completeness.score).toBeGreaterThan(0);
+      expect(Array.isArray(result.completeness.emptyFields)).toBe(true);
     } finally {
       global.fetch = origFetch;
     }

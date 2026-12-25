@@ -129,4 +129,40 @@ describe('Epic 10: Smart Grocery Planning (Story 23)', () => {
     fireEvent.click(optionalTab);
     expect(screen.getAllByText(/✨ Optional/i).length).toBeGreaterThan(0);
   });
+
+  it('closes on Escape key and resets checked items when switching recipes', () => {
+    const store = createMockStore();
+    const onClose = jest.fn();
+    const { rerender } = render(
+      <Provider store={store}>
+        <GroceryListModal
+          isOpen={true}
+          onClose={onClose}
+          recipe={mockAdaiRecipe}
+          targetYield={4}
+          baseYield={4}
+        />
+      </Provider>
+    );
+
+    const firstCheckbox = screen.getAllByRole('checkbox')[0];
+    fireEvent.click(firstCheckbox);
+    expect(screen.getByText(/1 of/i)).toBeInTheDocument();
+
+    rerender(
+      <Provider store={store}>
+        <GroceryListModal
+          isOpen={true}
+          onClose={onClose}
+          recipe={{ ...mockAdaiRecipe, id: 'recipe_other_999', name: 'Other Dish' }}
+          targetYield={4}
+          baseYield={4}
+        />
+      </Provider>
+    );
+    expect(screen.getByText(/0 of/i)).toBeInTheDocument();
+
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
 });

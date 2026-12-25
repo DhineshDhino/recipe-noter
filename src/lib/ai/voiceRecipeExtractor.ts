@@ -12,6 +12,12 @@ import {
   VOICE_PIPELINE_ADAPTERS,
 } from './benchmarkPipelines';
 
+export interface ExtractionCompleteness {
+  score: number;
+  filledFields: string[];
+  emptyFields: string[];
+}
+
 export interface VoiceExtractionOutput {
   comboId: VoicePipelineComboId;
   provider: string;
@@ -25,7 +31,74 @@ export interface VoiceExtractionOutput {
   conversionMatches: CulinaryConversionMatch[];
   ambiguityNote: string;
   warning?: string;
+  completeness: ExtractionCompleteness;
   recipe: Recipe;
+}
+
+export function computeExtractionCompleteness(recipe: Recipe): ExtractionCompleteness {
+  const filledFields: string[] = [];
+  const emptyFields: string[] = [];
+
+  if (recipe.name && recipe.name !== 'Extracted Voice Recipe' && recipe.name !== 'Untitled Recipe') {
+    filledFields.push('Recipe Name');
+  } else {
+    emptyFields.push('Recipe Name');
+  }
+
+  const ingredientCount = recipe.masterIngredients?.length || 0;
+  if (ingredientCount > 0) {
+    filledFields.push(`Ingredients (${ingredientCount})`);
+  } else {
+    emptyFields.push('Master Ingredients');
+  }
+
+  const scopedQtyCount = [...(recipe.prepBlocks || []), ...(recipe.passiveBlocks || []), ...(recipe.cookBlocks || [])]
+    .reduce((acc, b) => acc + (b.ingredients?.length || 0), 0);
+  if (scopedQtyCount > 0) {
+    filledFields.push(`Quantities (${scopedQtyCount})`);
+  } else {
+    emptyFields.push('Quantities & Units');
+  }
+
+  const ratioCount = recipe.ratioGroups?.length || 0;
+  if (ratioCount > 0) {
+    filledFields.push(`Ratio Groups (${ratioCount})`);
+  } else {
+    emptyFields.push('Ratio Groups');
+  }
+
+  const prepSteps = (recipe.prepBlocks || []).reduce((acc, b) => acc + (b.steps?.length || 0), 0);
+  if (prepSteps > 0) {
+    filledFields.push(`Prep Steps (${prepSteps})`);
+  } else {
+    emptyFields.push('Prep Steps');
+  }
+
+  const cookSteps = (recipe.cookBlocks || []).reduce((acc, b) => acc + (b.steps?.length || 0), 0);
+  if (cookSteps > 0) {
+    filledFields.push(`Cook Steps (${cookSteps})`);
+  } else {
+    emptyFields.push('Cook Steps');
+  }
+
+  const timerCount = [...(recipe.prepBlocks || []), ...(recipe.passiveBlocks || []), ...(recipe.cookBlocks || [])]
+    .flatMap((b) => b.steps || [])
+    .filter((s) => Boolean(s.duration?.value)).length;
+  if (timerCount > 0) {
+    filledFields.push(`Step Timers (${timerCount})`);
+  } else {
+    emptyFields.push('Step Timers');
+  }
+
+  if ((recipe.requiredEquipment?.length || 0) > 0) {
+    filledFields.push(`Equipment (${recipe.requiredEquipment.length})`);
+  } else {
+    emptyFields.push('Equipment');
+  }
+
+  const totalChecks = filledFields.length + emptyFields.length;
+  const score = totalChecks > 0 ? Math.round((filledFields.length / totalChecks) * 100) : 0;
+  return { score, filledFields, emptyFields };
 }
 
 export function sanitizeExtractedRecipe(
@@ -62,6 +135,31 @@ export function sanitizeExtractedRecipe(
     }));
   };
 
+  const ratioGroups = Array.isArray(candidate?.ratioGroups)
+    ? candidate.ratioGroups
+        .filter((rg: any) => rg && typeof rg.name === 'string' && Array.isArray(rg.members || rg.ingredients))
+        .map((rg: any, idx: number) => {
+          const rawMembers = Array.isArray(rg.members) ? rg.members : rg.ingredients;
+          return {
+            id: typeof rg.id === 'string' && rg.id.trim() ? rg.id.trim() : `ratio_${idx + 1}`,
+            name: rg.name.trim(),
+            isStrict: Boolean(rg.isStrict),
+            members: rawMembers
+              .filter((m: any) => m && typeof m.ingredientId === 'string')
+              .map((m: any) => ({
+                ingredientId: m.ingredientId,
+                parts:
+                  Number(m.parts) > 0
+                    ? Number(m.parts)
+                    : Number(m.targetRatio) > 0
+                    ? Number(m.targetRatio)
+                    : 1,
+              })),
+          };
+        })
+        .filter((rg) => rg.members.length > 0)
+    : [];
+
   return {
     id:
       typeof candidate?.id === 'string' && candidate.id.trim()
@@ -85,7 +183,7 @@ export function sanitizeExtractedRecipe(
     requiredEquipment: Array.isArray(candidate?.requiredEquipment)
       ? candidate.requiredEquipment
       : [],
-    ratioGroups: Array.isArray(candidate?.ratioGroups) ? candidate.ratioGroups : [],
+    ratioGroups,
     prepBlocks: ensureBlocks(candidate?.prepBlocks, 'Preparation'),
     passiveBlocks: ensureBlocks(candidate?.passiveBlocks, 'Rest / Passive'),
     cookBlocks: ensureBlocks(candidate?.cookBlocks, 'Cooking'),
@@ -204,6 +302,7 @@ export async function extractRecipeFromVoice(
     conversionMatches: bestResult.conversionMatches,
     ambiguityNote,
     ...(warning ? { warning } : {}),
+    completeness: computeExtractionCompleteness(recipe),
     recipe,
   };
 }
