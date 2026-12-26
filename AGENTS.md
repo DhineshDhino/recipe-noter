@@ -88,6 +88,8 @@ recipe-noter/
 │   │   ├── GuidedCookingModal.tsx    # Focus Mode step cards, timers, audio chimes & voice navigation
 │   │   ├── InteractiveStepText.tsx   # Tappable in-step ingredient strike-through chips
 │   │   ├── WhatToCookModal.tsx       # Circadian meal slots, pantry chip selector & time budget sliders
+│   │   ├── MiseEnPlacePrepPanel.tsx  # Mise en Place General/Ingredients/Equipment cards
+│   │   ├── ActiveCookingHeroCard.tsx # One-step hero card, timer scrubber, heat gauge
 │   │   ├── TamilVoiceNoteModal.tsx   # Voice-to-recipe AI recording, dual transcripts & Studio load
 │   │   ├── StepAutocompleteInput.tsx # Keyboard-navigable autocomplete for master ingredients & cooking verbs
 │   │   ├── MediaPoolManager.tsx      # Centralized photography bin & pool photo manager
@@ -104,6 +106,8 @@ recipe-noter/
 │   │   ├── cookingTerms.ts           # Master culinary dictionary (~100 terms) & fuzzy search
 │   │   ├── conversions.ts            # Density table, volume-to-weight math, vulgar fractions
 │   │   ├── translations.ts           # Multilingual UI & ingredient dictionaries (en/ta/hi)
+│   │   ├── whisperClient.ts          # Local Whisper STT client (loopback-guarded)
+│   │   ├── recipeExtraction.ts       # Local Ollama transcript-to-recipe extraction
 │   │   ├── useScreenWakeLock.ts      # Browser Screen Wake Lock API hook
 │   │   ├── useVoiceNavigation.ts     # Web Speech API hands-free voice command recognition hook
 │   │   ├── id.ts                     # Client-side unique ID generator

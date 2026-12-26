@@ -166,3 +166,7 @@ This document outlines the automated and manual test cases for the implementatio
 | TC-CLD-14 | 86 | `convertCulinaryTranscript()` normalizes Tanglish dialects & Tamil kitchen units (`aazhakku`, `tumbler`, `sittigai`) | `src/lib/ai/culinaryWordConverter.test.ts` | ⏳ Planned |
 | TC-CLD-15 | 87 | `POST /api/ai/benchmark` executes all 3 combos (`gemini-direct`, `groq-lexicon-llama`, `sarvam-lexicon-gemini`) with telemetry | `src/app/api/ai/benchmark/route.test.ts` | ⏳ Planned |
 | TC-CLD-16 | 88 | `computeWerAndCer()` & `/voice-lab` blind rating persist scores, ground-truth diffs & reveal winner | `src/lib/ai/benchmarkMetrics.test.ts` | ⏳ Planned |
+
+## ✅ Stories 59–67 & 93 (2026-12-26)
+- Automated: 54 suites / 417 tests. New: `MiseEnPlacePrepPanel`, `ActiveCookingHeroCard`, `whisperClient`, `recipeExtraction`, `transcribe-voice-note/route`, `themes` (stainless), `recipeSlice` (step index, seek timer, voice task), phase tabs in `page.test.tsx`, guided editor, WhatToCook mobile drawer, Tamil modal background/re-extract.
+- Manual (⏳ pending browser quota): 375×812 and 1440×900 pass of Cook Mode tabs, One-Step mode, guided Studio, filter drawer, voice re-extract, `/voice-lab`, no horizontal overflow, no console errors.
