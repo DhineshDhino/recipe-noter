@@ -102,9 +102,15 @@ const RecipeHeader = ({
         <span className="text-white/20">/</span>
         <span className="text-foreground font-medium truncate max-w-[160px] sm:max-w-[200px]">{name || 'New Recipe'}</span>
       </div>
-      <div className="flex items-center gap-2 bg-amber-500/10 border border-amber-500/30 px-2.5 py-0.5 rounded-full shrink-0">
-        <span className="w-2 h-2 rounded-full bg-amber-400" />
-        <span className="text-amber-300 font-mono text-[11px] font-semibold">Draft Mode</span>
+      <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-1.5 bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-0.5 rounded-full">
+          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+          <span className="text-emerald-300 font-mono text-[11px] font-semibold">Saved locally</span>
+        </div>
+        <div className="flex items-center gap-2 bg-amber-500/10 border border-amber-500/30 px-2.5 py-0.5 rounded-full">
+          <span className="w-2 h-2 rounded-full bg-amber-400" />
+          <span className="text-amber-300 font-mono text-[11px] font-semibold">Draft Mode</span>
+        </div>
       </div>
     </div>
 
@@ -530,17 +536,17 @@ const StepCard = ({
                   dispatch(linkIngredientToStep({ phase, blockId, stepId: step.id, ingredientId: ing.id }));
                 }}
                 masterIngredients={masterIngredients}
-                className="flex-1 bg-background border border-accent rounded-lg px-3 py-1.5 text-foreground text-sm outline-none"
+                className="flex-1 bg-background border border-accent rounded-lg px-3.5 py-2 text-foreground text-base outline-none"
               />
               <button
                 onMouseDown={e => { e.preventDefault(); handleSaveText(); }}
-                className="text-xs px-2.5 py-1 rounded bg-accent text-background font-bold hover:bg-accent/80 cursor-pointer"
+                className="min-h-[40px] text-xs sm:text-sm px-3 py-1.5 rounded-lg bg-accent text-background font-bold hover:bg-accent/80 cursor-pointer"
               >
                 Save
               </button>
               <button
                 onMouseDown={e => { e.preventDefault(); onCancelEdit(); }}
-                className="text-xs px-2.5 py-1 rounded bg-border-subtle text-foreground hover:bg-border-subtle/80 cursor-pointer"
+                className="min-h-[40px] text-xs sm:text-sm px-3 py-1.5 rounded-lg bg-border-subtle text-foreground hover:bg-border-subtle/80 cursor-pointer"
               >
                 Cancel
               </button>
@@ -548,8 +554,8 @@ const StepCard = ({
           ) : (
             <p
               onClick={onStartEdit}
-              className={`text-sm leading-relaxed cursor-pointer ${
-                step.isCritical ? 'text-foreground font-medium' : 'text-foreground/90'
+              className={`text-sm sm:text-base leading-relaxed cursor-pointer ${
+                step.isCritical ? 'text-foreground font-medium' : 'text-foreground/95'
               }`}
               title="Click to edit step text"
             >
@@ -1258,14 +1264,14 @@ const AddStepForm = ({
             onChange={setText}
             placeholder={placeholder}
             masterIngredients={masterIngredients}
-            className="w-full bg-background border border-border-subtle rounded-lg px-3.5 py-2.5 text-foreground text-sm outline-none placeholder:text-text-muted/40 focus:border-accent transition-colors"
+            className="w-full bg-background border border-border-subtle rounded-lg px-3.5 py-2.5 text-foreground text-base outline-none placeholder:text-text-muted/40 focus:border-accent transition-colors"
           />
         </div>
         <div className="flex items-center gap-2 w-full sm:w-auto justify-end shrink-0">
           <button
             type="button"
             onClick={() => setShowMetadata(!showMetadata)}
-            className={`min-h-[40px] h-10 px-3 rounded-lg flex items-center gap-1.5 border text-xs font-semibold transition-all cursor-pointer ${
+            className={`min-h-[44px] h-11 px-3.5 rounded-lg flex items-center gap-1.5 border text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
               showMetadata || hasMetadataInput
                 ? 'bg-accent/20 text-accent border-accent/50'
                 : 'bg-background text-text-muted border-border-subtle hover:text-foreground hover:border-accent/40'
@@ -1279,7 +1285,7 @@ const AddStepForm = ({
           <button
             type="submit"
             disabled={!text.trim()}
-            className="min-h-[40px] h-10 px-4 sm:px-5 rounded-lg bg-accent text-background text-sm font-bold hover:bg-accent/80 disabled:opacity-30 disabled:cursor-not-allowed transition-all cursor-pointer whitespace-nowrap"
+            className="min-h-[44px] h-11 px-4 sm:px-5 rounded-lg bg-accent text-background text-sm font-bold hover:bg-accent/80 disabled:opacity-30 disabled:cursor-not-allowed transition-all cursor-pointer whitespace-nowrap"
           >
             + Add Step
           </button>
@@ -1912,7 +1918,11 @@ const RatioGroupItem = ({
 };
 
 // --- Recipe Setup Form ---
-const RecipeMetadataForm = () => {
+const RecipeMetadataForm = ({
+  guidedSection,
+}: {
+  guidedSection?: 'basics' | 'tags' | 'ingredients' | 'media';
+} = {}) => {
   const dispatch = useDispatch();
   const {
     versionName,
@@ -1929,6 +1939,12 @@ const RecipeMetadataForm = () => {
   const [eqInput, setEqInput] = useState('');
   const [pairingInput, setPairingInput] = useState('');
   const [newGroupName, setNewGroupName] = useState('');
+
+  const showAll = !guidedSection;
+  const showBasics = showAll || guidedSection === 'basics';
+  const showTags = showAll || guidedSection === 'tags';
+  const showMedia = showAll || guidedSection === 'media';
+  const showIngredients = showAll || guidedSection === 'ingredients';
 
   const handleAddEquipment = (e: React.FormEvent) => {
     e.preventDefault();
@@ -1956,54 +1972,67 @@ const RecipeMetadataForm = () => {
 
   return (
     <section className="bg-card-bg border border-border-subtle rounded-2xl p-5 sm:p-6 mb-6 space-y-6">
-      <div className="flex items-center justify-between">
-        <h2 className="text-lg font-semibold text-foreground">Recipe Setup & Registry</h2>
+      <div className="flex items-center justify-between gap-2 flex-wrap">
+        <h2 className="text-lg sm:text-xl font-semibold text-foreground">
+          {guidedSection === 'basics'
+            ? '1. Dish Basics & Station Gear'
+            : guidedSection === 'tags'
+            ? '2. Meal Slots & Dietary Tags'
+            : guidedSection === 'ingredients'
+            ? '3. Master Ingredients & Ratios'
+            : guidedSection === 'media'
+            ? '4. Media Bin & Translations'
+            : 'Recipe Setup & Registry'}
+        </h2>
         <div className="flex gap-2">
           <button
             onClick={() => dispatch(loadRecipeIntoEditor(mockAdaiRecipe))}
-            className="text-xs px-2.5 py-1 rounded bg-border-subtle/50 text-text-muted hover:text-foreground"
+            className="min-h-[38px] text-xs sm:text-sm px-3 py-1 rounded-lg bg-border-subtle/50 text-text-muted hover:text-foreground cursor-pointer"
           >
             Load Demo Data
           </button>
           <button
             onClick={() => dispatch(resetEditorState())}
-            className="text-xs px-2.5 py-1 rounded bg-border-subtle/50 text-text-muted hover:text-warning"
+            className="min-h-[38px] text-xs sm:text-sm px-3 py-1 rounded-lg bg-border-subtle/50 text-text-muted hover:text-warning cursor-pointer"
           >
             Clear All
           </button>
         </div>
       </div>
 
+      {showBasics && (
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
         <div>
-          <label className="block text-[10px] uppercase font-bold text-text-muted mb-1.5">Version Name</label>
+          <label className="block text-xs uppercase font-bold text-text-muted mb-1.5">Version Name</label>
           <input
             type="text"
             value={versionName}
             onChange={e => dispatch(setVersionName(e.target.value))}
             placeholder="e.g., Mom's Authentic"
-            className="w-full bg-background border border-border-subtle rounded-lg px-3 py-2 text-sm outline-none focus:border-accent"
+            className="w-full bg-background border border-border-subtle rounded-xl px-3.5 py-2.5 text-base outline-none focus:border-accent"
           />
         </div>
         <div>
-          <label className="block text-[10px] uppercase font-bold text-text-muted mb-1.5">Author</label>
+          <label className="block text-xs uppercase font-bold text-text-muted mb-1.5">Author</label>
           <input
             type="text"
             value={author}
             onChange={e => dispatch(setAuthor(e.target.value))}
             placeholder="e.g., Jane Doe"
-            className="w-full bg-background border border-border-subtle rounded-lg px-3 py-2 text-sm outline-none focus:border-accent"
+            className="w-full bg-background border border-border-subtle rounded-xl px-3.5 py-2.5 text-base outline-none focus:border-accent"
           />
         </div>
       </div>
+      )}
 
       {/* Story 33.1: Meal Slots (Time of Day Recommendation Metadata) */}
+      {showTags && (
       <div className="p-4 rounded-xl bg-background border border-border-subtle space-y-3">
         <div>
-          <label className="block text-[10px] uppercase font-bold text-accent tracking-wider mb-1">
+          <label className="block text-xs uppercase font-bold text-accent tracking-wider mb-1">
             🍽️ When to Cook (Meal Slots & Time of Day)
           </label>
-          <p className="text-xs text-text-muted">
+          <p className="text-sm text-text-muted">
             Select compatible meal times to power automatic &quot;What to Cook&quot; suggestions based on the time of day.
           </p>
         </div>
@@ -2022,14 +2051,14 @@ const RecipeMetadataForm = () => {
                 key={slot.id}
                 type="button"
                 onClick={() => dispatch(toggleMealSlot(slot.id))}
-                className={`px-3 py-2 rounded-xl text-xs font-semibold border transition-all cursor-pointer flex items-center gap-1.5 ${
+                className={`min-h-[42px] px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition-all cursor-pointer flex items-center gap-1.5 ${
                   isSelected
                     ? 'bg-accent text-background font-bold border-accent shadow-sm scale-[1.02]'
                     : 'bg-card-bg border-border-subtle text-text-muted hover:text-foreground hover:border-accent/40'
                 }`}
               >
                 <span>{slot.label}</span>
-                <span className={`text-[10px] ${isSelected ? 'text-background/80 font-mono' : 'text-text-muted/60 font-mono'}`}>
+                <span className={`text-[11px] ${isSelected ? 'text-background/80 font-mono' : 'text-text-muted/60 font-mono'}`}>
                   ({slot.hours})
                 </span>
               </button>
@@ -2037,14 +2066,16 @@ const RecipeMetadataForm = () => {
           })}
         </div>
       </div>
+      )}
 
       {/* Story 38: Dietary Preferences & Difficulty Level */}
+      {showTags && (
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 rounded-xl bg-background border border-border-subtle">
         <div className="space-y-2">
-          <label className="block text-[10px] uppercase font-bold text-accent tracking-wider">
+          <label className="block text-xs uppercase font-bold text-accent tracking-wider">
             🌱 Dietary Classifications
           </label>
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap gap-2">
             {[
               { id: 'vegetarian' as DietaryCategory, label: '🌱 Vegetarian' },
               { id: 'vegan' as DietaryCategory, label: '🌿 Vegan' },
@@ -2058,7 +2089,7 @@ const RecipeMetadataForm = () => {
                   key={diet.id}
                   type="button"
                   onClick={() => dispatch(toggleDietaryCategory(diet.id))}
-                  className={`px-2.5 py-1 rounded-lg text-xs font-medium border transition-all cursor-pointer ${
+                  className={`min-h-[40px] px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium border transition-all cursor-pointer ${
                     isSelected
                       ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50 font-bold'
                       : 'bg-card-bg border-border-subtle text-text-muted hover:text-foreground'
@@ -2072,7 +2103,7 @@ const RecipeMetadataForm = () => {
         </div>
 
         <div className="space-y-2">
-          <label className="block text-[10px] uppercase font-bold text-accent tracking-wider">
+          <label className="block text-xs uppercase font-bold text-accent tracking-wider">
             ⚡ Cooking Difficulty
           </label>
           <div className="flex gap-2">
@@ -2087,7 +2118,7 @@ const RecipeMetadataForm = () => {
                   key={diff.id}
                   type="button"
                   onClick={() => dispatch(setDifficulty(diff.id))}
-                  className={`flex-1 py-1.5 px-2 rounded-lg text-xs font-semibold border transition-all cursor-pointer text-center ${
+                  className={`min-h-[40px] flex-1 py-1.5 px-2 rounded-lg text-xs sm:text-sm font-semibold border transition-all cursor-pointer text-center ${
                     isSelected
                       ? 'bg-accent/20 text-accent border-accent/60 font-bold'
                       : 'bg-card-bg border-border-subtle text-text-muted hover:text-foreground'
@@ -2100,34 +2131,38 @@ const RecipeMetadataForm = () => {
           </div>
         </div>
       </div>
+      )}
 
       {/* Story 8.2: Recipe Media Bin & Photo Pool */}
-      <MediaPoolManager />
+      {showMedia && <MediaPoolManager />}
 
       {/* Story 16: Master Ingredient Registry Section */}
-      <MasterIngredientManager masterIngredients={masterIngredients} dispatch={dispatch} />
+      {showIngredients && (
+        <MasterIngredientManager masterIngredients={masterIngredients} dispatch={dispatch} />
+      )}
 
+      {showBasics && (
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Equipment Checklist */}
         <div>
-          <label className="block text-[10px] uppercase font-bold text-text-muted mb-1.5">Required Equipment</label>
+          <label className="block text-xs uppercase font-bold text-text-muted mb-1.5">Required Equipment</label>
           <form onSubmit={handleAddEquipment} className="flex gap-2 mb-3">
             <input
               type="text"
               value={eqInput}
               onChange={e => setEqInput(e.target.value)}
               placeholder="e.g., Dosa Tawa"
-              className="flex-1 bg-background border border-border-subtle rounded-lg px-3 py-2 text-sm outline-none focus:border-accent"
+              className="flex-1 bg-background border border-border-subtle rounded-xl px-3.5 py-2.5 text-base outline-none focus:border-accent"
             />
-            <button type="submit" disabled={!eqInput.trim()} className="px-4 py-2 bg-accent/10 text-accent text-sm font-semibold rounded-lg hover:bg-accent/20 disabled:opacity-50">
+            <button type="submit" disabled={!eqInput.trim()} className="min-h-[44px] px-4 py-2 bg-accent/10 text-accent text-sm font-semibold rounded-xl hover:bg-accent/20 disabled:opacity-50 cursor-pointer">
               Add
             </button>
           </form>
           <div className="flex flex-wrap gap-2">
             {requiredEquipment.map(eq => (
-              <span key={eq} className="flex items-center gap-1.5 px-2.5 py-1 rounded bg-border-subtle/30 text-xs font-medium text-foreground">
+              <span key={eq} className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-border-subtle/30 text-sm font-medium text-foreground">
                 {eq}
-                <button type="button" onClick={() => dispatch(removeEquipment(eq))} className="text-text-muted hover:text-warning" title="Remove">✕</button>
+                <button type="button" onClick={() => dispatch(removeEquipment(eq))} className="text-text-muted hover:text-warning cursor-pointer" title="Remove">✕</button>
               </span>
             ))}
           </div>
@@ -2135,34 +2170,36 @@ const RecipeMetadataForm = () => {
 
         {/* Pairings */}
         <div>
-          <label className="block text-[10px] uppercase font-bold text-text-muted mb-1.5">Food Pairings</label>
+          <label className="block text-xs uppercase font-bold text-text-muted mb-1.5">Food Pairings</label>
           <form onSubmit={handleAddPairing} className="flex gap-2 mb-3">
             <input
               type="text"
               value={pairingInput}
               onChange={e => setPairingInput(e.target.value)}
               placeholder="e.g., Coconut Chutney"
-              className="flex-1 bg-background border border-border-subtle rounded-lg px-3 py-2 text-sm outline-none focus:border-accent"
+              className="flex-1 bg-background border border-border-subtle rounded-xl px-3.5 py-2.5 text-base outline-none focus:border-accent"
             />
-            <button type="submit" disabled={!pairingInput.trim()} className="px-4 py-2 bg-accent/10 text-accent text-sm font-semibold rounded-lg hover:bg-accent/20 disabled:opacity-50">
+            <button type="submit" disabled={!pairingInput.trim()} className="min-h-[44px] px-4 py-2 bg-accent/10 text-accent text-sm font-semibold rounded-xl hover:bg-accent/20 disabled:opacity-50 cursor-pointer">
               Add
             </button>
           </form>
           <div className="flex flex-wrap gap-2">
             {pairings.map(pairing => (
-              <span key={pairing} className="flex items-center gap-1.5 px-2.5 py-1 rounded bg-border-subtle/30 text-xs font-medium text-foreground">
+              <span key={pairing} className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-border-subtle/30 text-sm font-medium text-foreground">
                 {pairing}
-                <button type="button" onClick={() => dispatch(removePairing(pairing))} className="text-text-muted hover:text-warning" title="Remove">✕</button>
+                <button type="button" onClick={() => dispatch(removePairing(pairing))} className="text-text-muted hover:text-warning cursor-pointer" title="Remove">✕</button>
               </span>
             ))}
           </div>
         </div>
       </div>
+      )}
 
       {/* Ratio Groups */}
+      {showIngredients && (
       <div className="border-t border-border-subtle/60 pt-4">
-        <h3 className="text-sm font-semibold text-foreground mb-1">Ratio Groups (Relational Math)</h3>
-        <p className="text-xs text-text-muted mb-4">Define proportional rules for ingredients (e.g., 1 part Rice : 0.25 part Dal).</p>
+        <h3 className="text-base font-semibold text-foreground mb-1">Ratio Groups (Relational Math)</h3>
+        <p className="text-sm text-text-muted mb-4">Define proportional rules for ingredients (e.g., 1 part Rice : 0.25 part Dal).</p>
         
         <div className="flex flex-col gap-4 mb-4">
           {ratioGroups.map(group => (
@@ -2176,13 +2213,14 @@ const RecipeMetadataForm = () => {
             value={newGroupName}
             onChange={e => setNewGroupName(e.target.value)}
             placeholder="New Ratio Group Name (e.g., Dosa Batter)"
-            className="flex-1 bg-background border border-border-subtle rounded-lg px-3 py-2 text-sm outline-none focus:border-accent"
+            className="flex-1 bg-background border border-border-subtle rounded-xl px-3.5 py-2.5 text-base outline-none focus:border-accent"
           />
-          <button type="submit" disabled={!newGroupName.trim()} className="px-4 py-2 bg-accent/10 text-accent text-sm font-semibold rounded-lg hover:bg-accent/20 disabled:opacity-50">
+          <button type="submit" disabled={!newGroupName.trim()} className="min-h-[44px] px-4 py-2 bg-accent/10 text-accent text-sm font-semibold rounded-xl hover:bg-accent/20 disabled:opacity-50 cursor-pointer">
             Add Group
           </button>
         </form>
       </div>
+      )}
     </section>
   );
 };
@@ -2300,6 +2338,412 @@ const LiveRecipePreviewModal = ({
   );
 };
 
+// --- Story 93: Guided One-at-a-Time Single-Step Card Editor ---
+const SETUP_GUIDED_STEPS: { id: 'basics' | 'tags' | 'ingredients' | 'media'; label: string }[] = [
+  { id: 'basics', label: '1. Dish Basics' },
+  { id: 'tags', label: '2. Meal & Diet' },
+  { id: 'ingredients', label: '3. Ingredients & Ratios' },
+  { id: 'media', label: '4. Media & Translations' },
+];
+
+const GuidedSingleStepEditor = ({
+  phase,
+  blocks,
+  masterIngredients,
+  placeholder,
+  dispatch,
+  onAddBlock,
+}: {
+  phase: PhaseKey;
+  blocks: EditableBlock[];
+  masterIngredients: IngredientRegistry[];
+  placeholder: string;
+  dispatch: ReturnType<typeof useDispatch>;
+  onAddBlock: () => void;
+}) => {
+  const [blockIdx, setBlockIdx] = useState(0);
+  const [stepIdx, setStepIdx] = useState(0);
+  const [draftNewText, setDraftNewText] = useState('');
+  const [showIngredients, setShowIngredients] = useState(false);
+
+  const safeBlockIdx = Math.min(Math.max(0, blockIdx), Math.max(0, blocks.length - 1));
+  const activeBlock = blocks[safeBlockIdx];
+  const steps = activeBlock?.steps || [];
+  const safeStepIdx = Math.min(Math.max(0, stepIdx), Math.max(0, steps.length - 1));
+  const currentStep = steps[safeStepIdx];
+
+  useEffect(() => {
+    setBlockIdx(0);
+    setStepIdx(0);
+  }, [phase]);
+
+  if (!activeBlock) {
+    return (
+      <div className="rounded-2xl border border-dashed border-accent/40 bg-card-bg p-6 text-center space-y-3">
+        <p className="text-base text-text-muted">No blocks in this phase yet.</p>
+        <button
+          type="button"
+          onClick={onAddBlock}
+          className="min-h-[44px] rounded-xl bg-accent px-5 text-sm font-bold text-black cursor-pointer"
+        >
+          + Create First Block
+        </button>
+      </div>
+    );
+  }
+
+  const handleCreateStepAndFocus = () => {
+    const text = draftNewText.trim() || `Step ${steps.length + 1} instruction`;
+    dispatch(addStep({ phase, blockId: activeBlock.id, text }));
+    setDraftNewText('');
+    setStepIdx(steps.length);
+  };
+
+  return (
+    <section
+      aria-label="One-at-a-Time Guided Step Editor"
+      className="rounded-2xl border border-accent/35 bg-card-bg p-5 sm:p-6 shadow-xl space-y-5"
+    >
+      {/* Block tabs */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-subtle pb-3">
+        <div className="flex flex-wrap items-center gap-2">
+          {blocks.map((b, i) => (
+            <button
+              key={b.id}
+              type="button"
+              onClick={() => {
+                setBlockIdx(i);
+                setStepIdx(0);
+              }}
+              className={`min-h-[40px] rounded-xl px-3.5 text-sm font-bold transition-colors cursor-pointer ${
+                i === safeBlockIdx
+                  ? 'bg-accent text-black'
+                  : 'bg-card-elevated text-text-muted hover:text-foreground border border-white/[0.08]'
+              }`}
+            >
+              {b.name} ({b.steps.length})
+            </button>
+          ))}
+          <button
+            type="button"
+            onClick={onAddBlock}
+            className="min-h-[40px] rounded-xl border border-dashed border-accent/40 px-3 text-xs sm:text-sm font-semibold text-accent hover:bg-accent/10 cursor-pointer"
+          >
+            + Block
+          </button>
+        </div>
+        <button
+          type="button"
+          onClick={() => setShowIngredients(v => !v)}
+          className="min-h-[40px] rounded-xl border border-white/[0.1] bg-card-elevated px-3 text-xs sm:text-sm font-semibold text-foreground cursor-pointer"
+        >
+          🧺 {activeBlock.ingredients.length} Ingredients {showIngredients ? '▲' : '▾'}
+        </button>
+      </div>
+
+      {showIngredients && (
+        <div className="rounded-xl border border-white/[0.08] bg-background/70 p-3.5 flex flex-wrap gap-2">
+          {activeBlock.ingredients.length === 0 ? (
+            <span className="text-sm text-text-muted">
+              No ingredients linked to this block yet. Switch to Full View to add quantities.
+            </span>
+          ) : (
+            activeBlock.ingredients.map(ing => (
+              <span
+                key={ing.id}
+                className="rounded-lg border border-white/[0.08] bg-card-bg px-3 py-1 text-sm text-foreground"
+              >
+                <strong className="text-accent">
+                  {ing.quantity} {ing.unit}
+                </strong>{' '}
+                {formatIngredientName(ing.ingredientId, masterIngredients)}
+              </span>
+            ))
+          )}
+        </div>
+      )}
+
+      {/* Jump dots */}
+      {steps.length > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-1.5">
+            {steps.map((s, i) => (
+              <button
+                key={s.id}
+                type="button"
+                aria-label={`Jump to step ${i + 1}`}
+                onClick={() => setStepIdx(i)}
+                className={`min-w-[36px] h-9 rounded-full text-sm font-bold transition-colors cursor-pointer ${
+                  i === safeStepIdx
+                    ? 'bg-accent text-black shadow-sm'
+                    : 'bg-white/[0.06] text-text-muted hover:text-foreground'
+                }`}
+              >
+                {i + 1}
+              </button>
+            ))}
+          </div>
+          <span className="text-sm font-semibold text-text-muted tabular-nums">
+            Step {safeStepIdx + 1} of {steps.length}
+          </span>
+        </div>
+      )}
+
+      {/* Active single-step authoring card */}
+      {currentStep ? (
+        <div className="rounded-2xl border border-white/[0.1] bg-card-elevated p-4 sm:p-5 space-y-4">
+          <label
+            htmlFor="guided-step-text"
+            className="block text-xs font-bold uppercase tracking-wider text-accent"
+          >
+            Step {safeStepIdx + 1} Instruction
+          </label>
+          <StepAutocompleteInput
+            id="guided-step-text"
+            value={currentStep.text}
+            onChange={text =>
+              dispatch(updateStepText({ phase, blockId: activeBlock.id, stepId: currentStep.id, text }))
+            }
+            placeholder={placeholder}
+            masterIngredients={masterIngredients}
+            className="w-full rounded-xl border border-white/[0.12] bg-background px-4 py-3 text-base text-foreground outline-none focus:border-accent"
+          />
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+            <div className="space-y-1">
+              <label className="block text-xs font-semibold text-text-muted">
+                ⏱ Duration (mins)
+              </label>
+              <input
+                type="number"
+                min={1}
+                value={currentStep.duration?.value ?? ''}
+                onChange={e => {
+                  const num = parseInt(e.target.value, 10);
+                  dispatch(
+                    updateStepDuration({
+                      phase,
+                      blockId: activeBlock.id,
+                      stepId: currentStep.id,
+                      duration:
+                        isNaN(num) || num <= 0
+                          ? undefined
+                          : {
+                              value: num,
+                              isYieldDependent: currentStep.duration?.isYieldDependent ?? false,
+                            },
+                    })
+                  );
+                }}
+                placeholder="e.g., 5"
+                className="w-full rounded-xl border border-white/[0.1] bg-background px-3 py-2 text-base text-foreground outline-none focus:border-accent"
+              />
+            </div>
+
+            <div className="space-y-1">
+              <label className="block text-xs font-semibold text-text-muted">
+                🔥 Heat Level
+              </label>
+              <select
+                value={currentStep.heat?.intensity ?? 'None'}
+                onChange={e => {
+                  const val = e.target.value as 'None' | 'Low' | 'Medium' | 'High';
+                  dispatch(
+                    updateStepHeat({
+                      phase,
+                      blockId: activeBlock.id,
+                      stepId: currentStep.id,
+                      heat: val === 'None' ? undefined : { intensity: val },
+                    })
+                  );
+                }}
+                className="w-full rounded-xl border border-white/[0.1] bg-background px-3 py-2 text-base text-foreground outline-none focus:border-accent"
+              >
+                <option value="None">None</option>
+                <option value="Low">Low</option>
+                <option value="Medium">Medium</option>
+                <option value="High">High</option>
+              </select>
+            </div>
+
+            <div className="space-y-1">
+              <label className="block text-xs font-semibold text-text-muted">
+                ⚠️ Importance
+              </label>
+              <button
+                type="button"
+                onClick={() =>
+                  dispatch(
+                    toggleStepCritical({
+                      phase,
+                      blockId: activeBlock.id,
+                      stepId: currentStep.id,
+                    })
+                  )
+                }
+                className={`w-full min-h-[44px] rounded-xl border text-sm font-bold cursor-pointer transition-colors ${
+                  currentStep.isCritical
+                    ? 'border-warning/60 bg-warning/20 text-warning'
+                    : 'border-white/[0.1] bg-background text-text-muted hover:text-foreground'
+                }`}
+              >
+                {currentStep.isCritical ? '⚡ Critical Step' : 'Normal Step'}
+              </button>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
+            <label className="flex items-center gap-2 text-sm text-text-muted cursor-pointer">
+              <input
+                type="checkbox"
+                checked={currentStep.duration?.isYieldDependent ?? false}
+                disabled={!currentStep.duration}
+                onChange={e => {
+                  if (!currentStep.duration) return;
+                  dispatch(
+                    updateStepDuration({
+                      phase,
+                      blockId: activeBlock.id,
+                      stepId: currentStep.id,
+                      duration: { ...currentStep.duration, isYieldDependent: e.target.checked },
+                    })
+                  );
+                }}
+                className="h-4 w-4 accent-[#FF6D00]"
+              />
+              <span>Duration scales with servings</span>
+            </label>
+            <button
+              type="button"
+              onClick={() => {
+                dispatch(deleteStep({ phase, blockId: activeBlock.id, stepId: currentStep.id }));
+                setStepIdx(Math.max(0, safeStepIdx - 1));
+              }}
+              className="min-h-[38px] rounded-lg px-3 text-xs font-semibold text-warning hover:bg-warning/10 cursor-pointer"
+            >
+              🗑 Delete Step
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div className="rounded-xl border border-dashed border-white/[0.12] bg-background/60 p-5 text-center text-sm sm:text-base text-text-muted">
+          No steps yet in <strong>{activeBlock.name}</strong>. Add your first step below.
+        </div>
+      )}
+
+      {/* Prev / Next / + New Step */}
+      <div className="space-y-3 pt-3 border-t border-subtle">
+        <div className="flex flex-col sm:flex-row gap-2">
+          <input
+            type="text"
+            aria-label="New step instruction"
+            value={draftNewText}
+            onChange={e => setDraftNewText(e.target.value)}
+            placeholder="Write next step instruction..."
+            className="flex-1 rounded-xl border border-white/[0.12] bg-background px-4 py-2.5 text-base text-foreground outline-none focus:border-accent"
+          />
+          <button
+            type="button"
+            onClick={handleCreateStepAndFocus}
+            className="min-h-[44px] rounded-xl bg-accent/20 border border-accent/40 px-4 text-sm font-bold text-accent hover:bg-accent/30 cursor-pointer whitespace-nowrap"
+          >
+            + Add New Step
+          </button>
+        </div>
+
+        <div className="flex items-center justify-between gap-3">
+          <button
+            type="button"
+            disabled={safeStepIdx === 0}
+            onClick={() => setStepIdx(Math.max(0, safeStepIdx - 1))}
+            className="min-h-[44px] rounded-xl border border-white/[0.12] bg-card-elevated px-4 text-sm font-semibold text-foreground disabled:opacity-40 cursor-pointer"
+          >
+            ← Prev Step
+          </button>
+          <button
+            type="button"
+            disabled={safeStepIdx >= steps.length - 1}
+            onClick={() => setStepIdx(Math.min(steps.length - 1, safeStepIdx + 1))}
+            className="min-h-[44px] rounded-xl bg-accent px-5 text-sm font-bold text-black disabled:opacity-40 cursor-pointer"
+          >
+            Next Step →
+          </button>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+// --- Desktop Live Split Preview Pane ---
+const DesktopSplitPreviewPane = ({ editorState }: { editorState: RootState['editor'] }) => {
+  const exported = useMemo(() => exportEditorToRecipe(editorState), [editorState]);
+  const totalMins = [
+    ...(exported.prepBlocks || []),
+    ...(exported.passiveBlocks || []),
+    ...(exported.cookBlocks || []),
+  ].reduce((sum, b) => sum + (b.totalDurationInMinutes || 0), 0);
+
+  return (
+    <aside
+      aria-label="Live Split Preview"
+      className="hidden lg:block sticky top-24 rounded-2xl border border-white/[0.1] bg-card-bg p-5 space-y-4 shadow-xl max-h-[calc(100vh-7rem)] overflow-y-auto"
+    >
+      <div className="border-b border-subtle pb-3">
+        <span className="text-xs font-bold uppercase tracking-wider text-accent">
+          Live Reader Preview
+        </span>
+        <h3 className="text-xl font-bold text-foreground mt-0.5 truncate">
+          {exported.name || 'Untitled Recipe'}
+        </h3>
+        <p className="text-sm text-text-muted mt-0.5 tabular-nums">
+          {exported.baseYield} servings · {formatTime(totalMins)} total
+        </p>
+      </div>
+
+      {exported.ratioGroups.length > 0 && (
+        <div className="flex flex-wrap gap-1.5">
+          {exported.ratioGroups.map(rg => (
+            <span
+              key={rg.id}
+              className="rounded-full border border-accent/30 bg-accent/10 px-2.5 py-0.5 text-xs font-semibold text-accent"
+            >
+              ⚖️ {rg.name}
+            </span>
+          ))}
+        </div>
+      )}
+
+      {(
+        [
+          { label: 'Prep', blocks: exported.prepBlocks },
+          { label: 'Rest', blocks: exported.passiveBlocks },
+          { label: 'Cook', blocks: exported.cookBlocks },
+        ] as const
+      ).map(group =>
+        group.blocks && group.blocks.length > 0 ? (
+          <div key={group.label} className="space-y-2">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-text-muted">
+              {group.label}
+            </h4>
+            {group.blocks.map((b, bi) => (
+              <div key={bi} className="rounded-xl bg-background/80 border border-white/[0.06] p-3 space-y-1.5">
+                <div className="text-sm font-bold text-foreground">{b.name}</div>
+                <ol className="list-decimal list-inside space-y-1 text-sm text-foreground/90 leading-relaxed">
+                  {b.steps.map((s, si) => (
+                    <li key={si}>
+                      {s.text || <span className="italic text-text-dim">Empty step</span>}
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            ))}
+          </div>
+        ) : null
+      )}
+    </aside>
+  );
+};
+
 // --- MAIN EDITOR PAGE ---
 
 export default function EditorPage() {
@@ -2320,6 +2764,9 @@ export default function EditorPage() {
 
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   const [isStudioHudVisible, setIsStudioHudVisible] = useState(false);
+  const [authoringMode, setAuthoringMode] = useState<'full' | 'guided'>('full');
+  const [setupStepIndex, setSetupStepIndex] = useState(0);
+  const [isSplitPreviewOpen, setIsSplitPreviewOpen] = useState(false);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -2369,7 +2816,11 @@ export default function EditorPage() {
   };
 
   return (
-    <div className="min-h-screen p-4 sm:p-8 font-sans flex flex-col gap-6 max-w-4xl mx-auto">
+    <div
+      className={`min-h-screen p-4 sm:p-8 font-sans flex flex-col gap-6 mx-auto ${
+        isSplitPreviewOpen ? 'max-w-7xl' : 'max-w-4xl'
+      }`}
+    >
       {/* Story 54: Studio Sticky Action & Phase Navigation HUD (only mounted when scrolled) */}
       {isStudioHudVisible && (
         <div
@@ -2428,6 +2879,49 @@ export default function EditorPage() {
         onPublish={handlePublishToReader}
       />
 
+      {/* Story 93: Authoring Mode Switcher & Desktop Split Preview Toggle */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/[0.08] bg-card-bg p-2.5">
+        <div className="flex items-center gap-1 rounded-xl bg-background/80 p-1 border border-white/[0.08]">
+          <button
+            type="button"
+            onClick={() => setAuthoringMode('guided')}
+            aria-pressed={authoringMode === 'guided'}
+            className={`min-h-[40px] rounded-lg px-3.5 text-xs sm:text-sm font-bold transition-colors cursor-pointer ${
+              authoringMode === 'guided'
+                ? 'bg-accent text-black'
+                : 'text-text-muted hover:text-foreground'
+            }`}
+          >
+            ✨ One-at-a-Time
+          </button>
+          <button
+            type="button"
+            onClick={() => setAuthoringMode('full')}
+            aria-pressed={authoringMode === 'full'}
+            className={`min-h-[40px] rounded-lg px-3.5 text-xs sm:text-sm font-bold transition-colors cursor-pointer ${
+              authoringMode === 'full'
+                ? 'bg-white/[0.12] text-foreground'
+                : 'text-text-muted hover:text-foreground'
+            }`}
+          >
+            🗂️ Full View
+          </button>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setIsSplitPreviewOpen(v => !v)}
+          aria-pressed={isSplitPreviewOpen}
+          className={`hidden lg:inline-flex min-h-[40px] items-center gap-2 rounded-xl border px-3.5 text-sm font-semibold transition-colors cursor-pointer ${
+            isSplitPreviewOpen
+              ? 'border-accent/50 bg-accent/15 text-accent'
+              : 'border-white/[0.1] bg-background/80 text-text-muted hover:text-foreground'
+          }`}
+        >
+          <span>👁️ Split Preview</span>
+        </button>
+      </div>
+
       {/* Phase Tabs */}
       <PhaseTabBar
         activePhase={activePhase}
@@ -2435,18 +2929,82 @@ export default function EditorPage() {
         stepCounts={stepCounts}
       />
 
+      <div
+        className={
+          isSplitPreviewOpen
+            ? 'lg:grid lg:grid-cols-[1fr_360px] xl:grid-cols-[1fr_400px] lg:gap-6 items-start'
+            : ''
+        }
+      >
       {/* Active Phase Panel */}
       <section
         id={`panel-${activePhase}`}
         role="tabpanel"
         aria-labelledby={`tab-${activePhase}`}
-        className="flex flex-col gap-4"
+        className="flex flex-col gap-4 min-w-0"
       >
         {activePhase === 'setup' ? (
-          <div className="animate-[fadeIn_200ms_ease-out] space-y-6">
-            <RecipeMetadataForm />
-            <RecipeTranslationDrawer />
-          </div>
+          authoringMode === 'guided' ? (
+            <div className="animate-[fadeIn_200ms_ease-out] space-y-4">
+              <div className="flex flex-wrap items-center gap-2">
+                {SETUP_GUIDED_STEPS.map((s, idx) => (
+                  <button
+                    key={s.id}
+                    type="button"
+                    onClick={() => setSetupStepIndex(idx)}
+                    className={`min-h-[40px] rounded-full px-3.5 text-xs sm:text-sm font-bold transition-colors cursor-pointer ${
+                      setupStepIndex === idx
+                        ? 'bg-accent text-black'
+                        : 'bg-card-bg border border-white/[0.08] text-text-muted hover:text-foreground'
+                    }`}
+                  >
+                    {s.label}
+                  </button>
+                ))}
+              </div>
+              <RecipeMetadataForm guidedSection={SETUP_GUIDED_STEPS[setupStepIndex].id} />
+              {SETUP_GUIDED_STEPS[setupStepIndex].id === 'media' && <RecipeTranslationDrawer />}
+              <div className="flex items-center justify-between gap-3">
+                <button
+                  type="button"
+                  disabled={setupStepIndex === 0}
+                  onClick={() => setSetupStepIndex(i => Math.max(0, i - 1))}
+                  className="min-h-[44px] rounded-xl border border-white/[0.12] bg-card-bg px-4 text-sm font-semibold text-foreground disabled:opacity-40 cursor-pointer"
+                >
+                  ← Previous Section
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (setupStepIndex < SETUP_GUIDED_STEPS.length - 1) {
+                      setSetupStepIndex(i => i + 1);
+                    } else {
+                      dispatch(setActivePhase('prep'));
+                    }
+                  }}
+                  className="min-h-[44px] rounded-xl bg-accent px-5 text-sm font-bold text-black cursor-pointer"
+                >
+                  {setupStepIndex < SETUP_GUIDED_STEPS.length - 1
+                    ? 'Next Section →'
+                    : 'Start Prep Steps →'}
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="animate-[fadeIn_200ms_ease-out] space-y-6">
+              <RecipeMetadataForm />
+              <RecipeTranslationDrawer />
+            </div>
+          )
+        ) : authoringMode === 'guided' ? (
+          <GuidedSingleStepEditor
+            phase={activePhase}
+            blocks={activeBlocks}
+            masterIngredients={masterIngredients}
+            placeholder={activePhaseConfig.placeholder}
+            dispatch={dispatch}
+            onAddBlock={() => dispatch(addBlock({ phase: activePhase }))}
+          />
         ) : (
           <>
             {/* Phase description */}
@@ -2563,6 +3121,9 @@ export default function EditorPage() {
           </div>
         </div>
       </section>
+
+      {isSplitPreviewOpen && <DesktopSplitPreviewPane editorState={editorState} />}
+      </div>
 
       {/* Live Preview Modal */}
       <LiveRecipePreviewModal

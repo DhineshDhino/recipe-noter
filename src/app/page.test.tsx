@@ -351,3 +351,29 @@ describe("Dashboard — Stories 53 & 55: Header collapse and language", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Adai" })).toBeInTheDocument();
   });
 });
+
+describe('Dashboard — Stories 65, 66 & 93: Clutter-free tabs and One-at-a-Time stepper', () => {
+  it('switches between Mise en Place, Cook, and Tries & Q&A tabs cleanly', () => {
+    renderWithRedux(<Home />);
+    fireEvent.click(screen.getByRole('tab', { name: /Mise en Place/i }));
+    expect(screen.getByLabelText(/Mise en Place Prep Station/i)).toBeInTheDocument();
+    expect(screen.getByText('Equipment')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('tab', { name: /Tries & Q&A/i }));
+    expect(screen.getByText(/Community Discussion/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('tab', { name: /^🔥 Cook/i }));
+    expect(screen.queryByLabelText(/Mise en Place Prep Station/i)).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Cooking Phase/i })).toBeInTheDocument();
+  });
+
+  it('toggles One Step at a Time hero stepper and advances through steps', () => {
+    renderWithRedux(<Home />);
+    fireEvent.click(screen.getByRole('button', { name: /One Step at a Time/i }));
+    expect(screen.getByLabelText(/One-at-a-Time Active Cooking Stepper/i)).toBeInTheDocument();
+    expect(screen.getByText(/Step 1 of/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Complete & Next Step/i }));
+    expect(screen.getByText(/Step 2 of/i)).toBeInTheDocument();
+  });
+});

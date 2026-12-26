@@ -15,6 +15,7 @@ interface HomeFeatureMatrixProps {
   onOpenFocusMode?: () => void;
   onOpenGroceryList?: () => void;
   onScrollToRecipe?: () => void;
+  defaultCollapsed?: boolean;
 }
 
 const STATUS_BADGE_STYLES: Record<FeatureStatus, string> = {
@@ -34,9 +35,10 @@ export default function HomeFeatureMatrix({
   onOpenFocusMode,
   onOpenGroceryList,
   onScrollToRecipe,
+  defaultCollapsed = false,
 }: HomeFeatureMatrixProps) {
   const [mounted, setMounted] = useState(false);
-  const [isCollapsed, setIsCollapsed] = useState(false);
+  const [isCollapsed, setIsCollapsed] = useState(defaultCollapsed);
   const [activeCategory, setActiveCategory] = useState<'all' | FeatureCategory>('all');
 
   useEffect(() => {
@@ -45,11 +47,15 @@ export default function HomeFeatureMatrix({
       const saved = window.localStorage.getItem(COLLAPSE_STORAGE_KEY);
       if (saved === 'true') {
         setIsCollapsed(true);
+      } else if (saved === 'false') {
+        setIsCollapsed(false);
+      } else if (defaultCollapsed) {
+        setIsCollapsed(true);
       }
     } catch {
       // Ignore storage access errors
     }
-  }, []);
+  }, [defaultCollapsed]);
 
   if (!mounted) return null;
 

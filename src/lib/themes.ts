@@ -1,4 +1,4 @@
-export type AppThemeId = 'ember' | 'cardamom' | 'ivory' | 'banana';
+export type AppThemeId = 'ember' | 'cardamom' | 'ivory' | 'banana' | 'stainless';
 
 export interface AppThemeOption {
   id: AppThemeId;
@@ -62,10 +62,25 @@ export const APP_THEMES: AppThemeOption[] = [
       success: '#FB923C',
     },
   },
+  {
+    id: 'stainless',
+    name: 'Pro Culinary Titanium',
+    tagline: 'Brushed stainless slate & neon chef orange',
+    swatches: {
+      bg: '#16171A',
+      card: '#1E2024',
+      accent: '#FF6D00',
+      success: '#10B981',
+    },
+  },
 ];
 
 export const isValidThemeId = (value: unknown): value is AppThemeId =>
-  value === 'ember' || value === 'cardamom' || value === 'ivory' || value === 'banana';
+  value === 'ember' ||
+  value === 'cardamom' ||
+  value === 'ivory' ||
+  value === 'banana' ||
+  value === 'stainless';
 
 export function getStoredTheme(): AppThemeId {
   if (typeof window === 'undefined') return DEFAULT_THEME_ID;

@@ -6,7 +6,7 @@
         <mxCell id="1" parent="0" />
 
         <!-- Header -->
-        <mxCell id="hdr" value="What 2 Cook — Features Flowchart, Verification &amp; Roadmap (92 Stories Done / 8 Planned)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#16171B;strokeColor=#FF6D00;fontColor=#EDEDF0;fontSize=16;fontStyle=1;" vertex="1" parent="1">
+        <mxCell id="hdr" value="What 2 Cook — Features Flowchart, Verification &amp; Roadmap (104 Stories Done)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#16171B;strokeColor=#FF6D00;fontColor=#EDEDF0;fontSize=16;fontStyle=1;" vertex="1" parent="1">
           <mxGeometry x="30" y="20" width="1400" height="48" as="geometry" />
         </mxCell>
 
@@ -115,7 +115,7 @@
         </mxCell>
 
         <!-- Status Bar -->
-        <mxCell id="status" value="Jest: 47/47 suites (382/382 tests)  |  TypeScript: 0 errors  |  Next.js 16 Build: 16/16 routes  |  Git: Uncommitted (awaiting approval)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#16171B;strokeColor=#262732;fontColor=#34D399;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+        <mxCell id="status" value="Jest: 54/54 suites (417/417 tests)  |  TypeScript: 0 errors  |  Next.js 16 Build: 17/17 routes  |  Git: Uncommitted (awaiting approval)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#16171B;strokeColor=#262732;fontColor=#34D399;fontSize=12;fontStyle=1;" vertex="1" parent="1">
           <mxGeometry x="30" y="468" width="1160" height="50" as="geometry" />
         </mxCell>
       </root>

@@ -292,7 +292,24 @@ const buildDemoResult = (
 
   const rawTranscript = rawByCombo[comboId];
   const conversion = convertCulinaryTranscript(rawTranscript);
-  const recipe = getFallbackRecipeForInput(input);
+  const baseRecipe = getFallbackRecipeForInput(input);
+  let recipe: Recipe = baseRecipe;
+  if (input.transcriptHint?.trim() && conversion.matches.length > 0) {
+    const existingIds = new Set((baseRecipe.masterIngredients || []).map((m) => m.id));
+    const extraIngredients = conversion.matches
+      .filter((m) => m.category === 'ingredient' && m.ingredientId && !existingIds.has(m.ingredientId))
+      .map((m) => ({
+        id: m.ingredientId as string,
+        defaultName: m.canonical,
+        translations: [{ language: 'Tamil', name: m.raw }],
+      }));
+    if (extraIngredients.length > 0) {
+      recipe = {
+        ...baseRecipe,
+        masterIngredients: [...(baseRecipe.masterIngredients || []), ...extraIngredients],
+      };
+    }
+  }
   const meta = PIPELINE_METADATA[comboId];
 
   const simulatedOffsetMs =

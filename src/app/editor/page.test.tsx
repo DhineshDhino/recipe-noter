@@ -218,4 +218,45 @@ describe('Editor Page — Story 12.1 & 16', () => {
       expect(screen.getByTestId('studio-sticky-hud')).toBeInTheDocument();
     });
   });
+
+  describe('Story 93: One-at-a-Time Guided Mode & Split Preview', () => {
+    it('steps through Setup one card at a time in guided mode', () => {
+      renderWithRedux(<EditorPage />);
+      fireEvent.click(screen.getByRole('button', { name: /One-at-a-Time/i }));
+      expect(screen.getByText('1. Dish Basics & Station Gear')).toBeInTheDocument();
+      expect(screen.queryByText(/Master Ingredient Registry/i)).not.toBeInTheDocument();
+
+      fireEvent.click(screen.getByRole('button', { name: /Next Section/i }));
+      expect(screen.getByText('2. Meal Slots & Dietary Tags')).toBeInTheDocument();
+
+      fireEvent.click(screen.getByRole('button', { name: /Next Section/i }));
+      expect(screen.getByText('3. Master Ingredients & Ratios')).toBeInTheDocument();
+      expect(screen.getByText(/Master Ingredient Registry/i)).toBeInTheDocument();
+    });
+
+    it('focuses one step card at a time in Prep Phase and appends a new step', () => {
+      const { store } = renderWithRedux(<EditorPage />);
+      act(() => {
+        store.dispatch(loadRecipeIntoEditor(mockAdaiRecipe));
+      });
+
+      fireEvent.click(screen.getByRole('button', { name: /One-at-a-Time/i }));
+      fireEvent.click(screen.getByRole('tab', { name: /Prep Phase/i }));
+
+      expect(screen.getByLabelText(/One-at-a-Time Guided Step Editor/i)).toBeInTheDocument();
+      expect(screen.getByText(/Step 1 of/i)).toBeInTheDocument();
+
+      const input = screen.getByLabelText(/New step instruction/i);
+      fireEvent.change(input, { target: { value: 'Rinse lentils twice' } });
+      fireEvent.click(screen.getByRole('button', { name: /\+ Add New Step/i }));
+
+      expect(screen.getByDisplayValue('Rinse lentils twice')).toBeInTheDocument();
+    });
+
+    it('toggles desktop Split Preview side pane', () => {
+      renderWithRedux(<EditorPage />);
+      fireEvent.click(screen.getByRole('button', { name: /Split Preview/i }));
+      expect(screen.getByLabelText(/Live Split Preview/i)).toBeInTheDocument();
+    });
+  });
 });

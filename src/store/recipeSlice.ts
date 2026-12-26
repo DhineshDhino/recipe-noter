@@ -27,6 +27,15 @@ export interface ActiveTimer {
   isCompleted: boolean;
 }
 
+// Story 63: Ephemeral background voice extraction notification status (never persisted)
+export interface VoiceTaskStatus {
+  status: 'idle' | 'processing' | 'ready' | 'error';
+  fileName?: string;
+  stage?: 'uploading' | 'transcribing' | 'extracting' | 'done';
+  recipeName?: string;
+  message?: string;
+}
+
 export interface RecipeState {
   recipe: Recipe | null;
   targetYield: number;
@@ -64,6 +73,10 @@ export interface RecipeState {
   isHeaderCollapsed: boolean;
   // Story 58: On-demand dynamic translation cache (recipeId -> { ta, hi })
   translatedLocalesCache: Record<string, Partial<Record<'ta' | 'hi', RecipeLocaleData>>>;
+  // Story 66: Active step index for One-at-a-Time cooking hero stepper
+  activeExecutionStepIndex: number;
+  // Story 63: Ephemeral background voice note AI extraction state
+  voiceTaskStatus: VoiceTaskStatus;
 }
 
 const defaultUser: UserProfile = {
@@ -141,6 +154,8 @@ export const initialRecipeState: RecipeState = {
   customRecipes: [],
   isHeaderCollapsed: false,
   translatedLocalesCache: {},
+  activeExecutionStepIndex: 0,
+  voiceTaskStatus: { status: 'idle' },
 };
 
 export const recipeSlice = createSlice({
@@ -158,6 +173,7 @@ export const recipeSlice = createSlice({
       state.completedStepIds = {};
       state.spiceToleranceMultiplier = 1.0;
       state.sweetToleranceMultiplier = 1.0;
+      state.activeExecutionStepIndex = 0;
     },
 
     setTargetYield: (state, action: PayloadAction<number>) => {
@@ -194,6 +210,7 @@ export const recipeSlice = createSlice({
      */
     resetStepProgress: (state) => {
       state.completedStepIds = {};
+      state.activeExecutionStepIndex = 0;
     },
 
     /**
@@ -544,6 +561,7 @@ export const recipeSlice = createSlice({
       state.ingredientOverrides = {};
       state.ratioMismatches = [];
       state.completedStepIds = {};
+      state.activeExecutionStepIndex = 0;
     },
 
     /**
@@ -557,6 +575,7 @@ export const recipeSlice = createSlice({
         state.completedStepIds = {};
         state.ingredientOverrides = {};
         state.ratioMismatches = [];
+        state.activeExecutionStepIndex = 0;
       }
     },
 
@@ -572,6 +591,47 @@ export const recipeSlice = createSlice({
      */
     setHeaderCollapsed: (state, action: PayloadAction<boolean>) => {
       state.isHeaderCollapsed = action.payload;
+    },
+
+    /**
+     * Story 66: Set the focused step index for the One-at-a-Time Active Cooking Hero Card
+     */
+    setActiveExecutionStepIndex: (state, action: PayloadAction<number>) => {
+      state.activeExecutionStepIndex = Math.max(0, Math.round(action.payload));
+    },
+
+    /**
+     * Story 67: Scrub an active timer directly to a specific remaining duration
+     */
+    seekGlobalTimer: (
+      state,
+      action: PayloadAction<{ id: string; remainingSeconds: number }>
+    ) => {
+      const timer = state.activeTimers[action.payload.id];
+      if (!timer) return;
+      const clamped = Math.max(
+        0,
+        Math.min(timer.totalDurationSeconds, Math.round(action.payload.remainingSeconds))
+      );
+      timer.remainingSeconds = clamped;
+      timer.isCompleted = clamped === 0;
+      if (clamped === 0) {
+        timer.isRunning = false;
+      }
+    },
+
+    /**
+     * Story 63: Track ephemeral background voice note AI extraction state
+     */
+    setVoiceTaskStatus: (state, action: PayloadAction<VoiceTaskStatus>) => {
+      state.voiceTaskStatus = action.payload;
+    },
+
+    /**
+     * Story 63: Reset ephemeral voice extraction status to idle
+     */
+    clearVoiceTaskStatus: (state) => {
+      state.voiceTaskStatus = { status: 'idle' };
     },
 
     /**
@@ -619,6 +679,8 @@ export const recipeSlice = createSlice({
       state.activeTimers = next.activeTimers ?? {};
       state.isHeaderCollapsed = next.isHeaderCollapsed ?? false;
       state.translatedLocalesCache = next.translatedLocalesCache ?? {};
+      state.activeExecutionStepIndex = 0;
+      state.voiceTaskStatus = { status: 'idle' };
     },
   },
 });
@@ -655,11 +717,15 @@ export const {
   resetGlobalTimer,
   dismissGlobalTimer,
   tickGlobalTimers,
+  seekGlobalTimer,
   setUnitSystem,
   upsertCustomRecipe,
   deleteCustomRecipe,
   toggleHeaderCollapsed,
   setHeaderCollapsed,
+  setActiveExecutionStepIndex,
+  setVoiceTaskStatus,
+  clearVoiceTaskStatus,
   cacheRecipeTranslation,
   hydrateUserWorkspace,
 } = recipeSlice.actions;

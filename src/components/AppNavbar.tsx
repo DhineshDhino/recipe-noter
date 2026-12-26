@@ -23,6 +23,7 @@ export default function AppNavbar() {
   const customRecipes = useSelector((state: RootState) => state.recipe.customRecipes);
   const editorRecipeName = useSelector((state: RootState) => state.editor.recipeName);
   const currentUser = useSelector((state: RootState) => state.recipe.currentUser);
+  const voiceTaskStatus = useSelector((state: RootState) => state.recipe.voiceTaskStatus);
 
   const { isLocked, toggleWakeLock } = useScreenWakeLock();
   const { isOnline } = useNetworkStatus();
@@ -174,8 +175,36 @@ export default function AppNavbar() {
             </div>
           </div>
 
-          {/* Right Action Toolbar: Wake Lock, Quick Switcher, New Recipe & User Profile */}
+          {/* Right Action Toolbar: Voice Status, Wake Lock, Quick Switcher, New Recipe & User Profile */}
           <div className="flex items-center gap-1 sm:gap-2.5 shrink-0">
+            {/* Story 63: Floating Background Voice Extraction Pill */}
+            {mounted &&
+              voiceTaskStatus &&
+              (voiceTaskStatus.status === 'processing' || voiceTaskStatus.status === 'ready') && (
+                <button
+                  type="button"
+                  data-testid="navbar-voice-task-pill"
+                  onClick={() => setIsVoiceModalOpen(true)}
+                  className={`min-h-[36px] sm:min-h-[40px] px-2.5 sm:px-3 rounded-xl border text-[11px] sm:text-xs font-bold cursor-pointer transition-all flex items-center gap-1.5 ${
+                    voiceTaskStatus.status === 'ready'
+                      ? 'bg-emerald-500/20 border-emerald-500/45 text-emerald-300 shadow-[0_0_12px_rgba(16,185,129,0.25)]'
+                      : 'bg-accent/20 border-accent/45 text-accent animate-pulse'
+                  }`}
+                  title={
+                    voiceTaskStatus.status === 'ready'
+                      ? 'Open extracted voice recipe'
+                      : 'Voice AI is extracting in the background'
+                  }
+                >
+                  <span>{voiceTaskStatus.status === 'ready' ? '🍳' : '🎙️'}</span>
+                  <span className="hidden sm:inline max-w-[140px] truncate">
+                    {voiceTaskStatus.status === 'ready'
+                      ? `Ready: ${voiceTaskStatus.recipeName || 'Recipe'}`
+                      : 'AI Extracting...'}
+                  </span>
+                </button>
+              )}
+
             {/* Screen Wake Lock Toggle (Story 68) */}
             <button
               onClick={() => toggleWakeLock()}

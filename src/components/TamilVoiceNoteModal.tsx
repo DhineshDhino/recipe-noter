@@ -4,6 +4,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useDispatch, useSelector } from 'react-redux';
 import { loadRecipeIntoEditor } from '@/store/editorSlice';
+import { clearVoiceTaskStatus, setVoiceTaskStatus } from '@/store/recipeSlice';
 import { RootState } from '@/store/store';
 import { mockAdaiRecipe } from '@/lib/mockRecipe';
 import { Recipe, VoicePipelineComboId } from '@/lib/types';
@@ -12,6 +13,7 @@ import { getPromotedVoiceCombo } from '@/lib/ai/voiceLabStorage';
 import { PIPELINE_METADATA } from '@/lib/ai/benchmarkPipelines';
 import { buildClientAuthHeaders } from '@/lib/firebase/authGuard';
 import { normalizeAudioMimeType, MAX_AUDIO_BYTES } from '@/lib/apiHelpers';
+import { playTimerChime } from '@/lib/utils';
 import {
   INLINE_AUDIO_CAP_BYTES,
   uploadLargeAudioDirect,
@@ -24,6 +26,25 @@ import {
 interface TamilVoiceNoteModalProps {
   isOpen: boolean;
   onClose: () => void;
+}
+
+interface CompletedBackgroundVoiceDraft {
+  recipe: Recipe;
+  completeness: ExtractionCompleteness;
+  tamilScript: string;
+  tanglishScript: string;
+  providerLabel: string;
+  extractionMode: 'live' | 'demo';
+  confidenceScore: number;
+  ambiguityNote: string;
+  demoWarning: string | null;
+  fileName: string | null;
+}
+
+let completedBackgroundVoiceDraft: CompletedBackgroundVoiceDraft | null = null;
+
+export function resetBackgroundVoiceDraftForTests(): void {
+  completedBackgroundVoiceDraft = null;
 }
 
 const DEFAULT_TAMIL_DEMO =
@@ -56,6 +77,8 @@ export default function TamilVoiceNoteModal({ isOpen, onClose }: TamilVoiceNoteM
   const recorder = useVoiceRecorder();
 
   const [step, setStep] = useState<'record' | 'transcribing' | 'review'>('record');
+  const [extractionStage, setExtractionStage] = useState<'uploading' | 'transcribing' | 'extracting'>('uploading');
+  const [isReExtracting, setIsReExtracting] = useState(false);
   const [isRecordingSim, setIsRecordingSim] = useState(false);
   const [recordTimer, setRecordTimer] = useState(0);
   const [uploadedFileName, setUploadedFileName] = useState<string | null>(null);
@@ -81,6 +104,12 @@ export default function TamilVoiceNoteModal({ isOpen, onClose }: TamilVoiceNoteM
   const previewUrlRef = useRef<string | null>(null);
   const pendingLiveRecordSubmitRef = useRef(false);
   const abortRef = useRef<AbortController | null>(null);
+  const runInBackgroundRef = useRef(false);
+  const isOpenRef = useRef(isOpen);
+
+  useEffect(() => {
+    isOpenRef.current = isOpen;
+  }, [isOpen]);
 
   useEffect(() => {
     if (isOpen) {
@@ -88,8 +117,26 @@ export default function TamilVoiceNoteModal({ isOpen, onClose }: TamilVoiceNoteM
       setPromotedCombo(promoted.comboId);
       setProviderLabel(PIPELINE_METADATA[promoted.comboId].label);
       setErrorMessage(null);
+      runInBackgroundRef.current = false;
+
+      if (completedBackgroundVoiceDraft) {
+        const draft = completedBackgroundVoiceDraft;
+        completedBackgroundVoiceDraft = null;
+        setExtractedRecipe(draft.recipe);
+        setCompleteness(draft.completeness);
+        setTamilScript(draft.tamilScript);
+        setTanglishScript(draft.tanglishScript);
+        setProviderLabel(draft.providerLabel);
+        setExtractionMode(draft.extractionMode);
+        setConfidenceScore(draft.confidenceScore);
+        setAmbiguityNote(draft.ambiguityNote);
+        setDemoWarning(draft.demoWarning);
+        setUploadedFileName(draft.fileName);
+        setStep('review');
+        dispatch(clearVoiceTaskStatus());
+      }
     }
-  }, [isOpen]);
+  }, [isOpen, dispatch]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -101,12 +148,16 @@ export default function TamilVoiceNoteModal({ isOpen, onClose }: TamilVoiceNoteM
   }, [isOpen, onClose]);
 
   useEffect(() => {
-    if (!isOpen) abortRef.current?.abort();
+    if (!isOpen && !runInBackgroundRef.current) {
+      abortRef.current?.abort();
+    }
   }, [isOpen]);
 
   useEffect(() => {
     return () => {
-      abortRef.current?.abort();
+      if (!runInBackgroundRef.current) {
+        abortRef.current?.abort();
+      }
       if (previewUrlRef.current) {
         URL.revokeObjectURL(previewUrlRef.current);
         previewUrlRef.current = null;
@@ -138,14 +189,28 @@ export default function TamilVoiceNoteModal({ isOpen, onClose }: TamilVoiceNoteM
     audioUrl?: string;
     mimeType: string;
     fileName?: string;
+    transcriptHint?: string;
+    isReExtract?: boolean;
   }) => {
-    setUploadProgress(null);
-    setStep('transcribing');
+    const activeCombo = getPromotedVoiceCombo().comboId;
+    setPromotedCombo(activeCombo);
     setErrorMessage(null);
     setDemoWarning(null);
 
-    const activeCombo = getPromotedVoiceCombo().comboId;
-    setPromotedCombo(activeCombo);
+    if (payload.isReExtract) {
+      setIsReExtracting(true);
+    } else {
+      setUploadProgress(null);
+      setExtractionStage('transcribing');
+      setStep('transcribing');
+      dispatch(
+        setVoiceTaskStatus({
+          status: 'processing',
+          fileName: payload.fileName || 'Voice Note',
+          stage: 'transcribing',
+        })
+      );
+    }
 
     abortRef.current?.abort();
     const controller = new AbortController();
@@ -155,6 +220,9 @@ export default function TamilVoiceNoteModal({ isOpen, onClose }: TamilVoiceNoteM
       const headers = await buildClientAuthHeaders({
         'Content-Type': 'application/json',
       });
+      if (!payload.isReExtract) {
+        setExtractionStage('extracting');
+      }
       const res = await fetch('/api/ai/voice-to-recipe', {
         method: 'POST',
         headers,
@@ -164,6 +232,7 @@ export default function TamilVoiceNoteModal({ isOpen, onClose }: TamilVoiceNoteM
           audioUrl: payload.audioUrl,
           mimeType: payload.mimeType,
           fileName: payload.fileName,
+          transcriptHint: payload.transcriptHint,
           promptId: 'freeform',
           preferredCombo: activeCombo,
           speakerId: currentUser?.id || 'guest',
@@ -172,40 +241,145 @@ export default function TamilVoiceNoteModal({ isOpen, onClose }: TamilVoiceNoteM
 
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data?.ok || !data?.recipe) {
-        setErrorMessage(
+        const msg =
           res.status === 401
             ? `${data?.error ? `${data.error}. ` : ''}Please sign in with Google (Profile menu) to use Voice AI.`
             : data?.error ||
-                `Voice note extraction failed (HTTP ${res.status}). Check sign-in and audio size (max 20 MB).`
-        );
-        setStep('record');
+              `Voice note extraction failed (HTTP ${res.status}). Check sign-in and audio size (max 20 MB).`;
+        setErrorMessage(msg);
+        if (!payload.isReExtract) {
+          setStep('record');
+          dispatch(clearVoiceTaskStatus());
+        }
         return;
       }
 
       const nextRecipe = data.recipe as Recipe;
-      setExtractedRecipe(nextRecipe);
-      setCompleteness(
+      const nextCompleteness =
         data.completeness && typeof data.completeness.score === 'number'
           ? (data.completeness as ExtractionCompleteness)
-          : computeExtractionCompleteness(nextRecipe)
-      );
-      setTamilScript(typeof data.tamilTranscript === 'string' ? data.tamilTranscript : '');
-      setTanglishScript(typeof data.tanglishTranscript === 'string' ? data.tanglishTranscript : '');
-      setProviderLabel(data.provider || PIPELINE_METADATA[activeCombo].label);
-      setExtractionMode(data.mode === 'live' ? 'live' : 'demo');
-      setConfidenceScore(typeof data.confidence === 'number' ? data.confidence : 60);
-      setAmbiguityNote(
+          : computeExtractionCompleteness(nextRecipe);
+      const nextTamil =
+        typeof data.tamilTranscript === 'string'
+          ? data.tamilTranscript
+          : payload.isReExtract
+          ? tamilScript
+          : '';
+      const nextTanglish =
+        typeof data.tanglishTranscript === 'string'
+          ? data.tanglishTranscript
+          : payload.isReExtract
+          ? tanglishScript
+          : '';
+      const nextProvider = data.provider || PIPELINE_METADATA[activeCombo].label;
+      const nextMode: 'live' | 'demo' = data.mode === 'live' ? 'live' : 'demo';
+      const nextConfidence = typeof data.confidence === 'number' ? data.confidence : 60;
+      const nextAmbiguity =
         typeof data.ambiguityNote === 'string'
           ? data.ambiguityNote
-          : 'Double-check quantities and timing before publishing.'
-      );
-      setDemoWarning(typeof data.warning === 'string' ? data.warning : null);
+          : 'Double-check quantities and timing before publishing.';
+      const nextWarning = typeof data.warning === 'string' ? data.warning : null;
+
+      if (runInBackgroundRef.current || !isOpenRef.current) {
+        completedBackgroundVoiceDraft = {
+          recipe: nextRecipe,
+          completeness: nextCompleteness,
+          tamilScript: nextTamil,
+          tanglishScript: nextTanglish,
+          providerLabel: nextProvider,
+          extractionMode: nextMode,
+          confidenceScore: nextConfidence,
+          ambiguityNote: nextAmbiguity,
+          demoWarning: nextWarning,
+          fileName: payload.fileName || uploadedFileName,
+        };
+        dispatch(
+          setVoiceTaskStatus({
+            status: 'ready',
+            recipeName: nextRecipe.name,
+            stage: 'done',
+            message: 'Ready to review!',
+          })
+        );
+        try {
+          playTimerChime();
+        } catch {
+          // Ignore audio context blocks in headless browsers
+        }
+        try {
+          if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+            new Notification(`🍳 Recipe Ready: ${nextRecipe.name}`, {
+              body: 'Tap to review ingredients, ratios & steps in What 2 Cook.',
+            });
+          }
+        } catch {
+          // Ignore notification constructor errors
+        }
+        return;
+      }
+
+      setExtractedRecipe(nextRecipe);
+      setCompleteness(nextCompleteness);
+      if (!payload.isReExtract) {
+        setTamilScript(nextTamil);
+        setTanglishScript(nextTanglish);
+      }
+      setProviderLabel(nextProvider);
+      setExtractionMode(nextMode);
+      setConfidenceScore(nextConfidence);
+      setAmbiguityNote(nextAmbiguity);
+      setDemoWarning(nextWarning);
       setStep('review');
+      dispatch(clearVoiceTaskStatus());
     } catch (err) {
       if (controller.signal.aborted || (err as { name?: string })?.name === 'AbortError') return;
       setErrorMessage('Network error while processing audio note. Please try again.');
-      setStep('record');
+      if (!payload.isReExtract) {
+        setStep('record');
+        dispatch(clearVoiceTaskStatus());
+      }
+    } finally {
+      if (payload.isReExtract) {
+        setIsReExtracting(false);
+      }
     }
+  };
+
+  const handleRunInBackground = () => {
+    runInBackgroundRef.current = true;
+    try {
+      if (typeof Notification !== 'undefined' && Notification.permission === 'default') {
+        void Notification.requestPermission?.()?.catch?.(() => undefined);
+      }
+    } catch {
+      // Ignore Notification API permission errors
+    }
+    dispatch(
+      setVoiceTaskStatus({
+        status: 'processing',
+        fileName: uploadedFileName || 'Voice Note',
+        stage: extractionStage,
+      })
+    );
+    onClose();
+  };
+
+  const handleCancelExtraction = () => {
+    runInBackgroundRef.current = false;
+    abortRef.current?.abort();
+    dispatch(clearVoiceTaskStatus());
+    setStep('record');
+  };
+
+  const handleReExtractFromTranscript = () => {
+    const edited = tanglishScript.trim() || tamilScript.trim();
+    if (!edited) return;
+    void submitAudioForExtraction({
+      mimeType: 'audio/webm',
+      fileName: uploadedFileName || 'edited_transcript.txt',
+      transcriptHint: edited,
+      isReExtract: true,
+    });
   };
 
   // Auto-submit once live MediaRecorder finishes encoding stopped audio
@@ -473,15 +647,65 @@ export default function TamilVoiceNoteModal({ isOpen, onClose }: TamilVoiceNoteM
           )}
 
           {step === 'transcribing' && (
-            <div className="py-12 sm:py-16 text-center space-y-4">
+            <div className="py-10 sm:py-12 text-center space-y-6">
               <div className="w-16 h-16 border-4 border-accent border-t-transparent rounded-full animate-spin mx-auto" />
-              <div className="space-y-1">
-                <h3 className="text-lg font-bold text-foreground">
-                  AI Speech-to-Text & Extraction in Progress...
+              <div className="space-y-1.5">
+                <h3 className="text-lg sm:text-xl font-bold text-foreground">
+                  AI Speech-to-Text &amp; Extraction in Progress...
                 </h3>
-                <p className="text-xs text-text-muted">
+                <p className="text-sm text-text-muted">
                   Processing {uploadedFileName || 'voice recording'} via {providerLabel}...
                 </p>
+              </div>
+
+              <div
+                aria-label="Extraction progress stages"
+                className="max-w-lg mx-auto grid grid-cols-3 gap-2 text-left"
+              >
+                {(
+                  [
+                    { id: 'uploading', label: '1. Audio Uploaded', icon: '📤' },
+                    { id: 'transcribing', label: '2. Transcribing', icon: '🎧' },
+                    { id: 'extracting', label: '3. Ratios & Steps', icon: '🧠' },
+                  ] as const
+                ).map((stg, idx) => {
+                  const stageOrder = ['uploading', 'transcribing', 'extracting'];
+                  const currentOrder = stageOrder.indexOf(extractionStage);
+                  const isActive = idx === currentOrder;
+                  const isDone = idx < currentOrder;
+                  return (
+                    <div
+                      key={stg.id}
+                      className={`rounded-xl border p-2.5 text-xs sm:text-sm font-semibold ${
+                        isDone
+                          ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
+                          : isActive
+                          ? 'border-accent/50 bg-accent/15 text-accent'
+                          : 'border-white/[0.08] bg-background/60 text-text-muted'
+                      }`}
+                    >
+                      <span className="mr-1">{isDone ? '✓' : stg.icon}</span>
+                      <span>{stg.label}</span>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={handleRunInBackground}
+                  className="min-h-[44px] px-4 sm:px-5 rounded-xl bg-accent/15 border border-accent/40 text-accent font-bold text-xs sm:text-sm hover:bg-accent/25 cursor-pointer transition-colors"
+                >
+                  ⏬ Run in Background
+                </button>
+                <button
+                  type="button"
+                  onClick={handleCancelExtraction}
+                  className="min-h-[44px] px-4 rounded-xl bg-background border border-white/[0.12] text-text-muted hover:text-warning font-semibold text-xs sm:text-sm cursor-pointer transition-colors"
+                >
+                  ✕ Cancel Extraction
+                </button>
               </div>
             </div>
           )}
@@ -528,27 +752,39 @@ export default function TamilVoiceNoteModal({ isOpen, onClose }: TamilVoiceNoteM
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="p-4 rounded-xl bg-background border border-border-subtle space-y-3 flex flex-col justify-between">
                   <div>
-                    <span className="text-[11px] font-bold text-accent uppercase tracking-wider block mb-1">
+                    <span className="text-xs font-bold text-accent uppercase tracking-wider block mb-1.5">
                       🗣️ Editable Spoken Transcript (Tamil Unicode)
                     </span>
                     <textarea
+                      aria-label="Editable Tamil transcript"
                       value={tamilScript}
                       onChange={e => setTamilScript(e.target.value)}
                       rows={4}
-                      className="w-full bg-card-bg border border-border-subtle rounded-lg p-2.5 text-xs text-foreground/90 leading-relaxed outline-none focus:border-accent resize-none font-sans"
+                      className="w-full bg-card-bg border border-border-subtle rounded-lg p-3 text-sm sm:text-base text-foreground/95 leading-relaxed outline-none focus:border-accent resize-none font-sans"
                     />
                   </div>
                   <div>
-                    <span className="text-[10px] font-semibold text-text-muted uppercase tracking-wider block mb-1">
+                    <span className="text-xs font-semibold text-text-muted uppercase tracking-wider block mb-1.5">
                       Phonetic Tanglish Transliteration:
                     </span>
                     <textarea
+                      aria-label="Editable Tanglish transcript"
                       value={tanglishScript}
                       onChange={e => setTanglishScript(e.target.value)}
                       rows={3}
-                      className="w-full bg-card-bg border border-border-subtle rounded-lg p-2 text-[11px] text-text-muted italic outline-none focus:border-accent resize-none font-mono"
+                      className="w-full bg-card-bg border border-border-subtle rounded-lg p-2.5 text-sm text-foreground/90 italic outline-none focus:border-accent resize-none font-mono"
                     />
                   </div>
+                  <button
+                    type="button"
+                    disabled={isReExtracting || (!tanglishScript.trim() && !tamilScript.trim())}
+                    onClick={handleReExtractFromTranscript}
+                    className="w-full min-h-[42px] rounded-xl border border-accent/40 bg-accent/15 px-3.5 text-xs sm:text-sm font-bold text-accent hover:bg-accent/25 disabled:opacity-50 cursor-pointer transition-colors"
+                  >
+                    {isReExtracting
+                      ? '⏳ Re-extracting recipe...'
+                      : '🔄 Re-Extract Recipe from Edited Transcript'}
+                  </button>
                 </div>
 
                 <div className="p-4 rounded-xl bg-accent/5 border border-accent/30 space-y-3 flex flex-col justify-between">

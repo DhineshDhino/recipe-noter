@@ -88,6 +88,31 @@
   --color-success-subtle: rgba(251, 146, 60, 0.14);
 }
 
+/* Story 64: Pro Culinary Stainless Steel & Titanium */
+[data-theme="stainless"] {
+  --color-background: #16171A;
+  --color-foreground: #F3F4F6;
+  --color-card-bg: #1E2024;
+  --color-card-elevated: #25282E;
+  --color-card-surface: #2D3139;
+  --color-border-subtle: #2A2D34;
+  --color-border-subtle-hover: #3D424D;
+  --color-text-muted: #9CA3AF;
+  --color-text-dim: #6B7280;
+  --color-accent: #FF6D00;
+  --color-accent-hover: #FF8524;
+  --color-accent-light: #FFA040;
+  --color-accent-subtle: rgba(255, 109, 0, 0.14);
+  --color-accent-surface: rgba(255, 109, 0, 0.07);
+  --color-success: #10B981;
+  --color-success-subtle: rgba(16, 185, 129, 0.14);
+}
+
+[data-theme="stainless"] body {
+  background-image: radial-gradient(circle at 18% 0%, rgba(255, 255, 255, 0.045), transparent 45%),
+    radial-gradient(circle at 85% 15%, rgba(255, 109, 0, 0.04), transparent 40%);
+}
+
 html,
 body {
   background-color: var(--color-background);

@@ -102,4 +102,15 @@ describe('Epic 17: WhatToCookModal Component (Story 39)', () => {
     fireEvent.click(backdrop);
     expect(onClose).toHaveBeenCalledTimes(3);
   });
+
+  it('shows Why ranked match summaries and toggles recommendation filters', () => {
+    renderWithRedux(<WhatToCookModal isOpen={true} onClose={jest.fn()} />);
+
+    expect(screen.getAllByText(/Why ranked:/i).length).toBeGreaterThan(0);
+    const filterToggle = screen.getByRole('button', { name: /Toggle recommendation filters/i });
+    expect(filterToggle).toHaveAttribute('aria-expanded', 'true');
+    fireEvent.click(filterToggle);
+    expect(filterToggle).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByPlaceholderText(/Search dishes, tags/i)).not.toBeInTheDocument();
+  });
 });

@@ -48,6 +48,8 @@ import {
 import InteractiveStepText from '@/components/InteractiveStepText';
 import HomeFeatureMatrix from '@/components/HomeFeatureMatrix';
 import StickyCookingHud from '@/components/StickyCookingHud';
+import MiseEnPlacePrepPanel from '@/components/MiseEnPlacePrepPanel';
+import ActiveCookingHeroCard from '@/components/ActiveCookingHeroCard';
 
 // --- SUB-COMPONENTS ---
 
@@ -61,7 +63,7 @@ const Badge = ({
   className?: string;
 }) => {
   const base =
-    'inline-flex items-center text-[10px] px-2 py-0.5 rounded-md font-semibold tracking-wide relative -top-[1px] transition-colors';
+    'inline-flex items-center text-xs px-2.5 py-0.5 rounded-md font-semibold tracking-wide relative -top-[1px] transition-colors';
   const variants = {
     critical: 'bg-red-500/15 text-red-300 border border-red-500/35 shadow-xs font-bold uppercase tracking-wider',
     optional: 'bg-blue-500/15 text-blue-300 border border-blue-500/35 uppercase tracking-wider',
@@ -133,7 +135,7 @@ const StepTimer = ({
       <button
         type="button"
         onClick={handleStart}
-        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-accent/10 border border-accent/30 text-accent hover:bg-accent/20 hover:border-accent/50 transition-all text-xs font-semibold shadow-xs cursor-pointer"
+        className="min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-accent/10 border border-accent/30 text-accent hover:bg-accent/20 hover:border-accent/50 transition-all text-xs sm:text-sm font-semibold shadow-xs cursor-pointer"
         title={`Start ${formatTime(durationMinutes)} countdown timer`}
       >
         <span>⏱</span>
@@ -343,12 +345,12 @@ const PhaseIngredientsAccordion = ({
             return (
               <li
                 key={i}
-                className="text-foreground text-sm flex justify-between items-center border-b border-white/[0.04] last:border-b-0 py-2.5 px-2.5 rounded-xl hover:bg-white/[0.03] transition-colors gap-3"
+                className="text-foreground text-sm sm:text-base flex justify-between items-center border-b border-white/[0.04] last:border-b-0 py-3 px-3 rounded-xl hover:bg-white/[0.03] transition-colors gap-3"
               >
                 <span className="flex-1 flex flex-wrap items-center gap-2">
-                  <span className="font-semibold text-foreground/95">{loc.primary}</span>
+                  <span className="font-semibold text-foreground">{loc.primary}</span>
                   {loc.secondary && (
-                    <span className="text-[11px] text-text-muted">({loc.secondary})</span>
+                    <span className="text-xs sm:text-sm text-text-muted">({loc.secondary})</span>
                   )}
                   {ing.isCritical && (
                     <Badge variant="critical">⚡ Critical</Badge>
@@ -356,7 +358,7 @@ const PhaseIngredientsAccordion = ({
                   {ing.isOptional && <Badge variant="optional">✨ Optional</Badge>}
                   {subs && subs.length > 0 && (
                     <span
-                      className="px-2 py-0.5 rounded-md bg-purple-500/15 text-purple-300 border border-purple-500/30 text-[10px] font-semibold cursor-help"
+                      className="px-2 py-0.5 rounded-md bg-purple-500/15 text-purple-300 border border-purple-500/30 text-xs font-semibold cursor-help"
                       title={`Substitutions: ${subs.map((s: any) => `${s.name}${s.ratioNote ? ` (${s.ratioNote})` : ''}`).join(', ')}`}
                     >
                       🔄 Alt: {subs[0].name}
@@ -369,7 +371,7 @@ const PhaseIngredientsAccordion = ({
                     <Badge variant="sweet">🍯 {Math.round(sweetMultiplier * 100)}%</Badge>
                   )}
                   {isOverridden && (
-                    <span className="text-[10px] text-amber-400 font-mono">(overridden)</span>
+                    <span className="text-xs text-amber-400 font-mono">(overridden)</span>
                   )}
                 </span>
                 <div className="flex items-center gap-2">
@@ -384,12 +386,12 @@ const PhaseIngredientsAccordion = ({
                         const val = parseFloat(e.target.value);
                         if (!isNaN(val) && val >= 0) onOverride(id, val);
                       }}
-                      className="w-16 bg-background/90 border border-white/10 rounded-lg px-2 py-1 text-accent font-mono text-right text-sm outline-none focus:border-accent focus:ring-1 focus:ring-accent/40 transition-all [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none shadow-inner"
+                      className="w-20 min-h-[40px] bg-background/90 border border-white/10 rounded-lg px-2 py-1.5 text-accent font-mono text-right text-base outline-none focus:border-accent focus:ring-1 focus:ring-accent/40 transition-all [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none shadow-inner"
                     />
                   ) : (
-                    <span className="tabular-nums font-mono text-accent font-semibold">{converted.formattedQuantity}</span>
+                    <span className="tabular-nums font-mono text-accent text-base font-bold">{converted.formattedQuantity}</span>
                   )}
-                  <span className="text-text-muted text-xs min-w-[28px]">{onOverride ? ing.unit : converted.unit}</span>
+                  <span className="text-text-muted text-xs sm:text-sm min-w-[30px]">{onOverride ? ing.unit : converted.unit}</span>
                 </div>
               </li>
             );
@@ -473,8 +475,8 @@ const RecipeStep = ({
   targetYield,
   onToggle,
   onImageClick,
-  textSize = 'text-sm',
-  padding = 'p-3',
+  textSize = 'text-base sm:text-[17px]',
+  padding = 'p-4 sm:p-5',
   masterIngredients,
 }: {
   step: any;
@@ -511,7 +513,7 @@ const RecipeStep = ({
         id={`checkbox-${stepKey}`}
         checked={isCompleted}
         onChange={onToggle}
-        className="mt-0.5 w-5 h-5 appearance-none border-2 border-white/20 rounded-md bg-background/90 checked:bg-emerald-500 checked:border-emerald-500 flex-shrink-0 cursor-pointer transition-all relative checked:after:content-['✓'] checked:after:absolute checked:after:text-background checked:after:font-black checked:after:text-xs checked:after:inset-0 checked:after:flex checked:after:items-center checked:after:justify-center shadow-xs focus:ring-2 focus:ring-emerald-500/40"
+        className="mt-0.5 w-6 h-6 appearance-none border-2 border-white/25 rounded-lg bg-background/90 checked:bg-emerald-500 checked:border-emerald-500 flex-shrink-0 cursor-pointer transition-all relative checked:after:content-['✓'] checked:after:absolute checked:after:text-background checked:after:font-black checked:after:text-sm checked:after:inset-0 checked:after:flex checked:after:items-center checked:after:justify-center shadow-xs focus:ring-2 focus:ring-emerald-500/40"
       />
       <div className="flex-1 space-y-2 min-w-0">
         <label
@@ -609,11 +611,14 @@ export default function Home() {
     unitSystem = 'metric',
     isHeaderCollapsed = false,
     translatedLocalesCache = {},
+    userPantryIngredientIds = [],
   } = useSelector((state: RootState) => state.recipe);
 
   const [showTasteControls, setShowTasteControls] = useState(false);
   const [isGuidedModeOpen, setIsGuidedModeOpen] = useState(false);
   const [isGroceryModalOpen, setIsGroceryModalOpen] = useState(false);
+  const [activePhaseTab, setActivePhaseTab] = useState<'all' | 'mise' | 'prep' | 'passive' | 'cook' | 'community'>('all');
+  const [stepDisplayMode, setStepDisplayMode] = useState<'list' | 'one_by_one'>('list');
   const [showChefNotes, setShowChefNotes] = useState(false);
   const [currentNoteText, setCurrentNoteText] = useState(recipeNotes[recipe?.id || ''] || '');
   const [lightboxImage, setLightboxImage] = useState<{
@@ -831,6 +836,7 @@ export default function Home() {
       />
 
       <HomeFeatureMatrix
+        defaultCollapsed={true}
         onOpenFocusMode={() => setIsGuidedModeOpen(true)}
         onOpenGroceryList={() => setIsGroceryModalOpen(true)}
         onScrollToRecipe={() => {
@@ -1224,204 +1230,302 @@ export default function Home() {
         </div>
       )}
 
-      {/* Main Two-Column Layout */}
-      <main className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
-        {/* Left Column: Prep & Passive */}
-        <div className="flex flex-col gap-8">
-          {/* Prep Phase */}
-          {displayRecipe.prepBlocks && displayRecipe.prepBlocks.length > 0 && (
-            <section>
-              <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground mb-4">{getUiString('prepPhase', language)}</h2>
-              <PhaseIngredientsAccordion
-                ingredients={prepIngredients}
-                title={`${getUiString('prepPhase', language)} ${getUiString('ingredients', language)}`}
-                isGlobal={true}
-                {...accordionProps}
-              />
-              <div className="space-y-6">
-                {displayRecipe.prepBlocks.map((block, idx) => (
-                  <div
-                    key={idx}
-                    className="bg-card-bg/90 backdrop-blur-sm border border-white/[0.08] rounded-2xl p-5 sm:p-6 shadow-xl hover:border-white/[0.14] transition-all"
-                  >
-                    <h3 className="text-lg sm:text-xl font-bold text-accent mb-4">
-                      {block.name}{' '}
-                      <span className="text-xs sm:text-sm font-normal text-text-muted ml-2">
-                        ({formatTime(calculateBlockDuration(block))})
-                      </span>
-                    </h3>
-                    <PhaseIngredientsAccordion
-                      ingredients={block.ingredients}
-                      title="Ingredients"
-                      isGlobal={false}
-                      {...accordionProps}
-                    />
-                    <div>
-                      <h4 className="text-xs font-bold text-text-muted uppercase tracking-wider mb-2.5">
-                        Steps
-                      </h4>
-                      <div className="space-y-3">
-                        {block.steps?.map((step, sIdx) => {
-                          const stepKey = `prep-${idx}-${sIdx}`;
-                          return (
-                            <RecipeStep
-                              key={stepKey}
-                              step={step}
-                              stepKey={stepKey}
-                              baseYield={baseYield}
-                              targetYield={targetYield}
-                              isCompleted={Boolean(completedStepIds[stepKey])}
-                              onToggle={() => dispatch(toggleStepCompleted({ stepKey }))}
-                              onImageClick={(img, stepText) => setLightboxImage({ ...img, stepText })}
-                              textSize="text-sm"
-                              padding="p-3.5 sm:p-4"
-                              masterIngredients={displayRecipe.masterIngredients}
-                            />
-                          );
-                        })}
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </section>
-          )}
-
-          {/* Passive Phase */}
-          {displayRecipe.passiveBlocks && displayRecipe.passiveBlocks.length > 0 && (
-            <section>
-              <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground mb-4">{getUiString('restPhase', language)}</h2>
-              <div className="space-y-6">
-                {displayRecipe.passiveBlocks.map((block, idx) => (
-                  <div
-                    key={idx}
-                    className="bg-card-bg/90 backdrop-blur-sm border border-white/[0.08] rounded-2xl p-5 sm:p-6 shadow-xl opacity-90 hover:opacity-100 hover:border-white/[0.14] transition-all"
-                  >
-                    <h3 className="text-lg sm:text-xl font-bold text-foreground mb-4">
-                      {block.name}{' '}
-                      <span className="text-xs sm:text-sm font-normal text-text-muted ml-2">
-                        ({formatTime(calculateBlockDuration(block))})
-                      </span>
-                    </h3>
-                    <PhaseIngredientsAccordion
-                      ingredients={block.ingredients}
-                      title="Ingredients"
-                      isGlobal={false}
-                      {...accordionProps}
-                    />
-                    <div className="space-y-3">
-                      {block.steps?.map((step, sIdx) => {
-                        const stepKey = `passive-${idx}-${sIdx}`;
-                        return (
-                          <RecipeStep
-                            key={stepKey}
-                            step={step}
-                            stepKey={stepKey}
-                            baseYield={baseYield}
-                            targetYield={targetYield}
-                            isCompleted={Boolean(completedStepIds[stepKey])}
-                            onToggle={() => dispatch(toggleStepCompleted({ stepKey }))}
-                            onImageClick={(img, stepText) => setLightboxImage({ ...img, stepText })}
-                            textSize="text-sm"
-                            padding="p-3.5 sm:p-4"
-                            masterIngredients={displayRecipe.masterIngredients}
-                          />
-                        );
-                      })}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </section>
-          )}
+      {/* Story 93: Clutter-Free Phase Tabs & One-at-a-Time Step Toggle */}
+      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3 bg-card-bg/90 border border-white/[0.08] rounded-2xl p-2.5 shadow-lg">
+        <div
+          role="tablist"
+          aria-label="Recipe phases"
+          className="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0"
+        >
+          {(
+            [
+              { id: 'all', label: '📋 All Phases' },
+              { id: 'mise', label: '🧺 Mise en Place' },
+              { id: 'prep', label: `🥄 Prep (${formatTime(totalPrepTime)})` },
+              ...(totalPassiveTime > 0
+                ? [{ id: 'passive' as const, label: `⏳ Rest (${formatTime(totalPassiveTime)})` }]
+                : []),
+              { id: 'cook', label: `🔥 Cook (${formatTime(totalCookTime)})` },
+              { id: 'community', label: '📝 Tries & Q&A' },
+            ] as const
+          ).map(tab => (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              aria-selected={activePhaseTab === tab.id}
+              onClick={() => setActivePhaseTab(tab.id)}
+              className={`min-h-[44px] shrink-0 whitespace-nowrap rounded-xl px-3.5 text-sm font-bold transition-all cursor-pointer ${
+                activePhaseTab === tab.id
+                  ? 'bg-accent text-black shadow-sm'
+                  : 'text-text-muted hover:text-foreground hover:bg-white/[0.05]'
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
         </div>
 
-        {/* Right Column: Active Cooking */}
-        {displayRecipe.cookBlocks && displayRecipe.cookBlocks.length > 0 && (
-          <div className="flex flex-col gap-8">
-            <section className="lg:sticky lg:top-8">
-              <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-accent mb-4 flex items-center gap-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-accent animate-pulse" />
-                {getUiString('cookPhase', language)}
-              </h2>
-              <PhaseIngredientsAccordion
-                ingredients={cookIngredients}
-                title={`${getUiString('cookPhase', language)} ${getUiString('ingredients', language)}`}
-                isGlobal={true}
-                {...accordionProps}
-              />
-              <div className="space-y-6">
-                {displayRecipe.cookBlocks.map((block, idx) => (
-                  <div
-                    key={idx}
-                    className="bg-card-bg/95 backdrop-blur-sm border border-accent/35 rounded-2xl p-5 sm:p-6 shadow-2xl relative overflow-hidden ring-1 ring-accent/15"
-                  >
-                    <div className="absolute top-0 left-0 w-1.5 h-full bg-gradient-to-b from-accent to-amber-500" />
-                    <h3 className="text-lg sm:text-xl font-bold text-accent mb-4 pl-1">
-                      {block.name}{' '}
-                      <span className="text-xs sm:text-sm font-normal text-text-muted ml-2">
-                        ({formatTime(calculateBlockDuration(block))})
-                      </span>
-                    </h3>
+        {activePhaseTab !== 'mise' && activePhaseTab !== 'community' && (
+          <div className="flex items-center shrink-0 rounded-xl bg-background/80 border border-white/[0.08] p-1 gap-1">
+            <button
+              type="button"
+              onClick={() => setStepDisplayMode('list')}
+              aria-pressed={stepDisplayMode === 'list'}
+              className={`min-h-[38px] rounded-lg px-3 text-xs sm:text-sm font-bold transition-colors cursor-pointer ${
+                stepDisplayMode === 'list'
+                  ? 'bg-white/[0.12] text-foreground'
+                  : 'text-text-muted hover:text-foreground'
+              }`}
+            >
+              📜 Full List
+            </button>
+            <button
+              type="button"
+              onClick={() => setStepDisplayMode('one_by_one')}
+              aria-pressed={stepDisplayMode === 'one_by_one'}
+              className={`min-h-[38px] rounded-lg px-3 text-xs sm:text-sm font-bold transition-colors cursor-pointer ${
+                stepDisplayMode === 'one_by_one'
+                  ? 'bg-accent text-black'
+                  : 'text-text-muted hover:text-foreground'
+              }`}
+            >
+              🎯 One Step at a Time
+            </button>
+          </div>
+        )}
+      </div>
+
+      {/* Main Content Area */}
+      {activePhaseTab === 'mise' ? (
+        <main>
+          <MiseEnPlacePrepPanel
+            recipe={displayRecipe}
+            targetYield={targetYield}
+            spiceMultiplier={spiceToleranceMultiplier}
+            sweetMultiplier={sweetToleranceMultiplier}
+            unitSystem={unitSystem}
+            language={language}
+            ingredientOverrides={ingredientOverrides}
+            userPantryIngredientIds={userPantryIngredientIds}
+          />
+        </main>
+      ) : activePhaseTab === 'community' ? (
+        <main className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+          <RecipeJourneyTimeline
+            recipeId={recipe.id}
+            recipeName={displayRecipe.name}
+            baseYield={recipe.baseYield}
+          />
+          <RecipeDiscussionSection
+            recipeId={recipe.id}
+            recipeName={displayRecipe.name}
+          />
+        </main>
+      ) : stepDisplayMode === 'one_by_one' ? (
+        <main className="max-w-3xl w-full mx-auto">
+          <ActiveCookingHeroCard
+            recipe={displayRecipe}
+            phaseFilter={activePhaseTab}
+            targetYield={targetYield}
+          />
+        </main>
+      ) : (
+        <main
+          className={`grid grid-cols-1 ${
+            activePhaseTab === 'all' ? 'lg:grid-cols-2' : 'max-w-4xl w-full mx-auto'
+          } gap-8 items-start`}
+        >
+          {/* Left Column: Prep & Passive */}
+          {(activePhaseTab === 'all' ||
+            activePhaseTab === 'prep' ||
+            activePhaseTab === 'passive') && (
+            <div className="flex flex-col gap-8">
+              {/* Prep Phase */}
+              {(activePhaseTab === 'all' || activePhaseTab === 'prep') &&
+                displayRecipe.prepBlocks &&
+                displayRecipe.prepBlocks.length > 0 && (
+                  <section>
+                    <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground mb-4">
+                      {getUiString('prepPhase', language)}
+                    </h2>
                     <PhaseIngredientsAccordion
-                      ingredients={block.ingredients}
-                      title="Mise en place"
-                      isGlobal={false}
+                      ingredients={prepIngredients}
+                      title={`${getUiString('prepPhase', language)} ${getUiString('ingredients', language)}`}
+                      isGlobal={true}
                       {...accordionProps}
                     />
-                    <div>
-                      <h4 className="text-xs font-bold text-text-muted uppercase tracking-wider mb-2.5 pl-1">
-                        Execution
-                      </h4>
-                      <div className="space-y-3">
-                        {block.steps?.map((step, sIdx) => {
-                          const stepKey = `cook-${idx}-${sIdx}`;
-                          return (
-                            <RecipeStep
-                              key={stepKey}
-                              step={step}
-                              stepKey={stepKey}
-                              baseYield={baseYield}
-                              targetYield={targetYield}
-                              isCompleted={Boolean(completedStepIds[stepKey])}
-                              onToggle={() => dispatch(toggleStepCompleted({ stepKey }))}
-                              onImageClick={(img, stepText) => setLightboxImage({ ...img, stepText })}
-                              textSize="text-base"
-                              padding="p-4 sm:p-4.5"
-                              masterIngredients={displayRecipe.masterIngredients}
-                            />
-                          );
-                        })}
-                      </div>
+                    <div className="space-y-6">
+                      {displayRecipe.prepBlocks.map((block, idx) => (
+                        <div
+                          key={idx}
+                          className="bg-card-bg/90 backdrop-blur-sm border border-white/[0.08] rounded-2xl p-5 sm:p-6 shadow-xl hover:border-white/[0.14] transition-all"
+                        >
+                          <h3 className="text-lg sm:text-xl font-bold text-accent mb-4">
+                            {block.name}{' '}
+                            <span className="text-xs sm:text-sm font-normal text-text-muted ml-2">
+                              ({formatTime(calculateBlockDuration(block))})
+                            </span>
+                          </h3>
+                          <PhaseIngredientsAccordion
+                            ingredients={block.ingredients}
+                            title="Ingredients"
+                            isGlobal={false}
+                            {...accordionProps}
+                          />
+                          <div>
+                            <h4 className="text-xs sm:text-sm font-bold text-text-muted uppercase tracking-wider mb-3">
+                              Steps
+                            </h4>
+                            <div className="space-y-3.5">
+                              {block.steps?.map((step, sIdx) => {
+                                const stepKey = `prep-${idx}-${sIdx}`;
+                                return (
+                                  <RecipeStep
+                                    key={stepKey}
+                                    step={step}
+                                    stepKey={stepKey}
+                                    baseYield={baseYield}
+                                    targetYield={targetYield}
+                                    isCompleted={Boolean(completedStepIds[stepKey])}
+                                    onToggle={() => dispatch(toggleStepCompleted({ stepKey }))}
+                                    onImageClick={(img, stepText) => setLightboxImage({ ...img, stepText })}
+                                    textSize="text-base sm:text-[17px]"
+                                    padding="p-4 sm:p-5"
+                                    masterIngredients={displayRecipe.masterIngredients}
+                                  />
+                                );
+                              })}
+                            </div>
+                          </div>
+                        </div>
+                      ))}
                     </div>
+                  </section>
+                )}
+
+              {/* Passive Phase */}
+              {(activePhaseTab === 'all' || activePhaseTab === 'passive') &&
+                displayRecipe.passiveBlocks &&
+                displayRecipe.passiveBlocks.length > 0 && (
+                  <section>
+                    <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground mb-4">
+                      {getUiString('restPhase', language)}
+                    </h2>
+                    <div className="space-y-6">
+                      {displayRecipe.passiveBlocks.map((block, idx) => (
+                        <div
+                          key={idx}
+                          className="bg-card-bg/90 backdrop-blur-sm border border-white/[0.08] rounded-2xl p-5 sm:p-6 shadow-xl opacity-95 hover:opacity-100 hover:border-white/[0.14] transition-all"
+                        >
+                          <h3 className="text-lg sm:text-xl font-bold text-foreground mb-4">
+                            {block.name}{' '}
+                            <span className="text-xs sm:text-sm font-normal text-text-muted ml-2">
+                              ({formatTime(calculateBlockDuration(block))})
+                            </span>
+                          </h3>
+                          <PhaseIngredientsAccordion
+                            ingredients={block.ingredients}
+                            title="Ingredients"
+                            isGlobal={false}
+                            {...accordionProps}
+                          />
+                          <div className="space-y-3.5">
+                            {block.steps?.map((step, sIdx) => {
+                              const stepKey = `passive-${idx}-${sIdx}`;
+                              return (
+                                <RecipeStep
+                                  key={stepKey}
+                                  step={step}
+                                  stepKey={stepKey}
+                                  baseYield={baseYield}
+                                  targetYield={targetYield}
+                                  isCompleted={Boolean(completedStepIds[stepKey])}
+                                  onToggle={() => dispatch(toggleStepCompleted({ stepKey }))}
+                                  onImageClick={(img, stepText) => setLightboxImage({ ...img, stepText })}
+                                  textSize="text-base sm:text-[17px]"
+                                  padding="p-4 sm:p-5"
+                                  masterIngredients={displayRecipe.masterIngredients}
+                                />
+                              );
+                            })}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </section>
+                )}
+            </div>
+          )}
+
+          {/* Right Column: Active Cooking */}
+          {(activePhaseTab === 'all' || activePhaseTab === 'cook') &&
+            displayRecipe.cookBlocks &&
+            displayRecipe.cookBlocks.length > 0 && (
+              <div className="flex flex-col gap-8">
+                <section className={activePhaseTab === 'all' ? 'lg:sticky lg:top-8' : ''}>
+                  <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-accent mb-4 flex items-center gap-2">
+                    <span className="w-2.5 h-2.5 rounded-full bg-accent animate-pulse" />
+                    {getUiString('cookPhase', language)}
+                  </h2>
+                  <PhaseIngredientsAccordion
+                    ingredients={cookIngredients}
+                    title={`${getUiString('cookPhase', language)} ${getUiString('ingredients', language)}`}
+                    isGlobal={true}
+                    {...accordionProps}
+                  />
+                  <div className="space-y-6">
+                    {displayRecipe.cookBlocks.map((block, idx) => (
+                      <div
+                        key={idx}
+                        className="bg-card-bg/95 backdrop-blur-sm border border-accent/35 rounded-2xl p-5 sm:p-6 shadow-2xl relative overflow-hidden ring-1 ring-accent/15"
+                      >
+                        <div className="absolute top-0 left-0 w-1.5 h-full bg-gradient-to-b from-accent to-amber-500" />
+                        <h3 className="text-lg sm:text-xl font-bold text-accent mb-4 pl-1">
+                          {block.name}{' '}
+                          <span className="text-xs sm:text-sm font-normal text-text-muted ml-2">
+                            ({formatTime(calculateBlockDuration(block))})
+                          </span>
+                        </h3>
+                        <PhaseIngredientsAccordion
+                          ingredients={block.ingredients}
+                          title="Mise en place"
+                          isGlobal={false}
+                          {...accordionProps}
+                        />
+                        <div>
+                          <h4 className="text-xs sm:text-sm font-bold text-text-muted uppercase tracking-wider mb-3 pl-1">
+                            Execution
+                          </h4>
+                          <div className="space-y-3.5">
+                            {block.steps?.map((step, sIdx) => {
+                              const stepKey = `cook-${idx}-${sIdx}`;
+                              return (
+                                <RecipeStep
+                                  key={stepKey}
+                                  step={step}
+                                  stepKey={stepKey}
+                                  baseYield={baseYield}
+                                  targetYield={targetYield}
+                                  isCompleted={Boolean(completedStepIds[stepKey])}
+                                  onToggle={() => dispatch(toggleStepCompleted({ stepKey }))}
+                                  onImageClick={(img, stepText) => setLightboxImage({ ...img, stepText })}
+                                  textSize="text-base sm:text-[17px]"
+                                  padding="p-4 sm:p-5"
+                                  masterIngredients={displayRecipe.masterIngredients}
+                                />
+                              );
+                            })}
+                          </div>
+                        </div>
+                      </div>
+                    ))}
                   </div>
-                ))}
+                </section>
               </div>
-            </section>
-          </div>
-        )}
-
-        {/* Story 40 & 41: Recipe Cooking Journey & Past Tries Timeline */}
-        {recipe && (
-          <div className="mt-8">
-            <RecipeJourneyTimeline
-              recipeId={recipe.id}
-              recipeName={displayRecipe.name}
-              baseYield={recipe.baseYield}
-            />
-          </div>
-        )}
-
-        {/* Story 43: Community Discussion & Cooking Tips */}
-        {recipe && (
-          <div className="mt-6">
-            <RecipeDiscussionSection
-              recipeId={recipe.id}
-              recipeName={displayRecipe.name}
-            />
-          </div>
-        )}
-      </main>
+            )}
+        </main>
+      )}
 
       {/* Global Image Lightbox Modal */}
       <ImageLightboxModal

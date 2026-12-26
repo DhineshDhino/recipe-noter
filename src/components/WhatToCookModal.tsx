@@ -48,6 +48,7 @@ export default function WhatToCookModal({ isOpen, onClose }: WhatToCookModalProp
   const [searchQuery, setSearchQuery] = useState('');
   const [showPantryEditor, setShowPantryEditor] = useState(false);
   const [focusRecipe, setFocusRecipe] = useState<Recipe | null>(null);
+  const [isMobileFiltersOpen, setIsMobileFiltersOpen] = useState(true);
 
   // Auto-detect current circadian meal slot after mount so SSR and first client render match
   const [currentCircadianSlot, setCurrentCircadianSlot] = useState<MealSlot>('anytime');
@@ -58,6 +59,9 @@ export default function WhatToCookModal({ isOpen, onClose }: WhatToCookModalProp
     setCurrentCircadianSlot(slot);
     if (isOpen && activeMealSlot === 'all') {
       setActiveMealSlot(slot);
+    }
+    if (isOpen && typeof window !== 'undefined' && window.innerWidth < 640) {
+      setIsMobileFiltersOpen(false);
     }
   }, [isOpen]);
 
@@ -240,7 +244,25 @@ export default function WhatToCookModal({ isOpen, onClose }: WhatToCookModalProp
           })}
         </div>
 
+        {/* Story 93: Compact Mobile Filter Toggle Bar */}
+        <div className="px-3.5 sm:px-5 py-2 border-b border-white/[0.06] bg-card-bg/60 flex items-center justify-between gap-2 shrink-0 sm:hidden">
+          <span className="text-xs text-text-muted truncate">
+            <strong className="text-foreground">{rankedResults.length}</strong> matches ·{' '}
+            {userPantryIds.length} pantry items
+          </span>
+          <button
+            type="button"
+            aria-label="Toggle recommendation filters"
+            aria-expanded={isMobileFiltersOpen}
+            onClick={() => setIsMobileFiltersOpen(v => !v)}
+            className="min-h-[40px] rounded-xl border border-accent/40 bg-accent/15 px-3 text-xs font-bold text-accent cursor-pointer shrink-0"
+          >
+            🎛️ {isMobileFiltersOpen ? 'Hide Filters' : 'Filters'}
+          </button>
+        </div>
+
         {/* Filter Controls Bar */}
+        {isMobileFiltersOpen && (
         <div className="px-3.5 sm:px-5 py-2.5 sm:py-3 border-b border-white/[0.06] bg-card-bg/40 flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 text-xs shrink-0">
           {/* Quick Filters */}
           <div className="flex flex-wrap items-center gap-2">
@@ -337,10 +359,19 @@ export default function WhatToCookModal({ isOpen, onClose }: WhatToCookModalProp
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
               placeholder="Search dishes, tags..."
-              className="w-full bg-background border border-border-subtle rounded-lg px-3 py-1 text-xs text-foreground outline-none focus:border-accent"
+              className="w-full bg-background border border-border-subtle rounded-lg px-3 py-1.5 text-sm sm:text-xs text-foreground outline-none focus:border-accent"
             />
           </div>
+
+          <button
+            type="button"
+            onClick={() => setIsMobileFiltersOpen(false)}
+            className="w-full min-h-[42px] rounded-xl bg-accent text-black text-sm font-bold cursor-pointer sm:hidden"
+          >
+            Show {rankedResults.length} Matching Recipe{rankedResults.length === 1 ? '' : 's'}
+          </button>
         </div>
+        )}
 
         {/* Collapsible Pantry & Hero Ingredient Picker Drawer (Story 35) */}
         {showPantryEditor && (
@@ -484,7 +515,7 @@ export default function WhatToCookModal({ isOpen, onClose }: WhatToCookModalProp
                         <h3 className="text-base sm:text-lg font-bold text-foreground group-hover:text-accent transition-colors">
                           {recipe.name}
                         </h3>
-                        <div className="flex flex-wrap items-center gap-2 mt-1 text-xs text-text-muted font-mono">
+                        <div className="flex flex-wrap items-center gap-2 mt-1 text-xs sm:text-sm text-text-muted font-mono">
                           <span>⏱️ {formatTime(timeBreakdown.totalMinutes)} total</span>
                           <span>•</span>
                           <span>{formatTime(timeBreakdown.prepMinutes + timeBreakdown.cookMinutes)} active</span>
@@ -497,6 +528,9 @@ export default function WhatToCookModal({ isOpen, onClose }: WhatToCookModalProp
                             </>
                           )}
                         </div>
+                        <p className="mt-1.5 text-xs text-text-muted">
+                          Why ranked: <strong className="text-foreground">{matchPercentage}% pantry match</strong> · {formatTime(timeBreakdown.prepMinutes + timeBreakdown.cookMinutes)} active cook
+                        </p>
                       </div>
 
                       {/* Missing Ingredients Tag Radar (Story 36) */}
@@ -546,7 +580,7 @@ export default function WhatToCookModal({ isOpen, onClose }: WhatToCookModalProp
                       <button
                         type="button"
                         onClick={() => handleEditInStudio(recipe)}
-                        className="px-3 py-1.5 rounded-xl bg-background hover:bg-card-bg border border-border-subtle hover:border-accent/40 text-foreground text-xs font-semibold transition-all cursor-pointer"
+                        className="min-h-[42px] px-3.5 py-2 rounded-xl bg-background hover:bg-card-bg border border-border-subtle hover:border-accent/40 text-foreground text-xs sm:text-sm font-semibold transition-all cursor-pointer"
                       >
                         <span>📝 Noter Studio</span>
                       </button>
@@ -554,7 +588,7 @@ export default function WhatToCookModal({ isOpen, onClose }: WhatToCookModalProp
                       <button
                         type="button"
                         onClick={() => handleStartCooking(recipe)}
-                        className="px-4 py-1.5 rounded-xl bg-accent text-background font-bold text-xs hover:bg-accent/85 transition-all flex items-center gap-1.5 shadow-md cursor-pointer"
+                        className="min-h-[42px] px-4 py-2 rounded-xl bg-accent text-background font-bold text-xs sm:text-sm hover:bg-accent/85 transition-all flex items-center gap-1.5 shadow-md cursor-pointer"
                       >
                         <span>🎯</span>
                         <span>Start Cooking (Focus)</span>

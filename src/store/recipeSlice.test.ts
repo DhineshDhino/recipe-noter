@@ -463,3 +463,78 @@ describe("recipeSlice — Stories 53 & 55: header collapse & translation cache",
     expect(state.translatedLocalesCache["r1"].ta?.name).toBe("அடை");
   });
 });
+
+import {
+  setActiveExecutionStepIndex,
+  seekGlobalTimer,
+  startGlobalTimer,
+  setVoiceTaskStatus,
+  clearVoiceTaskStatus,
+} from './recipeSlice';
+
+describe('recipeSlice — Stories 63, 66, 67: active stepper, timer scrubber & voice status', () => {
+  it('updates and clamps activeExecutionStepIndex and resets on loadRecipe/resetStepProgress', () => {
+    let state = reducer(undefined, setActiveExecutionStepIndex(4));
+    expect(state.activeExecutionStepIndex).toBe(4);
+
+    state = reducer(state, setActiveExecutionStepIndex(-2));
+    expect(state.activeExecutionStepIndex).toBe(0);
+
+    state = reducer(state, setActiveExecutionStepIndex(3));
+    state = reducer(state, resetStepProgress());
+    expect(state.activeExecutionStepIndex).toBe(0);
+
+    state = reducer(state, setActiveExecutionStepIndex(2));
+    state = reducer(state, loadRecipe(mockAdaiRecipe));
+    expect(state.activeExecutionStepIndex).toBe(0);
+  });
+
+  it('seeks an active timer within bounds and marks completed at zero', () => {
+    let state = reducer(
+      undefined,
+      startGlobalTimer({
+        id: 't_scrubber',
+        label: 'Roast',
+        durationSeconds: 300,
+        stepKey: 'cook-0-0',
+      })
+    );
+    state = reducer(state, seekGlobalTimer({ id: 't_scrubber', remainingSeconds: 120.4 }));
+    expect(state.activeTimers['t_scrubber'].remainingSeconds).toBe(120);
+    expect(state.activeTimers['t_scrubber'].isCompleted).toBe(false);
+
+    state = reducer(state, seekGlobalTimer({ id: 't_scrubber', remainingSeconds: 999 }));
+    expect(state.activeTimers['t_scrubber'].remainingSeconds).toBe(300);
+
+    state = reducer(state, seekGlobalTimer({ id: 't_scrubber', remainingSeconds: -5 }));
+    expect(state.activeTimers['t_scrubber'].remainingSeconds).toBe(0);
+    expect(state.activeTimers['t_scrubber'].isCompleted).toBe(true);
+  });
+
+  it('tracks ephemeral background voice task status', () => {
+    let state = reducer(
+      undefined,
+      setVoiceTaskStatus({
+        status: 'processing',
+        fileName: 'sambar.mp3',
+        stage: 'extracting',
+      })
+    );
+    expect(state.voiceTaskStatus.status).toBe('processing');
+    expect(state.voiceTaskStatus.fileName).toBe('sambar.mp3');
+
+    state = reducer(
+      state,
+      setVoiceTaskStatus({
+        status: 'ready',
+        recipeName: 'Arachuvitta Sambar',
+        stage: 'done',
+      })
+    );
+    expect(state.voiceTaskStatus.status).toBe('ready');
+    expect(state.voiceTaskStatus.recipeName).toBe('Arachuvitta Sambar');
+
+    state = reducer(state, clearVoiceTaskStatus());
+    expect(state.voiceTaskStatus).toEqual({ status: 'idle' });
+  });
+});

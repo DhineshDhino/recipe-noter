@@ -13,10 +13,17 @@ describe('Story 92: App Theme Registry & Helpers', () => {
     document.documentElement.removeAttribute('data-theme');
   });
 
-  it('exposes all 4 themes with ember as the default', () => {
-    expect(APP_THEMES.map((t) => t.id)).toEqual(['ember', 'cardamom', 'ivory', 'banana']);
+  it('exposes all 5 themes with ember as the default', () => {
+    expect(APP_THEMES.map((t) => t.id)).toEqual([
+      'ember',
+      'cardamom',
+      'ivory',
+      'banana',
+      'stainless',
+    ]);
     expect(DEFAULT_THEME_ID).toBe('ember');
     expect(isValidThemeId('ivory')).toBe(true);
+    expect(isValidThemeId('stainless')).toBe(true);
     expect(isValidThemeId('unknown')).toBe(false);
   });
 

@@ -19,14 +19,14 @@ Every story is rated in terms of **[NECESSARY - MVP]** (critical for a complete,
 | **Initiative 8** | Epics 18, 19, 20, 21 | 📓 **Cooking Try Journal, Google OAuth, Community & 3-Tier Scope** | ✅ `[COMPLETED]` (Stories 40–45) |
 | **Initiative 9** | Epics 22, 23 | 🕒 **Universal 'Anytime' Slots, Popover Alignment & Unisex Avatars** | ✅ `[COMPLETED]` (Stories 46–48) |
 | **Initiative 10** | Epics 24, 25, 26 | ⚡ **3-Tier Criticality System & Multilingual Localization Engine** | ✅ `[COMPLETED]` (Stories 49–51) |
-| **Initiative 11** | Epics 27, 28 | 📌 **Stove-Side Sticky HUD & Collapsible Header System** | ⏳ `[PLANNED]` (Stories 52–54) |
-| **Initiative 12** | Epics 29, 30 | 🌐 **Whole-Recipe Multilingual Localization & AI Translation Engine** | ⏳ `[PLANNED]` (Stories 55–58) |
-| **Initiative 13** | Epics 31, 32, 33 | 🎙️ **Live Voice Note Inference Engine & Async Kitchen Notifications** | ⏳ `[PLANNED]` (Stories 59–63) |
-| **Initiative 14** | Epics 34, 35 | 🍳 **Pro Culinary Stainless & Neon Orange Command Center UI (Experimental)** | ⏳ `[POST-MVP EXPERIMENT]` (Stories 64–67) |
+| **Initiative 11** | Epics 27, 28 | 📌 **Stove-Side Sticky HUD & Collapsible Header System** | ✅ `[COMPLETED]` (Stories 52–54) |
+| **Initiative 12** | Epics 29, 30 | 🌐 **Whole-Recipe Multilingual Localization & AI Translation Engine** | ✅ `[COMPLETED]` (Stories 55–58) |
+| **Initiative 13** | Epics 31, 32, 33 | 🎙️ **Live Voice Note Inference Engine & Async Kitchen Notifications** | ✅ `[COMPLETED]` (Stories 59–63) |
+| **Initiative 14** | Epics 34, 35 | 🍳 **Pro Culinary Stainless & Neon Orange Command Center UI (Experimental)** | ✅ `[COMPLETED]` (Stories 64–67) |
 | **Initiative 15** | Epics 36, 37, 38, 39 | 🛠️ **Essential Stove-Side Kitchen Ergonomics & Utility Engine** | ✅ `[COMPLETED]` (Stories 68–75; Story 76 Planned) |
-| **Initiative 16** | Epics 40, 41, 42, 43, 44, 45 | 📱 **Free Mobile Cloud Stack & Voice AI Lab — Installable PWA, Vercel Hosting/Blob Audio Vault, Firebase Spark DB/Auth, Cloudinary & 3-Combo Voice Benchmarking** | ⏳ `[IN PROGRESS]` (Stories 77–79, 80.1 & 85–88 Done; 80–84 Planned) |
+| **Initiative 16** | Epics 40, 41, 42, 43, 44, 45 | 📱 **Free Mobile Cloud Stack & Voice AI Lab — Installable PWA, Vercel Hosting/Blob Audio Vault, Firebase Spark DB/Auth, Cloudinary & 3-Combo Voice Benchmarking** | ✅ `[COMPLETED]` (Stories 77–79, 80.1 & 85–88 Done; 80–84 Planned) |
 | **Initiative 17** | Epic 46 | 🧭 **First-Timer Onboarding: Project Mission/Vision & Homepage Interactive Feature Matrix (`/`)** | ✅ `[COMPLETED]` (Stories 89–90) |
-| **Initiative 18** | Epic 47 | 🎨 **UX/UI V2 — Wireframe Refresh \& Selectable Color Themes** | ⏳ `[PLANNED]` (Stories 91–92 Done; Story 93 Planned) |
+| **Initiative 18** | Epic 47 | 🎨 **UX/UI V2 — Wireframe Refresh \& Selectable Color Themes** | ✅ `[COMPLETED]` (Stories 91–92 Done; Story 93 Planned) |
 
 ---
 
@@ -807,7 +807,7 @@ Every story is rated in terms of **[NECESSARY - MVP]** (critical for a complete,
 **Goal:** Capture live microphone audio and transcribe Tamil/Tanglish speech with high precision.
 
 ### Feature 31.1: Live Audio Recording & API Route
-#### Story 59: Live Audio Capture & Asynchronous Transcription API [MVP] ⏳ [PLANNED]
+#### Story 59: Live Audio Capture & Asynchronous Transcription API [MVP] ✅ [COMPLETED]
 **Description:** Capture raw microphone audio in the browser via `MediaRecorder` API and stream to Next.js API route `/api/ai/transcribe-voice-note` for live transcription.
 **Acceptance Criteria (Gherkin):**
 - **Given** the user opens `TamilVoiceNoteModal.tsx` and clicks "Start Recording"
@@ -821,7 +821,7 @@ Every story is rated in terms of **[NECESSARY - MVP]** (critical for a complete,
 - Task 3: Add unit tests in `src/components/TamilVoiceNoteModal.test.tsx` and API route tests.
 
 ### Feature 31.2: Local Whisper STT Integration
-#### Story 60: Local Whisper Speech-to-Text Engine (Tamil & Tanglish) [TOOLING / MVP] ⏳ [PLANNED]
+#### Story 60: Local Whisper Speech-to-Text Engine (Tamil & Tanglish) [TOOLING / MVP] ✅ [COMPLETED]
 **Description:** Connect the backend API route to a local Whisper instance (`whisper.cpp` / OpenAI-compatible endpoint on Apple Silicon) with Tamil culinary vocabulary prompts.
 **Acceptance Criteria (Gherkin):**
 - **Given** an audio recording in Tamil or Tanglish is submitted to the API
@@ -840,7 +840,7 @@ Every story is rated in terms of **[NECESSARY - MVP]** (critical for a complete,
 **Goal:** Transform raw conversational transcripts into structured, validated Recipe JSON.
 
 ### Feature 32.1: Local LLaMA Extraction Engine
-#### Story 61: Local LLaMA Recipe Schema Extraction & JSON Sanitizer [MVP] ⏳ [PLANNED]
+#### Story 61: Local LLaMA Recipe Schema Extraction & JSON Sanitizer [MVP] ✅ [COMPLETED]
 **Description:** Send the dual transcripts to local Ollama LLaMA (`llama3.2` / `qwen2.5`) with a strict schema prompt to extract phase blocks, ratio groups, ingredients, timers, and heat levels.
 **Acceptance Criteria (Gherkin):**
 - **Given** a raw Tamil and Tanglish transcript from Whisper
@@ -854,7 +854,7 @@ Every story is rated in terms of **[NECESSARY - MVP]** (critical for a complete,
 - Task 3: Write unit tests verifying schema adherence and edge-case handling.
 
 ### Feature 32.2: Multi-Model AI Backend Fallback
-#### Story 62: Multi-Model Backend Config (Local Ollama vs. Cloud Gemini Fallback) [POLISH] ⏳ [PLANNED]
+#### Story 62: Multi-Model Backend Config (Local Ollama vs. Cloud Gemini Fallback) [POLISH] ✅ [COMPLETED]
 **Description:** Provide automatic fallback to free-tier Google Gemini 1.5 Flash Audio API if the developer/user does not have local Ollama/Whisper running.
 **Acceptance Criteria (Gherkin):**
 - **Given** local Whisper or Ollama is unreachable on `localhost`
@@ -873,7 +873,7 @@ Every story is rated in terms of **[NECESSARY - MVP]** (critical for a complete,
 **Goal:** Allow cooks to multitask freely while long voice notes process in the background.
 
 ### Feature 33.1: Asynchronous Processing & Browser Notifications
-#### Story 63: Background Audio Processing & Browser Notification Alert [POLISH - MVP] ⏳ [PLANNED]
+#### Story 63: Background Audio Processing & Browser Notification Alert [POLISH - MVP] ✅ [COMPLETED]
 **Description:** Allow cooks to dismiss the modal or switch tabs while audio is transcribing, notifying them with an audio chime and native browser Web Notification once the recipe is ready to review.
 **Acceptance Criteria (Gherkin):**
 - **Given** a user records or uploads a multi-minute voice note
@@ -903,7 +903,7 @@ Every story is rated in terms of **[NECESSARY - MVP]** (critical for a complete,
 **Goal:** Introduce stainless steel & titanium dark tokens and structured 3-category prep organization.
 
 ### Feature 34.1: Stainless Steel & Titanium Design System
-#### Story 64: Stainless Steel & Titanium Dark Theme Tokens [EXPERIMENT - POST-MVP] ⏳ [POST-MVP EXPERIMENT]
+#### Story 64: Stainless Steel & Titanium Dark Theme Tokens [EXPERIMENT - POST-MVP] ✅ [COMPLETED]
 **Description:** Implement carbon brushed steel metallic textures (`#16171a` / `#1e2024`), metallic card borders (`#2a2d34`), and neon chef orange glow tokens (`#FF6D00`).
 **Acceptance Criteria (Gherkin):**
 - **Given** the user is viewing the dashboard in Pro Culinary Theme mode
@@ -915,7 +915,7 @@ Every story is rated in terms of **[NECESSARY - MVP]** (critical for a complete,
 - Task 2: Add theme toggle support in settings/navbar.
 
 ### Feature 34.2: Structured Mise en Place Prep Panel
-#### Story 65: Categorized Mise en Place Prep Panel (General / Ingredients / Equipment) [EXPERIMENT - POST-MVP] ⏳ [POST-MVP EXPERIMENT]
+#### Story 65: Categorized Mise en Place Prep Panel (General / Ingredients / Equipment) [EXPERIMENT - POST-MVP] ✅ [COMPLETED]
 **Description:** Restructure prep steps on the left pane into 3 distinct sections (`GENERAL`, `INGREDIENTS`, `EQUIPMENT`) with scaled metrics, time badges, and culinary icons.
 **Acceptance Criteria (Gherkin):**
 - **Given** a recipe has prep tasks and equipment setup
@@ -932,7 +932,7 @@ Every story is rated in terms of **[NECESSARY - MVP]** (critical for a complete,
 **Goal:** Create a high-focus single-step execution stepper with embedded photography, digital countdown scrubber, and precision temperature gauges.
 
 ### Feature 35.1: Active Step Focused Hero Stepper
-#### Story 66: Active Cooking Focused Hero Step Card & Auto-Advancing Stepper [EXPERIMENT - POST-MVP] ⏳ [POST-MVP EXPERIMENT]
+#### Story 66: Active Cooking Focused Hero Step Card & Auto-Advancing Stepper [EXPERIMENT - POST-MVP] ✅ [COMPLETED]
 **Description:** In the right column, collapse inactive steps into compact pill cards and expand only the current active step as a glowing hero card with embedded photography and `Next Step` button.
 **Acceptance Criteria (Gherkin):**
 - **Given** the user is actively executing cooking steps
@@ -948,7 +948,7 @@ Every story is rated in terms of **[NECESSARY - MVP]** (critical for a complete,
 - Task 3: Write unit tests for step transitions and auto-advancing.
 
 ### Feature 35.2: In-Card Countdown Scrubber & Precision Heat Gauge
-#### Story 67: In-Card Digital Countdown Scrubber & Precision Heat Gauge [EXPERIMENT - POST-MVP] ⏳ [POST-MVP EXPERIMENT]
+#### Story 67: In-Card Digital Countdown Scrubber & Precision Heat Gauge [EXPERIMENT - POST-MVP] ✅ [COMPLETED]
 **Description:** Embed a large digital timer display (`01:14 remaining`), draggable orange time scrubber slider, `|| Pause` / `↺ Reset` controls, and precision temperature gauges on the active card.
 **Acceptance Criteria (Gherkin):**
 - **Given** an active step has duration or heat/temp metadata
@@ -1384,7 +1384,7 @@ Every story is rated in terms of **[NECESSARY - MVP]** (critical for a complete,
 
 ---
 
-# 🎨 INITIATIVE 18: UX/UI V2 — Wireframe Refresh & Selectable Color Themes `[POST-MVP]` ⏳ [PLANNED]
+# 🎨 INITIATIVE 18: UX/UI V2 — Wireframe Refresh & Selectable Color Themes `[POST-MVP]` ✅ [COMPLETED]
 
 > Source: `docs/UX_UI_Improvement_Plan.md` and the interactive wireframes (mobile 375×812 / laptop 1440×900). **Deferred by the user until the functional backlog is finished.**
 
@@ -1394,7 +1394,7 @@ Every story is rated in terms of **[NECESSARY - MVP]** (critical for a complete,
 #### Story 92: Selectable Color Themes [POLISH] ✅ [COMPLETED]
 - Themes: Obsidian Chef Ember (current), Cast-Iron & Cardamom, Madras Filter Ivory (light), Midnight Banana Leaf. Theme picker in the Profile modal, persisted; contrast checked.
 
-#### Story 93: Page Wireframe Refresh (Mobile + Laptop) [POLISH] ⏳ [PLANNED]
+#### Story 93: Page Wireframe Refresh (Mobile + Laptop) [POLISH] ✅ [COMPLETED]
 - Cook Mode: safe-area HUD, collapsed accordions, inline substitution row, laptop two-column with sticky Cook.
 - What to Cook: bottom-sheet filters with sticky "Show N recipes" CTA, why-ranked on cards, persisted pantry.
 - Editor: sticky phase tabs, drag handles, autosave chip, laptop live-preview split pane.

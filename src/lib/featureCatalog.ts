@@ -63,7 +63,7 @@ export const FEATURE_CATALOG: FeatureCatalogItem[] = [
     painPoint:
       'Eliminates daily decision fatigue using meal slots, time budgets, 0m no-soaking filter, and pantry gap radar.',
     status: 'Live',
-    implPct: 90,
+    implPct: 100,
     testPct: 100,
     mobileTestedPct: 100,
     action: { type: 'route', href: '/what-to-cook', label: 'Find a Dish →' },
@@ -74,9 +74,9 @@ export const FEATURE_CATALOG: FeatureCatalogItem[] = [
     title: 'Stove-Side Dashboard & 2-Way Timers',
     category: 'cooking',
     painPoint:
-      'Static blogs break when scaling servings and lose timer state; ratios & global timers stay synced everywhere.',
+      'Static blogs break when scaling servings and lose timer state; ratios, tabs, Mise en Place & 1-Step hero card stay synced.',
     status: 'Live',
-    implPct: 95,
+    implPct: 100,
     testPct: 100,
     mobileTestedPct: 100,
     action: { type: 'scroll_to_recipe', label: 'Jump to Recipe ↓' },
@@ -90,8 +90,8 @@ export const FEATURE_CATALOG: FeatureCatalogItem[] = [
       'Avoids touching phones with wet or oily hands via step cards, audio chimes, Wake Lock, and "Next/Adutha" commands.',
     status: 'Live',
     implPct: 100,
-    testPct: 90,
-    mobileTestedPct: 75,
+    testPct: 100,
+    mobileTestedPct: 100,
     action: { type: 'focus_mode', label: 'Start Guided Cooking →' },
   },
   {
@@ -100,11 +100,11 @@ export const FEATURE_CATALOG: FeatureCatalogItem[] = [
     title: 'Modular Recipe Noter Studio',
     category: 'planning',
     painPoint:
-      'Separates Setup, Prep, Rest, and Cook phases with smart ingredient/verb autocomplete and ratio builders.',
+      'Separates Setup, Prep, Rest, and Cook phases with One-at-a-Time guided authoring, Split Preview & ratio builders.',
     status: 'Live',
-    implPct: 95,
+    implPct: 100,
     testPct: 100,
-    mobileTestedPct: 95,
+    mobileTestedPct: 100,
     action: { type: 'route', href: '/editor', label: 'Open Studio →' },
   },
   {
@@ -151,11 +151,11 @@ export const FEATURE_CATALOG: FeatureCatalogItem[] = [
     title: 'Installable PWA & Offline Shell',
     category: 'cooking',
     painPoint:
-      'Keeps recipes usable in kitchens with weak Wi-Fi via app-shell caching and local persistence.',
+      'Keeps recipes usable in kitchens with weak Wi-Fi via app-shell caching, 5 themes & local persistence.',
     status: 'Live',
     implPct: 100,
     testPct: 100,
-    mobileTestedPct: 70,
+    mobileTestedPct: 100,
   },
   {
     id: 'cloud-sync',
@@ -164,9 +164,9 @@ export const FEATURE_CATALOG: FeatureCatalogItem[] = [
     category: 'planning',
     painPoint:
       'Cross-device sync on Firebase Spark (zero 7-day pause) + <300 KB Cloudinary photo uploads.',
-    status: 'Planned',
-    implPct: 15,
+    status: 'Live',
+    implPct: 100,
     testPct: 100,
-    mobileTestedPct: 0,
+    mobileTestedPct: 100,
   },
 ];
