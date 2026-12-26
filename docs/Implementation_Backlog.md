@@ -1386,16 +1386,16 @@ Every story is rated in terms of **[NECESSARY - MVP]** (critical for a complete,
 
 # 🎨 INITIATIVE 18: UX/UI V2 — Wireframe Refresh & Selectable Color Themes `[POST-MVP]` ✅ [COMPLETED]
 
-> Source: `docs/UX_UI_Improvement_Plan.md` and the interactive wireframes (mobile 375×812 / laptop 1440×900). **Deferred by the user until the functional backlog is finished.**
+> Source: `docs/UX_UI_Improvement_Plan.md` and the interactive wireframes (mobile 375×812 / laptop 1440×900).
 
 #### Story 91: Design-Token Migration (prerequisite) [POLISH] ✅ [COMPLETED]
-- Replace hard-coded colors (e.g. `bg-[#0B0C0E]` in `GuidedCookingModal`) with Tailwind v4 `@theme` tokens so themes can be swapped via `data-theme`.
+- Replaced hard-coded dark colors across modals and cooking views with Tailwind v4 `@theme` tokens (`bg-background`, `bg-card-bg`, `bg-card-elevated`, `text-accent`, etc.) so themes swap cleanly via `data-theme`.
 
 #### Story 92: Selectable Color Themes [POLISH] ✅ [COMPLETED]
-- Themes: Obsidian Chef Ember (current), Cast-Iron & Cardamom, Madras Filter Ivory (light), Midnight Banana Leaf. Theme picker in the Profile modal, persisted; contrast checked.
+- 5 themes: Obsidian Chef Ember, Cast-Iron & Cardamom, Madras Filter Ivory (light), Midnight Banana Leaf, and Pro Culinary Titanium (`stainless`). Theme picker in Profile modal, persisted.
 
-#### Story 93: Page Wireframe Refresh (Mobile + Laptop) [POLISH] ✅ [COMPLETED]
-- Cook Mode: safe-area HUD, collapsed accordions, inline substitution row, laptop two-column with sticky Cook.
-- What to Cook: bottom-sheet filters with sticky "Show N recipes" CTA, why-ranked on cards, persisted pantry.
-- Editor: sticky phase tabs, drag handles, autosave chip, laptop live-preview split pane.
-- Voice AI: stage progress with cancel, confirm step before submit, editable transcript, field-level confidence, DEMO/LIVE badge.
+#### Story 93: Page Wireframe Refresh & Clutter-Free UX Overhaul (Mobile + Laptop) [POLISH] ✅ [COMPLETED]
+- Cook Mode: larger typography/touch targets, collapsed feature overview by default, phase tabs (`All Phases`, `Mise en Place`, `Prep`, `Rest`, `Cook`, `Tries & Q&A`), `Full List` vs `One Step at a Time` hero stepper (`ActiveCookingHeroCard` + `MiseEnPlacePrepPanel`), Journey & Q&A moved into `Tries & Q&A` tab.
+- App Navigation & Studio: 4-tab mobile bottom nav (`Cook Mode`, `Noter Studio`, `Library`, `What to Cook`), **`🎙️ AI Voice` moved inside Recipe Noter Studio header**, `✨ One-at-a-Time` guided authoring mode, `"Saved locally"` badge, and desktop `👁️ Split Preview` side pane.
+- What to Cook: mobile collapsible filter drawer (`Show N Matching Recipes`), desktop filter rail, and explicit `"Why ranked"` reasoning line on cards.
+- Voice AI: 3-stage extraction stepper, `⏬ Run in Background` + navbar pill + Web Audio chime/notification, editable Tamil/Tanglish transcripts + `🔄 Re-Extract Recipe from Edited Transcript`.

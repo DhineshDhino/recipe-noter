@@ -108,33 +108,33 @@
   <text x="1024" y="422" text-anchor="middle" fill="#34D399" font-size="10">Upstash REST + Size Caps + Cloudinary</text>
 
   <!-- Column 5: Next Priorities -->
-  <rect x="1186" y="162" width="250" height="82" rx="12" fill="#2B1B12" stroke="#FF6D00" stroke-width="1.5" />
-  <text x="1311" y="186" text-anchor="middle" fill="#FF8A33" font-size="11.5" font-weight="700">P0 · Live 375×812 QA Pass</text>
-  <text x="1311" y="206" text-anchor="middle" fill="#EDEDF0" font-size="11">Re-verify modals, HUD, i18n, MP3</text>
-  <text x="1311" y="224" text-anchor="middle" fill="#9496A1" font-size="10">Blocked on browser quota reset</text>
+  <rect x="1186" y="162" width="250" height="82" rx="12" fill="#0F2D24" stroke="#10B981" stroke-width="1.5" />
+  <text x="1311" y="186" text-anchor="middle" fill="#34D399" font-size="11.5" font-weight="700">✓ Live 375×812 &amp; 1440×900 QA</text>
+  <text x="1311" y="206" text-anchor="middle" fill="#EDEDF0" font-size="11">All routes verified, 0 errors</text>
+  <text x="1311" y="224" text-anchor="middle" fill="#9496A1" font-size="10">0 overflow · Studio AI Voice verified</text>
 
   <rect x="1186" y="260" width="250" height="82" rx="12" fill="#1F2026" stroke="#60A5FA" stroke-width="1.5" />
-  <text x="1311" y="284" text-anchor="middle" fill="#93C5FD" font-size="11.5" font-weight="700">P1 · Live API Key Smoke Test</text>
+  <text x="1311" y="284" text-anchor="middle" fill="#93C5FD" font-size="11.5" font-weight="700">Next · Live API Key Smoke Test</text>
   <text x="1311" y="304" text-anchor="middle" fill="#EDEDF0" font-size="11">Real MP3 via Gemini/Groq/Sarvam</text>
-  <text x="1311" y="322" text-anchor="middle" fill="#9496A1" font-size="10">+ Vercel Blob token &amp; Upstash env</text>
+  <text x="1311" y="322" text-anchor="middle" fill="#9496A1" font-size="10">+ real-device iOS/Android mic test</text>
 
-  <rect x="1186" y="358" width="250" height="72" rx="12" fill="#1F2026" stroke="#9496A1" stroke-width="1.2" />
-  <text x="1311" y="382" text-anchor="middle" fill="#EDEDF0" font-size="11.5" font-weight="700">P2 · Stories 91–93 (Init 18)</text>
-  <text x="1311" y="402" text-anchor="middle" fill="#9496A1" font-size="10.5">UX/UI V2 Tokens, 4 Themes &amp; Layouts</text>
+  <rect x="1186" y="358" width="250" height="72" rx="12" fill="#0F2D24" stroke="#10B981" stroke-width="1.2" />
+  <text x="1311" y="382" text-anchor="middle" fill="#34D399" font-size="11.5" font-weight="700">✓ Stories 91–93 (Init 18)</text>
+  <text x="1311" y="402" text-anchor="middle" fill="#EDEDF0" font-size="10.5">5 Themes, Clutter-Free UX, Studio Voice</text>
 
-  <rect x="1186" y="446" width="250" height="72" rx="12" fill="#1F2026" stroke="#9496A1" stroke-width="1.2" />
-  <text x="1311" y="470" text-anchor="middle" fill="#EDEDF0" font-size="11.5" font-weight="700">P3 · Stories 59–63 (Optional)</text>
-  <text x="1311" y="490" text-anchor="middle" fill="#9496A1" font-size="10.5">Local whisper.cpp + Kitchen Alerts</text>
+  <rect x="1186" y="446" width="250" height="72" rx="12" fill="#0F2D24" stroke="#10B981" stroke-width="1.2" />
+  <text x="1311" y="470" text-anchor="middle" fill="#34D399" font-size="11.5" font-weight="700">✓ Stories 59–67 (Complete)</text>
+  <text x="1311" y="490" text-anchor="middle" fill="#EDEDF0" font-size="10.5">Whisper/Ollama + Kitchen Alerts</text>
 
   <!-- Summary Status Bar -->
   <rect x="24" y="468" width="1130" height="50" rx="10" fill="#16171B" stroke="#262732" stroke-width="1.2" />
-  <text x="48" y="498" fill="#34D399" font-size="12" font-weight="700">✓ Jest: 54/54 suites (417/417 tests)</text>
+  <text x="48" y="498" fill="#34D399" font-size="12" font-weight="700">✓ Jest: 54/54 suites (418/418 tests)</text>
   <text x="330" y="498" fill="#34D399" font-size="12" font-weight="700">✓ TypeScript: 0 errors</text>
   <text x="530" y="498" fill="#34D399" font-size="12" font-weight="700">✓ Next.js 16 Build: 17/17 routes</text>
-  <text x="795" y="498" fill="#FF8A33" font-size="12" font-weight="700">⏳ Git: Uncommitted (awaiting approval)</text>
+  <text x="795" y="498" fill="#34D399" font-size="12" font-weight="700">✓ Browser QA: 375×812 &amp; 1440×900 Pass</text>
 
   <!-- Footer -->
   <text x="24" y="554" fill="#9496A1" font-size="11">
-    Source: docs/What2Cook_Features_Roadmap.drawio · Updated 2026-12-25 · All P0–P2 review findings closed · Initiative 18 (UX/UI V2) deferred pending theme choice
+    Source: docs/What2Cook_Features_Roadmap.drawio · Updated 2026-12-26 · 104/104 Stories Complete · Studio AI Voice + 4-tab mobile nav verified live
   </text>
 </svg>

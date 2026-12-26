@@ -120,7 +120,7 @@ export default function AppNavbar() {
             </button>
 
             {/* Primary Navigation Tabs: Bottom Tab Bar on Phones (<md), Pill Bar on Desktop (md+) */}
-            <div className="fixed bottom-0 inset-x-0 z-40 grid grid-cols-5 gap-0.5 sm:gap-1 bg-card-bg/95 backdrop-blur-2xl border-t border-white/[0.08] px-1 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-[0_-8px_30px_rgba(0,0,0,0.65)] md:static md:flex md:items-center md:gap-1 md:bg-card-bg/90 md:border md:border-white/[0.08] md:p-1 md:rounded-xl md:shadow-inner">
+            <div className="fixed bottom-0 inset-x-0 z-40 grid grid-cols-4 gap-0.5 sm:gap-1 bg-card-bg/95 backdrop-blur-2xl border-t border-white/[0.08] px-1 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-[0_-8px_30px_rgba(0,0,0,0.65)] md:static md:flex md:items-center md:gap-1 md:bg-card-bg/90 md:border md:border-white/[0.08] md:p-1 md:rounded-xl md:shadow-inner">
               <button
                 onClick={() => router.push('/')}
                 className={`flex flex-col md:flex-row items-center justify-center gap-0.5 md:gap-1.5 min-h-[48px] md:min-h-0 px-0.5 md:px-3 py-1 md:py-1.5 rounded-xl md:rounded-lg text-[9.5px] sm:text-[10px] md:text-xs font-bold leading-tight tracking-tight md:tracking-normal transition-all cursor-pointer ${
@@ -160,17 +160,6 @@ export default function AppNavbar() {
               >
                 <span className="text-base md:text-xs">🍽️</span>
                 <span className="truncate max-w-full">What to Cook</span>
-              </button>
-              <button
-                onClick={() => setIsVoiceModalOpen(true)}
-                className="flex flex-col md:flex-row items-center justify-center gap-0.5 md:gap-1.5 min-h-[48px] md:min-h-0 px-0.5 md:px-3 py-1 md:py-1.5 rounded-xl md:rounded-lg text-[9.5px] sm:text-[10px] md:text-xs font-bold leading-tight tracking-tight md:tracking-normal text-text-muted hover:text-foreground hover:bg-white/[0.04] transition-all cursor-pointer"
-                title="Tamil Voice Note to Recipe AI"
-              >
-                <span className="text-base md:text-xs">🎙️</span>
-                <span className="truncate max-w-full">Tamil AI</span>
-                <span className="hidden xl:inline text-[9px] px-1 rounded bg-accent/20 text-accent font-semibold">
-                  Beta
-                </span>
               </button>
             </div>
           </div>

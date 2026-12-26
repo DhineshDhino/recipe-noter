@@ -25,11 +25,19 @@ const renderWithRedux = (component: React.ReactElement) => {
 };
 
 describe('Editor Page — Story 12.1 & 16', () => {
-  it('renders the Recipe Editor header with Live Preview and Publish buttons', () => {
+  it('renders the Recipe Editor header with AI Voice, Live Preview, and Publish buttons', () => {
     renderWithRedux(<EditorPage />);
     expect(screen.getByRole('heading', { name: /Recipe Editor/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /AI Voice/i })).toBeInTheDocument();
     expect(screen.getByText(/Live Preview/i)).toBeInTheDocument();
     expect(screen.getByText(/Publish & Cook/i)).toBeInTheDocument();
+  });
+
+  it('opens Tamil Voice Note AI modal when clicking AI Voice inside Recipe Noter Studio', () => {
+    renderWithRedux(<EditorPage />);
+    fireEvent.click(screen.getByRole('button', { name: /AI Voice/i }));
+    expect(screen.getByText('Tamil Voice Note to Recipe AI')).toBeInTheDocument();
+    expect(screen.getByText(/Speak or Upload Cooking Voice Note/i)).toBeInTheDocument();
   });
 
   it('renders all four phase tabs: Setup, Prep Phase, Rest / Passive, Cooking Phase', () => {

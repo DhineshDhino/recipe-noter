@@ -31,12 +31,13 @@ describe('AppNavbar Component — Wholesome App Flow', () => {
     expect(screen.getByText('Studio')).toBeInTheDocument();
   });
 
-  it('renders primary navigation tabs: Cook Mode, Noter Studio, Library, Tamil AI', () => {
+  it('renders 4 primary navigation tabs: Cook Mode, Noter Studio, Library, What to Cook', () => {
     renderWithRedux(<AppNavbar />);
     expect(screen.getByText('Cook Mode')).toBeInTheDocument();
     expect(screen.getByText('Noter Studio')).toBeInTheDocument();
     expect(screen.getByText('Library')).toBeInTheDocument();
-    expect(screen.getByText('Tamil AI')).toBeInTheDocument();
+    expect(screen.getByText('What to Cook')).toBeInTheDocument();
+    expect(screen.queryByText('Tamil AI')).not.toBeInTheDocument();
   });
 
   it('opens Recipe Library modal when clicking Library tab', () => {
@@ -48,13 +49,24 @@ describe('AppNavbar Component — Wholesome App Flow', () => {
     expect(screen.getByPlaceholderText(/Search recipes, ingredients/i)).toBeInTheDocument();
   });
 
-  it('opens Tamil Voice Note AI modal when clicking Tamil AI tab', () => {
-    renderWithRedux(<AppNavbar />);
-    const voiceBtn = screen.getByText('Tamil AI');
-    fireEvent.click(voiceBtn);
+  it('opens Tamil Voice Note AI modal from floating navbar pill when background extraction is active', async () => {
+    const { setVoiceTaskStatus } = await import('@/store/recipeSlice');
+    const { store } = renderWithRedux(<AppNavbar />);
+    const { act } = await import('@testing-library/react');
+    act(() => {
+      store.dispatch(
+        setVoiceTaskStatus({
+          status: 'ready',
+          fileName: 'adai.mp3',
+          recipeName: 'Adai',
+        })
+      );
+    });
+
+    const pill = screen.getByTestId('navbar-voice-task-pill');
+    fireEvent.click(pill);
 
     expect(screen.getByText('Tamil Voice Note to Recipe AI')).toBeInTheDocument();
-    expect(screen.getByText(/Speak or Upload Cooking Voice Note/i)).toBeInTheDocument();
   });
 
   it('toggles quick recipe switcher dropdown and shows Blank Recipe Draft option', () => {

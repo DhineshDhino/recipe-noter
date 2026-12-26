@@ -64,6 +64,7 @@ import { IngredientRegistry, StepImageStage, StepImage, PoolPhoto, MealSlot, Die
 import MediaPoolManager from '@/components/MediaPoolManager';
 import StepAutocompleteInput from '@/components/StepAutocompleteInput';
 import RecipeTranslationDrawer from '@/components/RecipeTranslationDrawer';
+import TamilVoiceNoteModal from '@/components/TamilVoiceNoteModal';
 import { saveRecipeToFirestore } from '@/lib/firebase/firestoreSync';
 
 // --- Phase Configuration ---
@@ -82,6 +83,7 @@ const RecipeHeader = ({
   baseYield,
   onNameChange,
   onYieldChange,
+  onOpenVoice,
   onPreview,
   onPublish,
 }: {
@@ -89,6 +91,7 @@ const RecipeHeader = ({
   baseYield: number;
   onNameChange: (v: string) => void;
   onYieldChange: (v: number) => void;
+  onOpenVoice: () => void;
   onPreview: () => void;
   onPublish: () => void;
 }) => (
@@ -125,6 +128,15 @@ const RecipeHeader = ({
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
+        <button
+          type="button"
+          onClick={onOpenVoice}
+          className="min-h-[42px] flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-accent/15 border border-accent/40 hover:bg-accent/25 text-accent text-xs font-bold transition-all shadow-xs cursor-pointer"
+          title="Speak or Upload Tamil/Tanglish Voice Note into Recipe Noter Studio"
+        >
+          <span>🎙️</span>
+          <span>AI Voice</span>
+        </button>
         <button
           onClick={onPreview}
           className="min-h-[42px] flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-card-bg/90 border border-white/[0.08] hover:border-accent/40 text-foreground text-xs font-semibold transition-all shadow-xs cursor-pointer"
@@ -2763,6 +2775,7 @@ export default function EditorPage() {
   } = editorState;
 
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
+  const [isVoiceModalOpen, setIsVoiceModalOpen] = useState(false);
   const [isStudioHudVisible, setIsStudioHudVisible] = useState(false);
   const [authoringMode, setAuthoringMode] = useState<'full' | 'guided'>('full');
   const [setupStepIndex, setSetupStepIndex] = useState(0);
@@ -2875,6 +2888,7 @@ export default function EditorPage() {
         baseYield={baseYield}
         onNameChange={v => dispatch(setRecipeName(v))}
         onYieldChange={v => dispatch(setBaseYield(v))}
+        onOpenVoice={() => setIsVoiceModalOpen(true)}
         onPreview={() => setIsPreviewOpen(true)}
         onPublish={handlePublishToReader}
       />
@@ -3131,6 +3145,12 @@ export default function EditorPage() {
         onClose={() => setIsPreviewOpen(false)}
         editorState={editorState}
         onPublish={handlePublishToReader}
+      />
+
+      {/* AI Voice Note Modal inside Recipe Noter Studio */}
+      <TamilVoiceNoteModal
+        isOpen={isVoiceModalOpen}
+        onClose={() => setIsVoiceModalOpen(false)}
       />
     </div>
   );

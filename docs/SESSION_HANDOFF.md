@@ -3,15 +3,17 @@
 > **LATEST UPDATE (for the next Claude session) — read this block first; older sections below may be stale.**
 
 ## 0. Current state (2026-12-26)
-- Branch `main`, HEAD `a7aad1c` — pushed; Vercel deployment status `success`, `https://recipe-noter.vercel.app/` returns 200.
-- Verified: `npx tsc --noEmit -p .` 0 errors; `npx jest --no-cache` **54/54 suites, 417/417 tests**; `npm run build` **17 routes** (adds `/api/ai/transcribe-voice-note`).
-- Backlog: **104/104 stories complete** (59–67 and 93 closed this session).
-- Shipped: Cook Mode phase tabs + One-Step-at-a-Time (`MiseEnPlacePrepPanel`, `ActiveCookingHeroCard`), guided Studio + split preview, What-to-Cook mobile filter drawer, Titanium (`stainless`) theme, local Whisper/Ollama pipeline (`whisperClient.ts`, `recipeExtraction.ts`), voice-AI stage stepper, run-in-background + completion alert, editable transcripts.
-- **NOT verified:** live browser pass at 375×812 / 1440×900 — browser subagent hit `Individual quota reached`. Re-run against `npm run build && npx next start -p 3001` (`next dev` panics in this sandbox).
+- Branch `main`, latest changes pending commit/push confirmation (or ask user per AGENTS.md §5.4).
+- Verified after latest edits:
+  - `npx tsc --noEmit -p .` → **0 errors**
+  - `npx jest --no-cache` → **54/54 suites, 418/418 tests pass**
+  - `npm run build` → **17 routes** (includes `/api/ai/transcribe-voice-note`)
+  - **Live Browser QA (`chrome-devtools-plugin` MCP at `375×812` mobile & `1440×900` laptop):** **PASS** across `/`, `/editor`, `/what-to-cook`, `/voice-lab`, `/voice-lab/leaderboard` — **0 console errors/warnings**, **0 horizontal overflow** (`scrollWidth <= innerWidth`), 4-tab bottom mobile nav (`Cook Mode`, `Noter Studio`, `Library`, `What to Cook`), `🎙️ AI Voice` button inside Recipe Noter Studio header opens `TamilVoiceNoteModal`, Cook Mode phase tabs + `Mise en Place` + `One Step at a Time` hero stepper (`Step 1 of 10` → `Step 2 of 10`), `What to Cook` mobile filter drawer toggle, Grocery List / Library / Focus Mode modals, Titanium (`stainless`) theme switcher, Studio `One-at-a-Time` & desktop `Split Preview`.
+- Backlog: **104/104 stories complete** (59–67 and 93 closed).
 
 ## 0.2 Next tasks
-1. Live browser QA once quota resets (phase tabs, one-step mode, guided editor, filter drawer, voice re-extract, `/voice-lab`, overflow, console errors).
-2. Real-device PWA/mic checks on Vercel HTTPS.
+1. Real-device iOS Safari / Android Chrome mic & PWA install test against Vercel HTTPS (`https://recipe-noter.vercel.app/`).
+2. Live audio transcription smoke test when production API keys (`GEMINI_API_KEY`, `GROQ_API_KEY`, `SARVAM_API_KEY`) are configured.
 
 ---
 

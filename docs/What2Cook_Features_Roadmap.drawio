@@ -87,10 +87,10 @@
         <mxCell id="p1_live" value="P1: Live API Key Smoke Test&#xa;Real MP3 via Gemini/Groq/Sarvam&#xa;(+ Vercel Blob token &amp; Upstash env)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1F2026;strokeColor=#60A5FA;fontColor=#EDEDF0;fontSize=11;" vertex="1" parent="1">
           <mxGeometry x="1210" y="258" width="220" height="80" as="geometry" />
         </mxCell>
-        <mxCell id="p2_ux" value="P2: Stories 91-93 (Init 18)&#xa;UX/UI V2 Tokens, 4 Themes &amp; Layouts" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1F2026;strokeColor=#9496A1;fontColor=#EDEDF0;fontSize=11;" vertex="1" parent="1">
+        <mxCell id="p2_ux" value="✓ Stories 91-93 (Init 18)&#xa;5 Themes, Clutter-Free UX, Studio Voice" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0F2D24;strokeColor=#10B981;fontColor=#34D399;fontSize=11;" vertex="1" parent="1">
           <mxGeometry x="1210" y="358" width="220" height="72" as="geometry" />
         </mxCell>
-        <mxCell id="p3_local" value="P3: Stories 59-63 (Optional)&#xa;Local whisper.cpp + Kitchen Alerts" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#1F2026;strokeColor=#9496A1;fontColor=#9496A1;fontSize=11;" vertex="1" parent="1">
+        <mxCell id="p3_local" value="✓ Stories 59-67 (Complete)&#xa;Whisper/Ollama + Kitchen Alerts" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0F2D24;strokeColor=#10B981;fontColor=#34D399;fontSize=11;" vertex="1" parent="1">
           <mxGeometry x="1210" y="446" width="220" height="72" as="geometry" />
         </mxCell>
 
@@ -115,7 +115,7 @@
         </mxCell>
 
         <!-- Status Bar -->
-        <mxCell id="status" value="Jest: 54/54 suites (417/417 tests)  |  TypeScript: 0 errors  |  Next.js 16 Build: 17/17 routes  |  Git: Uncommitted (awaiting approval)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#16171B;strokeColor=#262732;fontColor=#34D399;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+        <mxCell id="status" value="Jest: 54/54 suites (418/418 tests)  |  TypeScript: 0 errors  |  Next.js 16 Build: 17/17 routes  |  Browser QA: 375x812 &amp; 1440x900 Pass" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#16171B;strokeColor=#262732;fontColor=#34D399;fontSize=12;fontStyle=1;" vertex="1" parent="1">
           <mxGeometry x="30" y="468" width="1160" height="50" as="geometry" />
         </mxCell>
       </root>
