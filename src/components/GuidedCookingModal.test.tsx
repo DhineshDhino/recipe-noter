@@ -206,4 +206,30 @@ describe('GuidedCookingModal (Story 24.1 Focus Mode)', () => {
     fireEvent.click(exitBtn);
     expect(handleClose).toHaveBeenCalledTimes(1);
   });
+
+  it('allows configuring a custom strict wake word (default Chef) and persists it to localStorage', () => {
+    window.localStorage.clear();
+    renderWithStore(
+      <GuidedCookingModal
+        isOpen={true}
+        onClose={jest.fn()}
+        recipe={mockAdaiRecipe}
+        targetYield={4}
+        baseYield={4}
+        spiceMultiplier={1}
+        sweetMultiplier={1}
+      />
+    );
+
+    const wakeBtn = screen.getByRole('button', { name: /Configure voice wake word/i });
+    fireEvent.click(wakeBtn);
+
+    const input = screen.getByLabelText('Voice wake word') as HTMLInputElement;
+    expect(input.value).toBe('Chef');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Sous Chef' }));
+    expect(input.value).toBe('Sous Chef');
+    expect(window.localStorage.getItem('what2cook_voice_wake_word_v1')).toBe('Sous Chef');
+    expect(screen.getByText(/Sous Chef, next/i)).toBeInTheDocument();
+  });
 });

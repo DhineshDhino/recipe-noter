@@ -35,6 +35,9 @@ interface FlattenedStep {
   ingredients: ScopedIngredient[];
 }
 
+const WAKE_WORD_STORAGE_KEY = 'what2cook_voice_wake_word_v1';
+const WAKE_WORD_PRESETS = ['Chef', 'Sous Chef', 'Kitchen', 'ChefMate'] as const;
+
 export default function GuidedCookingModal({
   isOpen,
   onClose,
@@ -47,6 +50,35 @@ export default function GuidedCookingModal({
 }: GuidedCookingModalProps) {
   const dispatch = useDispatch();
   const completedStepIds = useSelector((state: RootState) => state.recipe.completedStepIds);
+  const [wakeWord, setWakeWord] = useState<string>('Chef');
+  const [isWakeWordPanelOpen, setIsWakeWordPanelOpen] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    try {
+      const saved = window.localStorage.getItem(WAKE_WORD_STORAGE_KEY);
+      if (saved && saved.trim()) {
+        setWakeWord(saved.trim());
+      }
+    } catch {
+      // Ignore storage access errors
+    }
+  }, []);
+
+  const updateWakeWord = useCallback((next: string) => {
+    setWakeWord(next);
+    if (typeof window === 'undefined') return;
+    try {
+      const clean = next.trim();
+      if (clean) {
+        window.localStorage.setItem(WAKE_WORD_STORAGE_KEY, clean);
+      } else {
+        window.localStorage.removeItem(WAKE_WORD_STORAGE_KEY);
+      }
+    } catch {
+      // Ignore storage access errors
+    }
+  }, []);
 
   const { isLocked: isScreenLocked, toggleWakeLock: toggleScreenLock } = useScreenWakeLock({
     autoRequest: isOpen,
@@ -209,6 +241,8 @@ export default function GuidedCookingModal({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, currentIndex, allSteps.length, lightboxUrl, currentStep]);
 
+  const effectiveWakeWord = wakeWord.trim() || 'Chef';
+
   // Hands-free Voice Navigation Hook (Story 22)
   const voiceNav = useVoiceNavigation({
     onNext: () => handleNext(false),
@@ -216,6 +250,7 @@ export default function GuidedCookingModal({
     onComplete: () => handleNext(true),
     onStartTimer: () => setIsTimerRunning(true),
     onPauseTimer: () => setIsTimerRunning(false),
+    wakeWord: effectiveWakeWord,
     enabled: isOpen,
   });
 
@@ -291,6 +326,23 @@ export default function GuidedCookingModal({
             <span className="hidden sm:inline">{isScreenLocked ? 'Screen Awake' : 'Awake Off'}</span>
           </button>
 
+          {/* Configurable Wake-Word Trigger Chip */}
+          <button
+            type="button"
+            aria-label="Configure voice wake word"
+            aria-expanded={isWakeWordPanelOpen}
+            onClick={() => setIsWakeWordPanelOpen(v => !v)}
+            className={`min-h-[40px] flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer shadow-xs ${
+              isWakeWordPanelOpen
+                ? 'bg-accent/15 border-accent/50 text-accent'
+                : 'bg-card-bg/90 border-white/[0.08] text-text-muted hover:text-foreground hover:border-white/20'
+            }`}
+            title={`Configure wake phrase (current: "${effectiveWakeWord}")`}
+          >
+            <span>🗣️</span>
+            <span className="hidden lg:inline max-w-[90px] truncate">{effectiveWakeWord}</span>
+          </button>
+
           {/* Hands-Free Voice Control Toggle (Story 22) */}
           <button
             type="button"
@@ -300,7 +352,7 @@ export default function GuidedCookingModal({
                 ? 'bg-red-500/20 text-red-400 border-red-500/50 shadow-[0_0_12px_rgba(239,68,68,0.4)] animate-pulse'
                 : 'bg-card-bg/90 border-white/[0.08] text-text-muted hover:text-foreground hover:border-accent/40'
             }`}
-            title="Hands-free kitchen voice control (Say: Next, Previous, Done, Start Timer)"
+            title={`Hands-free kitchen voice control (Say: "${effectiveWakeWord}, next / previous / done / start timer")`}
           >
             <span className="sm:hidden">{voiceNav.isListening ? '🎙️ Live' : '🎙️'}</span>
             <span className="hidden sm:inline">{voiceNav.isListening ? '🎙️ Listening...' : '🎙️ Voice Control'}</span>
@@ -318,6 +370,64 @@ export default function GuidedCookingModal({
           </button>
         </div>
       </header>
+
+      {/* Strict Wake-Word Config & Live Voice Feedback Bar */}
+      {(isWakeWordPanelOpen || voiceNav.isListening) && (
+        <div
+          aria-label="Voice wake-word settings"
+          className="px-3.5 sm:px-6 py-2.5 border-b border-white/[0.08] bg-card-elevated/90 flex flex-wrap items-center justify-between gap-2.5 text-xs"
+        >
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+            <span className="font-bold text-accent">Wake Word (Required):</span>
+            {WAKE_WORD_PRESETS.map(preset => {
+              const active = effectiveWakeWord.toLowerCase() === preset.toLowerCase();
+              return (
+                <button
+                  key={preset}
+                  type="button"
+                  onClick={() => updateWakeWord(preset)}
+                  className={`min-h-[34px] px-2.5 py-1 rounded-full font-semibold border transition-colors cursor-pointer ${
+                    active
+                      ? 'bg-accent text-background border-accent font-bold'
+                      : 'bg-card-bg text-text-muted border-white/[0.08] hover:text-foreground'
+                  }`}
+                >
+                  {preset}
+                </button>
+              );
+            })}
+            <input
+              type="text"
+              aria-label="Voice wake word"
+              value={wakeWord}
+              onChange={e => updateWakeWord(e.target.value)}
+              placeholder="Custom (e.g. Chef)"
+              className="min-h-[34px] w-32 sm:w-40 rounded-xl bg-background border border-white/[0.12] px-2.5 py-1 text-xs text-foreground outline-none focus:border-accent"
+            />
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 text-[11px] text-text-muted">
+            <span>
+              Say <strong className="text-foreground">&quot;{effectiveWakeWord}, next&quot;</strong> ·{' '}
+              <strong className="text-foreground">&quot;{effectiveWakeWord}, done&quot;</strong> ·{' '}
+              <strong className="text-foreground">&quot;{effectiveWakeWord}, start timer&quot;</strong>
+            </span>
+            {voiceNav.lastCommand && (
+              <span
+                className={`px-2 py-0.5 rounded-full font-mono ${
+                  voiceNav.lastStatus === 'missing_wake_word'
+                    ? 'bg-amber-500/15 text-amber-300 border border-amber-500/30'
+                    : 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+                }`}
+              >
+                {voiceNav.lastStatus === 'missing_wake_word'
+                  ? `Ignored "${voiceNav.lastCommand}" (needs "${effectiveWakeWord}")`
+                  : `Heard: "${voiceNav.lastCommand}"`}
+              </span>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Main Focus Content Area */}
       <main className="flex-1 overflow-y-auto px-3.5 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:p-8 flex flex-col justify-between max-w-5xl mx-auto w-full">

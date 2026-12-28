@@ -149,6 +149,10 @@ recipe-noter/
   ```bash
   npm run build
   ```
+- **Run Deterministic Browser E2E Suite (Zero LLM Tokens, `375×812` & `1440×900`)**:
+  ```bash
+  npm run test:e2e
+  ```
 - **Development Server**:
   ```bash
   npm run dev

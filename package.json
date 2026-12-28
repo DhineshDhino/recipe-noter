@@ -7,6 +7,11 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "test": "jest",
+    "test:e2e": "playwright test",
+    "test:e2e:mobile": "playwright test --project=mobile-375",
+    "test:e2e:desktop": "playwright test --project=desktop-1440",
+    "test:e2e:full": "npm run build && playwright test",
     "translate:recipes": "node scripts/translate-recipes.mjs"
   },
   "dependencies": {
@@ -19,6 +24,7 @@
     "react-redux": "^9.2.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/postcss": "^4",
     "@testing-library/dom": "^10.4.1",
     "@testing-library/jest-dom": "^6.9.1",

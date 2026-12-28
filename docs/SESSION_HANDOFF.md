@@ -2,18 +2,19 @@
 
 > **LATEST UPDATE (for the next Claude session) — read this block first; older sections below may be stale.**
 
-## 0. Current state (2026-12-26)
-- Branch `main`, latest changes pending commit/push confirmation (or ask user per AGENTS.md §5.4).
-- Verified after latest edits:
+## 0. Current state (2026-12-28)
+- Branch `main`, HEAD `b9fbc21` pushed; local uncommitted additions: extensive Playwright E2E suite (`e2e/`, `playwright.config.ts`), desktop `AppNavbar` background-pill spacing fix, and strict configurable Focus Mode wake-word voice control (`useVoiceNavigation.ts`, `GuidedCookingModal.tsx`) — awaiting commit/push confirmation per AGENTS.md §5.4.
+- Verified after latest edits (`task-1417`):
   - `npx tsc --noEmit -p .` → **0 errors**
-  - `npx jest --no-cache` → **54/54 suites, 418/418 tests pass**
-  - `npm run build` → **17 routes** (includes `/api/ai/transcribe-voice-note`)
-  - **Live Browser QA (`chrome-devtools-plugin` MCP at `375×812` mobile & `1440×900` laptop):** **PASS** across `/`, `/editor`, `/what-to-cook`, `/voice-lab`, `/voice-lab/leaderboard` — **0 console errors/warnings**, **0 horizontal overflow** (`scrollWidth <= innerWidth`), 4-tab bottom mobile nav (`Cook Mode`, `Noter Studio`, `Library`, `What to Cook`), `🎙️ AI Voice` button inside Recipe Noter Studio header opens `TamilVoiceNoteModal`, Cook Mode phase tabs + `Mise en Place` + `One Step at a Time` hero stepper (`Step 1 of 10` → `Step 2 of 10`), `What to Cook` mobile filter drawer toggle, Grocery List / Library / Focus Mode modals, Titanium (`stainless`) theme switcher, Studio `One-at-a-Time` & desktop `Split Preview`.
-- Backlog: **104/104 stories complete** (59–67 and 93 closed).
+  - `npx jest --no-cache` → **55/55 suites, 423/423 tests pass**
+  - `npm run build` → **17 routes**
+  - `npm run test:e2e` (zero LLM tokens) → **36/36 Playwright tests pass** (`18` specs × `mobile-375` & `desktop-1440`) across `cook-mode.spec.ts`, `discovery-and-modals.spec.ts`, `studio-and-voice.spec.ts`, and `pwa-offline-and-profile.spec.ts` with 0 runtime errors & 0 horizontal overflow.
+- Backlog: **104/104 stories complete**.
 
 ## 0.2 Next tasks
-1. Real-device iOS Safari / Android Chrome mic & PWA install test against Vercel HTTPS (`https://recipe-noter.vercel.app/`).
-2. Live audio transcription smoke test when production API keys (`GEMINI_API_KEY`, `GROQ_API_KEY`, `SARVAM_API_KEY`) are configured.
+1. Commit & push the Playwright E2E suite, `AppNavbar` pill spacing fix, and Focus Mode strict wake-word control (awaiting user approval).
+2. Add GitHub Actions CI workflow (`.github/workflows/ci.yml`) to auto-run `tsc`, `jest`, `next build`, and `npm run test:e2e` on every push/PR.
+3. Production Vercel environment & live smoke test: configure real API keys (`GEMINI_API_KEY`, `GROQ_API_KEY`, `SARVAM_API_KEY`, `BLOB_READ_WRITE_TOKEN`, `CLOUDINARY_*`, `FIREBASE_*`, `UPSTASH_REDIS_*`) and run a live audio upload + blind `/voice-lab` benchmark on `https://recipe-noter.vercel.app/` from a real phone (iOS Safari + Android Chrome) for mic, Wake Lock, and PWA Home Screen install.
 
 ---
 

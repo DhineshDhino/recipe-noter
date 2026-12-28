@@ -86,19 +86,19 @@ export default function AppNavbar() {
           className="pointer-events-none absolute inset-0 -z-10 bg-background/90 backdrop-blur-xl border-b border-white/[0.08]"
         />
 
-        <div className="max-w-7xl mx-auto flex items-center justify-between gap-1.5 sm:gap-3">
+        <div className="max-w-7xl mx-auto flex items-center justify-between gap-1.5 sm:gap-2.5">
           {/* Logo & Branding + Navigation Tabs (Inline on md+, Bottom Bar on <md) */}
-          <div className="flex items-center gap-2 lg:gap-6 min-w-0">
+          <div className="flex items-center gap-2 lg:gap-4 shrink-0">
             <button
               onClick={() => router.push('/')}
-              className="flex items-center gap-1.5 sm:gap-3 group text-left cursor-pointer focus:outline-none shrink-0"
+              className="flex items-center gap-1.5 sm:gap-2.5 group text-left cursor-pointer focus:outline-none shrink-0"
             >
               <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-tr from-accent via-amber-500 to-orange-400 flex items-center justify-center text-base sm:text-xl shadow-[0_0_20px_rgba(255,109,0,0.35)] group-hover:scale-105 transition-transform ring-1 ring-white/20">
                 🍳
               </div>
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5 sm:gap-2">
-                  <span className="font-extrabold text-xs min-[400px]:text-sm sm:text-xl tracking-tight text-foreground group-hover:text-accent transition-colors whitespace-nowrap">
+                  <span className="font-extrabold text-xs min-[400px]:text-sm sm:text-lg lg:text-xl tracking-tight text-foreground group-hover:text-accent transition-colors whitespace-nowrap">
                     What 2 Cook
                   </span>
                   <span className="hidden sm:inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold bg-accent/15 text-accent border border-accent/30 uppercase tracking-wider">
@@ -113,17 +113,17 @@ export default function AppNavbar() {
                     </span>
                   )}
                 </div>
-                <p className="text-[10px] text-text-muted hidden lg:block">
+                <p className="text-[10px] text-text-muted hidden 2xl:block">
                   Smart Culinary Suggestions & Modular Precision Cooking
                 </p>
               </div>
             </button>
 
             {/* Primary Navigation Tabs: Bottom Tab Bar on Phones (<md), Pill Bar on Desktop (md+) */}
-            <div className="fixed bottom-0 inset-x-0 z-40 grid grid-cols-4 gap-0.5 sm:gap-1 bg-card-bg/95 backdrop-blur-2xl border-t border-white/[0.08] px-1 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-[0_-8px_30px_rgba(0,0,0,0.65)] md:static md:flex md:items-center md:gap-1 md:bg-card-bg/90 md:border md:border-white/[0.08] md:p-1 md:rounded-xl md:shadow-inner">
+            <div className="fixed bottom-0 inset-x-0 z-40 grid grid-cols-4 gap-0.5 sm:gap-1 bg-card-bg/95 backdrop-blur-2xl border-t border-white/[0.08] px-1 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-[0_-8px_30px_rgba(0,0,0,0.65)] md:static md:flex md:items-center md:gap-1 md:bg-card-bg/90 md:border md:border-white/[0.08] md:p-1 md:rounded-xl md:shadow-inner shrink-0">
               <button
                 onClick={() => router.push('/')}
-                className={`flex flex-col md:flex-row items-center justify-center gap-0.5 md:gap-1.5 min-h-[48px] md:min-h-0 px-0.5 md:px-3 py-1 md:py-1.5 rounded-xl md:rounded-lg text-[9.5px] sm:text-[10px] md:text-xs font-bold leading-tight tracking-tight md:tracking-normal transition-all cursor-pointer ${
+                className={`flex flex-col md:flex-row items-center justify-center gap-0.5 md:gap-1.5 min-h-[48px] md:min-h-0 px-0.5 md:px-2.5 py-1 md:py-1.5 rounded-xl md:rounded-lg text-[9.5px] sm:text-[10px] md:text-xs font-bold leading-tight tracking-tight md:tracking-normal transition-all cursor-pointer whitespace-nowrap ${
                   pathname === '/'
                     ? 'bg-accent text-background shadow-md'
                     : 'text-text-muted hover:text-foreground hover:bg-white/[0.04]'
@@ -134,7 +134,7 @@ export default function AppNavbar() {
               </button>
               <button
                 onClick={() => router.push('/editor')}
-                className={`flex flex-col md:flex-row items-center justify-center gap-0.5 md:gap-1.5 min-h-[48px] md:min-h-0 px-0.5 md:px-3 py-1 md:py-1.5 rounded-xl md:rounded-lg text-[9.5px] sm:text-[10px] md:text-xs font-bold leading-tight tracking-tight md:tracking-normal transition-all cursor-pointer ${
+                className={`flex flex-col md:flex-row items-center justify-center gap-0.5 md:gap-1.5 min-h-[48px] md:min-h-0 px-0.5 md:px-2.5 py-1 md:py-1.5 rounded-xl md:rounded-lg text-[9.5px] sm:text-[10px] md:text-xs font-bold leading-tight tracking-tight md:tracking-normal transition-all cursor-pointer whitespace-nowrap ${
                   pathname === '/editor'
                     ? 'bg-accent text-background shadow-md'
                     : 'text-text-muted hover:text-foreground hover:bg-white/[0.04]'
@@ -145,7 +145,7 @@ export default function AppNavbar() {
               </button>
               <button
                 onClick={() => setIsLibraryOpen(true)}
-                className="flex flex-col md:flex-row items-center justify-center gap-0.5 md:gap-1.5 min-h-[48px] md:min-h-0 px-0.5 md:px-3 py-1 md:py-1.5 rounded-xl md:rounded-lg text-[9.5px] sm:text-[10px] md:text-xs font-bold leading-tight tracking-tight md:tracking-normal text-text-muted hover:text-foreground hover:bg-white/[0.04] transition-all cursor-pointer relative"
+                className="flex flex-col md:flex-row items-center justify-center gap-0.5 md:gap-1.5 min-h-[48px] md:min-h-0 px-0.5 md:px-2.5 py-1 md:py-1.5 rounded-xl md:rounded-lg text-[9.5px] sm:text-[10px] md:text-xs font-bold leading-tight tracking-tight md:tracking-normal text-text-muted hover:text-foreground hover:bg-white/[0.04] transition-all cursor-pointer relative whitespace-nowrap"
               >
                 <span className="text-base md:text-xs">📚</span>
                 <span className="truncate max-w-full">Library</span>
@@ -155,7 +155,7 @@ export default function AppNavbar() {
               </button>
               <button
                 onClick={() => setIsWhatToCookOpen(true)}
-                className="flex flex-col md:flex-row items-center justify-center gap-0.5 md:gap-1.5 min-h-[48px] md:min-h-0 px-0.5 md:px-3 py-1 md:py-1.5 rounded-xl md:rounded-lg text-[9.5px] sm:text-[10px] md:text-xs font-bold leading-tight tracking-tight md:tracking-normal bg-accent/15 text-accent hover:bg-accent/25 border border-accent/35 transition-all cursor-pointer shadow-xs"
+                className="flex flex-col md:flex-row items-center justify-center gap-0.5 md:gap-1.5 min-h-[48px] md:min-h-0 px-0.5 md:px-2.5 py-1 md:py-1.5 rounded-xl md:rounded-lg text-[9.5px] sm:text-[10px] md:text-xs font-bold leading-tight tracking-tight md:tracking-normal bg-accent/15 text-accent hover:bg-accent/25 border border-accent/35 transition-all cursor-pointer shadow-xs whitespace-nowrap"
                 title="Smart What to Cook Recommendation Engine"
               >
                 <span className="text-base md:text-xs">🍽️</span>
@@ -165,7 +165,7 @@ export default function AppNavbar() {
           </div>
 
           {/* Right Action Toolbar: Voice Status, Wake Lock, Quick Switcher, New Recipe & User Profile */}
-          <div className="flex items-center gap-1 sm:gap-2.5 shrink-0">
+          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
             {/* Story 63: Floating Background Voice Extraction Pill */}
             {mounted &&
               voiceTaskStatus &&
@@ -174,7 +174,7 @@ export default function AppNavbar() {
                   type="button"
                   data-testid="navbar-voice-task-pill"
                   onClick={() => setIsVoiceModalOpen(true)}
-                  className={`min-h-[36px] sm:min-h-[40px] px-2.5 sm:px-3 rounded-xl border text-[11px] sm:text-xs font-bold cursor-pointer transition-all flex items-center gap-1.5 ${
+                  className={`min-h-[36px] sm:min-h-[40px] px-2.5 sm:px-3 rounded-xl border text-[11px] sm:text-xs font-bold cursor-pointer transition-all flex items-center gap-1.5 shrink-0 ${
                     voiceTaskStatus.status === 'ready'
                       ? 'bg-emerald-500/20 border-emerald-500/45 text-emerald-300 shadow-[0_0_12px_rgba(16,185,129,0.25)]'
                       : 'bg-accent/20 border-accent/45 text-accent animate-pulse'
@@ -186,7 +186,7 @@ export default function AppNavbar() {
                   }
                 >
                   <span>{voiceTaskStatus.status === 'ready' ? '🍳' : '🎙️'}</span>
-                  <span className="hidden sm:inline max-w-[140px] truncate">
+                  <span className="hidden sm:inline max-w-[115px] truncate">
                     {voiceTaskStatus.status === 'ready'
                       ? `Ready: ${voiceTaskStatus.recipeName || 'Recipe'}`
                       : 'AI Extracting...'}
@@ -197,7 +197,7 @@ export default function AppNavbar() {
             {/* Screen Wake Lock Toggle (Story 68) */}
             <button
               onClick={() => toggleWakeLock()}
-              className={`flex items-center justify-center gap-1.5 min-w-[36px] min-h-[36px] sm:min-w-[40px] sm:min-h-[40px] px-2 sm:px-3 py-1.5 rounded-xl border text-xs font-semibold transition-all cursor-pointer ${
+              className={`flex items-center justify-center gap-1.5 min-w-[36px] min-h-[36px] sm:min-w-[40px] sm:min-h-[40px] px-2 sm:px-2.5 py-1.5 rounded-xl border text-xs font-semibold transition-all cursor-pointer ${
                 isLocked
                   ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-400 shadow-[0_0_12px_rgba(16,185,129,0.25)]'
                   : 'bg-card-bg/90 border-white/[0.08] text-text-muted hover:text-foreground hover:border-white/20'
@@ -205,7 +205,7 @@ export default function AppNavbar() {
               title={isLocked ? 'Screen Wake Lock Active (Screen will not sleep)' : 'Click to keep screen awake while cooking'}
             >
               <span className={isLocked ? 'animate-pulse' : 'opacity-60'}>💡</span>
-              <span className="hidden xl:inline text-[11px] font-medium">
+              <span className="hidden 2xl:inline text-[11px] font-medium">
                 {isLocked ? 'Awake' : 'Screen'}
               </span>
             </button>
