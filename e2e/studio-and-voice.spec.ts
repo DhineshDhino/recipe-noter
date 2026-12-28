@@ -9,9 +9,13 @@ import {
 test.describe('Recipe Noter Studio, AI Voice Pipeline & Voice Lab', () => {
   test('Studio Setup: Master Registry, Media Bin Presets, Translation Drawer, Step Details & Draft Reload Persistence', async ({
     page,
-  }) => {
+  }, testInfo) => {
     const errors = trackErrors(page);
     await page.goto('/editor');
+
+    if (testInfo.project.name === 'mobile-375') {
+      await page.getByRole('button', { name: /Full View/i }).click();
+    }
 
     // Fill recipe title and verify draft persists after reload
     await page.getByPlaceholder(/e\.g\., Adai/i).fill('Saffron Ghee Pongal');
@@ -28,10 +32,11 @@ test.describe('Recipe Noter Studio, AI Voice Pipeline & Voice Lab', () => {
     await expect(page.locator('input[value*="Soaked mixed dals"]').first()).toBeVisible();
     await expect(page.getByRole('button', { name: /Auto-Translate \(Tamil \/ Hindi\)/i })).toBeVisible();
 
-    // Switch to Prep Phase -> add step -> expand Step details -> configure metadata
+    // Switch to Prep Phase -> add step -> reveal Step actions -> expand Step details
     await page.getByRole('tab', { name: /Prep Phase/i }).click();
     await page.getByPlaceholder(/e\.g\., Wash all ingredients thoroughly/i).fill('Wash rice and dal cleanly');
     await page.getByRole('button', { name: /\+ Add Step/i }).first().click();
+    await page.getByRole('button', { name: /Step actions/i }).first().click();
     await page.getByTitle(/Step details/i).first().click();
     await expect(page.getByText(/Scales with servings \(yield\)/i)).toBeVisible();
 
@@ -49,8 +54,13 @@ test.describe('Recipe Noter Studio, AI Voice Pipeline & Voice Lab', () => {
     const errors = trackErrors(page);
     await page.goto('/editor');
 
-    await page.getByRole('button', { name: /One-at-a-Time/i }).click();
-    await expect(page.getByText('1. Dish Basics & Station Gear')).toBeVisible();
+    if (testInfo.project.name === 'mobile-375') {
+      // Mobile defaults automatically to One-at-a-Time guided mode
+      await expect(page.getByText('1. Dish Basics & Station Gear')).toBeVisible();
+    } else {
+      await page.getByRole('button', { name: /One-at-a-Time/i }).click();
+      await expect(page.getByText('1. Dish Basics & Station Gear')).toBeVisible();
+    }
     await page.getByRole('button', { name: /Next Section/i }).click();
     await expect(page.getByText('2. Meal Slots & Dietary Tags')).toBeVisible();
 
@@ -61,6 +71,7 @@ test.describe('Recipe Noter Studio, AI Voice Pipeline & Voice Lab', () => {
     await expect(page.locator('#guided-step-text')).toHaveValue('Rinse soaked lentils twice');
 
     if (testInfo.project.name === 'desktop-1440') {
+      await page.getByRole('button', { name: /More studio actions/i }).click();
       await page.getByRole('button', { name: /Split Preview/i }).click();
       await expect(page.getByLabel(/Live Split Preview/i)).toBeVisible();
     }

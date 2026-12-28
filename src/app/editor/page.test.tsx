@@ -25,12 +25,13 @@ const renderWithRedux = (component: React.ReactElement) => {
 };
 
 describe('Editor Page — Story 12.1 & 16', () => {
-  it('renders the Recipe Editor header with AI Voice, Live Preview, and Publish buttons', () => {
+  it('renders the Recipe Editor header with AI Voice, Publish, and More menu (Live Preview)', () => {
     renderWithRedux(<EditorPage />);
     expect(screen.getByRole('heading', { name: /Recipe Editor/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /AI Voice/i })).toBeInTheDocument();
-    expect(screen.getByText(/Live Preview/i)).toBeInTheDocument();
     expect(screen.getByText(/Publish & Cook/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /More studio actions/i }));
+    expect(screen.getByText(/Live Preview/i)).toBeInTheDocument();
   });
 
   it('opens Tamil Voice Note AI modal when clicking AI Voice inside Recipe Noter Studio', () => {
@@ -82,8 +83,9 @@ describe('Editor Page — Story 12.1 & 16', () => {
 
   // Story 12.1: Live Preview Modal & Publish Action
   describe('Story 12.1: Live Preview Modal & Publish Action', () => {
-    it('opens and closes the Live Preview modal when clicking Live Preview button', () => {
+    it('opens and closes the Live Preview modal when clicking Live Preview inside More menu', () => {
       renderWithRedux(<EditorPage />);
+      fireEvent.click(screen.getByRole('button', { name: /More studio actions/i }));
       const previewBtn = screen.getByText(/Live Preview/i);
       fireEvent.click(previewBtn);
 
@@ -120,7 +122,11 @@ describe('Editor Page — Story 12.1 & 16', () => {
       const prepTab = screen.getByRole('tab', { name: /Prep Phase/i });
       fireEvent.click(prepTab);
 
-      // Look for the step details gear button ⚙️
+      // Reveal first step actions, then open step details gear button ⚙️
+      const stepActionToggles = screen.getAllByRole('button', { name: /Step actions/i });
+      expect(stepActionToggles.length).toBeGreaterThan(0);
+      fireEvent.click(stepActionToggles[0]);
+
       const detailsButtons = screen.getAllByTitle(/Step details/i);
       expect(detailsButtons.length).toBeGreaterThan(0);
 
@@ -144,7 +150,8 @@ describe('Editor Page — Story 12.1 & 16', () => {
       const prepTab = screen.getByRole('tab', { name: /Prep Phase/i });
       fireEvent.click(prepTab);
 
-      // Open first step details
+      // Reveal step actions and open first step details
+      fireEvent.click(screen.getAllByRole('button', { name: /Step actions/i })[0]);
       const detailsButtons = screen.getAllByTitle(/Step details/i);
       fireEvent.click(detailsButtons[0]);
 
@@ -192,7 +199,8 @@ describe('Editor Page — Story 12.1 & 16', () => {
       // Quick Media Bin docked bar should be visible
       expect(screen.getByText(/Media Bin \(5 photos ready\)/i)).toBeInTheDocument();
 
-      // Open step details
+      // Reveal step actions and open step details
+      fireEvent.click(screen.getAllByRole('button', { name: /Step actions/i })[0]);
       const detailsButtons = screen.getAllByTitle(/Step details/i);
       fireEvent.click(detailsButtons[0]);
 
@@ -261,8 +269,9 @@ describe('Editor Page — Story 12.1 & 16', () => {
       expect(screen.getByDisplayValue('Rinse lentils twice')).toBeInTheDocument();
     });
 
-    it('toggles desktop Split Preview side pane', () => {
+    it('toggles desktop Split Preview side pane via More menu', () => {
       renderWithRedux(<EditorPage />);
+      fireEvent.click(screen.getByRole('button', { name: /More studio actions/i }));
       fireEvent.click(screen.getByRole('button', { name: /Split Preview/i }));
       expect(screen.getByLabelText(/Live Split Preview/i)).toBeInTheDocument();
     });

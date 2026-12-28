@@ -52,6 +52,7 @@ export default function GuidedCookingModal({
   const completedStepIds = useSelector((state: RootState) => state.recipe.completedStepIds);
   const [wakeWord, setWakeWord] = useState<string>('Chef');
   const [isWakeWordPanelOpen, setIsWakeWordPanelOpen] = useState<boolean>(false);
+  const [isFocusDrawerOpen, setIsFocusDrawerOpen] = useState<boolean>(false);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -292,9 +293,17 @@ export default function GuidedCookingModal({
                 Focus Mode
               </span>
             </div>
-            <p className="text-[11px] sm:text-xs text-text-muted">
-              Step {currentIndex + 1} of {totalSteps} • {progressPercent}% complete
-            </p>
+            <button
+              type="button"
+              onClick={() => setIsFocusDrawerOpen(v => !v)}
+              aria-expanded={isFocusDrawerOpen}
+              aria-label="Step jumper and focus options"
+              className="mt-0.5 inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-semibold text-text-muted hover:text-accent transition-colors cursor-pointer"
+              title="Open step jumper, Screen Awake, and step actions"
+            >
+              <span>Step {currentIndex + 1} of {totalSteps} • {progressPercent}%</span>
+              <span className="text-[10px] opacity-80">{isFocusDrawerOpen ? '▲' : '▾'}</span>
+            </button>
           </div>
         </div>
 
@@ -311,21 +320,6 @@ export default function GuidedCookingModal({
 
         {/* Header Right Actions */}
         <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
-          {/* Screen Wake Lock Indicator (Story 68) */}
-          <button
-            type="button"
-            onClick={toggleScreenLock}
-            className={`min-h-[40px] flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer shadow-xs ${
-              isScreenLocked
-                ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/50 shadow-[0_0_12px_rgba(16,185,129,0.3)]'
-                : 'bg-card-bg/90 border-white/[0.08] text-text-muted hover:text-foreground hover:border-white/20'
-            }`}
-            title={isScreenLocked ? 'Screen Awake Active (Will not sleep while cooking)' : 'Click to keep screen awake'}
-          >
-            <span className={isScreenLocked ? 'animate-pulse' : 'opacity-60'}>💡</span>
-            <span className="hidden sm:inline">{isScreenLocked ? 'Screen Awake' : 'Awake Off'}</span>
-          </button>
-
           {/* Configurable Wake-Word Trigger Chip */}
           <button
             type="button"
@@ -370,6 +364,92 @@ export default function GuidedCookingModal({
           </button>
         </div>
       </header>
+
+      {/* Collapsible Step Jumper & Focus Options Drawer */}
+      {isFocusDrawerOpen && (
+        <div
+          aria-label="Focus mode options and step jumper"
+          className="px-3.5 sm:px-6 py-3 border-b border-white/[0.08] bg-card-elevated/95 space-y-3"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={toggleScreenLock}
+                className={`min-h-[40px] flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer shadow-xs ${
+                  isScreenLocked
+                    ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/50'
+                    : 'bg-card-bg/90 border-white/[0.08] text-text-muted hover:text-foreground hover:border-white/20'
+                }`}
+                title={isScreenLocked ? 'Screen Awake Active (Will not sleep while cooking)' : 'Click to keep screen awake'}
+              >
+                <span className={isScreenLocked ? 'animate-pulse' : 'opacity-60'}>💡</span>
+                <span>{isScreenLocked ? 'Screen Awake' : 'Awake Off'}</span>
+              </button>
+
+              {!isCelebration && currentStep && (
+                <button
+                  type="button"
+                  onClick={handleToggleCurrentStep}
+                  className={`min-h-[40px] flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-bold transition-all cursor-pointer shadow-xs ${
+                    completedStepIds[currentStep.stepKey]
+                      ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/40'
+                      : 'bg-card-bg/90 text-text-muted border-white/[0.08] hover:text-foreground hover:border-accent/40'
+                  }`}
+                  title="Toggle done status for this step"
+                >
+                  <span>{completedStepIds[currentStep.stepKey] ? '✓ Done' : '○ Mark Done'}</span>
+                </button>
+              )}
+
+              {!isCelebration && currentIndex < totalSteps - 1 && (
+                <button
+                  type="button"
+                  onClick={() => handleNext(false)}
+                  className="min-h-[40px] px-3 py-1.5 rounded-xl bg-card-bg/90 border border-white/[0.08] hover:border-accent/40 text-foreground font-semibold text-xs hover:text-accent transition-all flex items-center gap-1.5 cursor-pointer shadow-xs"
+                  title="Move to next step without completing (Right Arrow)"
+                >
+                  <span>Next (Skip)</span>
+                  <span>➡</span>
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* Jump-to-step Mini Carousel Strip */}
+          {!isCelebration && (
+            <div className="p-2 rounded-2xl bg-card-bg/80 border border-white/[0.08] flex items-center gap-1.5 overflow-x-auto shadow-inner">
+              {allSteps.map((s, idx) => {
+                const isCurrent = idx === currentIndex;
+                const isDone = completedStepIds[s.stepKey];
+
+                return (
+                  <button
+                    key={s.stepKey}
+                    onClick={() => {
+                      handleJumpToStep(idx);
+                      setIsFocusDrawerOpen(false);
+                    }}
+                    className={`flex-shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-mono font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+                      isCurrent
+                        ? 'bg-accent text-background shadow-md ring-2 ring-accent'
+                        : isDone
+                        ? 'bg-emerald-950/40 text-emerald-400 border border-emerald-500/40'
+                        : 'bg-background/80 text-text-muted hover:text-foreground border border-white/[0.06]'
+                    }`}
+                    title={`${s.phaseName} - ${s.blockName}`}
+                  >
+                    <span>{isDone ? '✓' : idx + 1}</span>
+                    <span className="hidden md:inline font-sans font-normal truncate max-w-[80px]">
+                      {s.blockName}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Strict Wake-Word Config & Live Voice Feedback Bar */}
       {(isWakeWordPanelOpen || voiceNav.isListening) && (
@@ -710,85 +790,30 @@ export default function GuidedCookingModal({
           </div>
         )}
 
-        {/* Bottom Navigation Toolbar */}
+        {/* Bottom Navigation Toolbar (Clean 2-button focus footer) */}
         {!isCelebration && (
-          <div className="pt-6 space-y-4">
-            {/* Main Action Buttons */}
-            <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="pt-6">
+            <div className="flex items-center justify-between gap-3">
               {/* Previous Button */}
               <button
                 onClick={handlePrevious}
                 disabled={currentIndex === 0}
-                className="px-4 sm:px-5 py-3 rounded-2xl bg-card-bg/90 border border-white/[0.08] hover:border-accent/40 text-foreground font-semibold text-xs sm:text-sm disabled:opacity-30 disabled:cursor-not-allowed transition-all flex items-center gap-2 cursor-pointer shadow-xs"
+                className="min-h-[46px] px-4 sm:px-5 py-3 rounded-2xl bg-card-bg/90 border border-white/[0.08] hover:border-accent/40 text-foreground font-semibold text-xs sm:text-sm disabled:opacity-30 disabled:cursor-not-allowed transition-all flex items-center gap-2 cursor-pointer shadow-xs"
                 title="Go to previous step (Left Arrow)"
               >
                 <span>⬅</span>
                 <span>Previous</span>
               </button>
 
-              {/* Checkbox toggle status */}
+              {/* Complete & Next / Finish Cooking */}
               <button
-                onClick={handleToggleCurrentStep}
-                className={`flex items-center gap-2 px-4 py-2.5 rounded-xl border text-xs font-bold transition-all cursor-pointer shadow-xs ${
-                  completedStepIds[currentStep.stepKey]
-                    ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/40 shadow-[0_0_12px_rgba(16,185,129,0.2)]'
-                    : 'bg-card-bg/90 text-text-muted border-white/[0.08] hover:text-foreground hover:border-accent/40'
-                }`}
-                title="Toggle done status for this step"
+                onClick={() => handleNext(true)}
+                className="min-h-[46px] flex-1 sm:flex-initial justify-center px-5 sm:px-8 py-3 rounded-2xl bg-accent text-background font-black text-xs sm:text-sm hover:bg-accent/85 transition-all shadow-[0_0_20px_rgba(255,109,0,0.35)] hover:scale-[1.02] active:scale-95 flex items-center gap-2 cursor-pointer"
+                title="Mark as done and advance to next step (Space / Enter)"
               >
-                <span>{completedStepIds[currentStep.stepKey] ? '✓ Done' : '○ Mark Done'}</span>
+                <span>{currentIndex === totalSteps - 1 ? '🎉 Finish Cooking' : '✓ Complete & Next'}</span>
+                <span>➡</span>
               </button>
-
-              {/* Next without completing & Complete & Next */}
-              <div className="flex flex-1 sm:flex-initial items-center justify-end gap-2">
-                {currentIndex < totalSteps - 1 && (
-                  <button
-                    onClick={() => handleNext(false)}
-                    className="min-h-[46px] px-3.5 sm:px-4 py-3 rounded-2xl bg-card-bg/90 border border-white/[0.08] hover:border-accent/40 text-foreground font-semibold text-xs sm:text-sm hover:text-accent transition-all flex items-center gap-1.5 cursor-pointer shadow-xs"
-                    title="Move to next step without completing (Right Arrow)"
-                  >
-                    <span>Next</span>
-                    <span>➡</span>
-                  </button>
-                )}
-
-                <button
-                  onClick={() => handleNext(true)}
-                  className="min-h-[46px] flex-1 sm:flex-initial justify-center px-4 sm:px-7 py-3 rounded-2xl bg-accent text-background font-black text-xs sm:text-sm hover:bg-accent/85 transition-all shadow-[0_0_20px_rgba(255,109,0,0.35)] hover:scale-105 active:scale-95 flex items-center gap-2 cursor-pointer"
-                  title="Mark as done and advance to next step (Space / Enter)"
-                >
-                  <span>{currentIndex === totalSteps - 1 ? '🎉 Finish Cooking' : '✓ Complete & Next'}</span>
-                  <span>➡</span>
-                </button>
-              </div>
-            </div>
-
-            {/* Jump-to-step Mini Carousel Strip */}
-            <div className="p-2 rounded-2xl bg-card-bg/80 backdrop-blur-sm border border-white/[0.08] flex items-center gap-1.5 overflow-x-auto shadow-inner">
-              {allSteps.map((s, idx) => {
-                const isCurrent = idx === currentIndex;
-                const isDone = completedStepIds[s.stepKey];
-
-                return (
-                  <button
-                    key={s.stepKey}
-                    onClick={() => handleJumpToStep(idx)}
-                    className={`flex-shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-mono font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
-                      isCurrent
-                        ? 'bg-accent text-background shadow-md ring-2 ring-accent'
-                        : isDone
-                        ? 'bg-emerald-950/40 text-emerald-400 border border-emerald-500/40'
-                        : 'bg-background/80 text-text-muted hover:text-foreground border border-white/[0.06]'
-                    }`}
-                    title={`${s.phaseName} - ${s.blockName}`}
-                  >
-                    <span>{isDone ? '✓' : idx + 1}</span>
-                    <span className="hidden md:inline font-sans font-normal truncate max-w-[80px]">
-                      {s.blockName}
-                    </span>
-                  </button>
-                );
-              })}
             </div>
           </div>
         )}

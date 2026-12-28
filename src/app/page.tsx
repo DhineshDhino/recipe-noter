@@ -615,6 +615,8 @@ export default function Home() {
   } = useSelector((state: RootState) => state.recipe);
 
   const [showTasteControls, setShowTasteControls] = useState(false);
+  const [isMoreMenuOpen, setIsMoreMenuOpen] = useState(false);
+  const [isPreferencesOpen, setIsPreferencesOpen] = useState(false);
   const [isGuidedModeOpen, setIsGuidedModeOpen] = useState(false);
   const [isGroceryModalOpen, setIsGroceryModalOpen] = useState(false);
   const [activePhaseTab, setActivePhaseTab] = useState<'all' | 'mise' | 'prep' | 'passive' | 'cook' | 'community'>('all');
@@ -627,6 +629,12 @@ export default function Home() {
     stage: 'while_cooking' | 'after_step';
     stepText?: string;
   } | null>(null);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined' && window.innerWidth < 640) {
+      setStepDisplayMode('one_by_one');
+    }
+  }, []);
 
   const cachedLocaleForActive =
     recipe && language !== 'en' ? translatedLocalesCache?.[recipe.id]?.[language] : undefined;
@@ -872,16 +880,6 @@ export default function Home() {
               <h1 className={`${isHeaderCollapsed ? 'text-2xl sm:text-3xl' : 'text-3xl sm:text-4xl'} font-extrabold tracking-tight text-foreground`}>
                 {displayRecipe.name}
               </h1>
-              <button
-                type="button"
-                onClick={() => dispatch(toggleFavorite(recipe.id))}
-                className={`text-xl p-1.5 rounded-xl bg-card-bg/90 border border-white/[0.08] transition-transform hover:scale-110 cursor-pointer shadow-xs ${
-                  isFavorite ? 'text-red-500 border-red-500/30' : 'text-text-muted hover:text-red-400'
-                }`}
-                title={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
-              >
-                {isFavorite ? '❤️' : '🤍'}
-              </button>
               {recipe.id !== 'recipe_adai_001' && (
                 <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-accent/15 text-accent border border-accent/30 shadow-xs">
                   Custom Recipe
@@ -906,44 +904,16 @@ export default function Home() {
             )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
-            {/* Story 53: Minimize / Expand Header Toggle */}
-            <button
-              id="toggle-header-collapse-btn"
-              type="button"
-              onClick={() => dispatch(toggleHeaderCollapsed())}
-              className="min-h-[42px] flex items-center gap-1.5 px-3 py-2 rounded-xl bg-card-bg/90 border border-white/[0.08] hover:border-accent/40 text-text-muted hover:text-foreground text-xs font-semibold transition-all cursor-pointer shadow-xs"
-            >
-              <span>{isHeaderCollapsed ? '▼ Expand Header' : '▲ Minimize Header'}</span>
-            </button>
-
-            {!isHeaderCollapsed && (
-              <>
-                {/* Story 74: Print Recipe Button */}
-                <button
-                  id="print-recipe-btn"
-                  type="button"
-                  onClick={() => {
-                    if (typeof window !== 'undefined') window.print();
-                  }}
-                  className="min-h-[42px] flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl bg-card-bg/90 border border-white/[0.08] hover:border-accent/40 text-foreground text-xs font-semibold transition-all cursor-pointer shadow-xs"
-                  title="Print ink-friendly recipe card or export to PDF"
-                >
-                  <span>🖨️</span>
-                  <span className="hidden sm:inline">Print / PDF</span>
-                </button>
-
-                {/* Smart Grocery List Button (Story 23) */}
-                <button
-                  type="button"
-                  onClick={() => setIsGroceryModalOpen(true)}
-                  className="min-h-[42px] flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl bg-card-bg/90 border border-white/[0.08] hover:border-accent/40 text-foreground text-xs font-semibold transition-all cursor-pointer shadow-xs"
-                  title="Open smart grocery list for this recipe"
-                >
-                  <span>🛒</span>
-                  <span className="hidden sm:inline">{getUiString('groceryList', language)}</span>
-                </button>
-              </>
+          <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 relative">
+            {isHeaderCollapsed && (
+              <button
+                id="toggle-header-collapse-btn"
+                type="button"
+                onClick={() => dispatch(toggleHeaderCollapsed())}
+                className="min-h-[42px] flex items-center gap-1.5 px-3 py-2 rounded-xl bg-card-bg/90 border border-white/[0.08] hover:border-accent/40 text-text-muted hover:text-foreground text-xs font-semibold transition-all cursor-pointer shadow-xs"
+              >
+                <span>▼ Expand Header</span>
+              </button>
             )}
 
             <button
@@ -955,16 +925,92 @@ export default function Home() {
               <span>🎯</span>
               <span>{getUiString('focusMode', language)}</span>
             </button>
-            {!isHeaderCollapsed && (
-              <Link
-                href="/editor"
-                onClick={handleEditInNoter}
-                className="min-h-[42px] flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-accent/15 text-accent border border-accent/40 hover:bg-accent/25 text-xs font-bold transition-all shadow-xs"
+
+            <div className="relative">
+              <button
+                type="button"
+                aria-label="More recipe actions"
+                aria-expanded={isMoreMenuOpen}
+                onClick={() => setIsMoreMenuOpen(v => !v)}
+                className="min-w-[42px] min-h-[42px] flex items-center justify-center px-3 py-2 rounded-xl bg-card-bg/90 border border-white/[0.08] hover:border-accent/40 text-foreground text-base font-bold transition-all cursor-pointer shadow-xs"
+                title="Grocery List, Edit, Favorite, Print & Header options"
               >
-                <span>📝</span>
-                <span>Edit in Noter</span>
-              </Link>
-            )}
+                ⋯
+              </button>
+
+              {isMoreMenuOpen && (
+                <>
+                  <div
+                    className="fixed inset-0 z-30"
+                    onClick={() => setIsMoreMenuOpen(false)}
+                  />
+                  <div
+                    role="menu"
+                    aria-label="Recipe actions menu"
+                    className="absolute right-0 top-full mt-2 w-56 rounded-2xl bg-card-bg/95 backdrop-blur-xl border border-white/[0.12] p-2 shadow-2xl z-40 space-y-1 text-xs"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsGroceryModalOpen(true);
+                        setIsMoreMenuOpen(false);
+                      }}
+                      className="w-full min-h-[40px] flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-white/[0.06] text-foreground font-semibold text-left cursor-pointer"
+                      title="Open smart grocery list for this recipe"
+                    >
+                      <span>🛒</span>
+                      <span>{getUiString('groceryList', language)}</span>
+                    </button>
+                    <Link
+                      href="/editor"
+                      onClick={() => {
+                        handleEditInNoter();
+                        setIsMoreMenuOpen(false);
+                      }}
+                      className="w-full min-h-[40px] flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-white/[0.06] text-accent font-semibold"
+                    >
+                      <span>📝</span>
+                      <span>Edit in Noter</span>
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        dispatch(toggleFavorite(recipe.id));
+                        setIsMoreMenuOpen(false);
+                      }}
+                      className="w-full min-h-[40px] flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-white/[0.06] text-foreground font-semibold text-left cursor-pointer"
+                    >
+                      <span>{isFavorite ? '❤️' : '🤍'}</span>
+                      <span>{isFavorite ? 'Remove Favorite' : 'Add to Favorites'}</span>
+                    </button>
+                    <button
+                      id="print-recipe-btn"
+                      type="button"
+                      onClick={() => {
+                        setIsMoreMenuOpen(false);
+                        if (typeof window !== 'undefined') window.print();
+                      }}
+                      className="w-full min-h-[40px] flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-white/[0.06] text-foreground font-semibold text-left cursor-pointer"
+                    >
+                      <span>🖨️</span>
+                      <span>Print / PDF</span>
+                    </button>
+                    <button
+                      id="toggle-header-collapse-btn"
+                      type="button"
+                      onClick={() => {
+                        dispatch(toggleHeaderCollapsed());
+                        setIsMoreMenuOpen(false);
+                      }}
+                      className="w-full min-h-[40px] flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-white/[0.06] text-text-muted hover:text-foreground font-semibold text-left cursor-pointer"
+                    >
+                      <span>{isHeaderCollapsed ? '▼' : '▲'}</span>
+                      <span>{isHeaderCollapsed ? 'Expand Header' : 'Minimize Header'}</span>
+                    </button>
+                  </div>
+                </>
+              )}
+            </div>
           </div>
         </div>
 
@@ -1007,58 +1053,33 @@ export default function Home() {
               )}
             </div>
 
-            {/* Story 55: Whole-Recipe Language Pill Switcher */}
-            <div className="flex items-center bg-card-bg/90 border border-white/[0.08] rounded-xl p-1 text-xs font-semibold shadow-xs min-h-[42px]">
-              {(
-                [
-                  { id: 'en', label: 'EN', aria: 'Switch to English' },
-                  { id: 'ta', label: 'தமிழ்', aria: 'Switch to Tamil' },
-                  { id: 'hi', label: 'हिंदी', aria: 'Switch to Hindi' },
-                ] as const
-              ).map(opt => (
-                <button
-                  key={opt.id}
-                  type="button"
-                  aria-label={opt.aria}
-                  onClick={() => dispatch(setLanguage(opt.id))}
-                  className={`min-h-[34px] px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                    language === opt.id
-                      ? 'bg-accent text-background shadow-xs'
-                      : 'text-text-muted hover:text-foreground'
-                  }`}
-                >
-                  {opt.label}
-                </button>
-              ))}
-            </div>
-
-            {/* Story 70: Unit System Toggle */}
-            <div className="flex items-center bg-card-bg/90 border border-white/[0.08] rounded-xl p-1 text-xs font-semibold shadow-xs min-h-[42px]">
-              <button
-                type="button"
-                onClick={() => dispatch(setUnitSystem('metric'))}
-                className={`min-h-[34px] px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                  unitSystem === 'metric'
-                    ? 'bg-accent text-background shadow-xs'
-                    : 'text-text-muted hover:text-foreground'
-                }`}
-                title="Display measurements in Metric (grams & milliliters)"
-              >
-                Metric (g)
-              </button>
-              <button
-                type="button"
-                onClick={() => dispatch(setUnitSystem('us_customary'))}
-                className={`min-h-[34px] px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                  unitSystem === 'us_customary'
-                    ? 'bg-accent text-background shadow-xs'
-                    : 'text-text-muted hover:text-foreground'
-                }`}
-                title="Display measurements in US Customary (cups, tbsp, tsp)"
-              >
-                US (Cups)
-              </button>
-            </div>
+            {/* Unified Live Summary Preferences Chip (Language + Units + Taste Tuning) */}
+            <button
+              id="taste-profile-toggle"
+              type="button"
+              aria-label="Language, unit, and taste settings"
+              aria-expanded={isPreferencesOpen || showTasteControls}
+              onClick={() => {
+                const next = !(isPreferencesOpen || showTasteControls);
+                setIsPreferencesOpen(next);
+                setShowTasteControls(next);
+              }}
+              className={`min-h-[42px] px-3.5 py-2 rounded-xl border text-xs font-semibold flex items-center gap-2 transition-all shadow-xs cursor-pointer ${
+                isPreferencesOpen || showTasteControls || spiceToleranceMultiplier !== 1.0 || sweetToleranceMultiplier !== 1.0 || language !== 'en' || unitSystem !== 'metric'
+                  ? 'bg-accent/15 border-accent/45 text-accent'
+                  : 'bg-card-bg/90 border-white/[0.08] text-foreground hover:border-accent/40'
+              }`}
+            >
+              <span>🌐</span>
+              <span>
+                {language === 'en' ? 'EN' : language === 'ta' ? 'தமிழ்' : 'हिंदी'} ·{' '}
+                {unitSystem === 'metric' ? 'g' : 'US'} ·{' '}
+                {spiceToleranceMultiplier !== 1.0 || sweetToleranceMultiplier !== 1.0
+                  ? `${Math.round(spiceToleranceMultiplier * 100)}%`
+                  : 'Normal'}
+              </span>
+              <span className="text-[10px]">{isPreferencesOpen || showTasteControls ? '▲' : '▾'}</span>
+            </button>
 
             {/* Total time breakdown */}
             <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 bg-card-bg/90 border border-white/[0.08] rounded-xl px-3.5 py-2 text-xs sm:text-sm shadow-xs min-h-[42px]">
@@ -1080,23 +1101,6 @@ export default function Home() {
                 Cook: <span className="text-foreground font-medium">{formatTime(totalCookTime)}</span>
               </span>
             </div>
-
-            {/* Taste Profile Toggle */}
-            <button
-              id="taste-profile-toggle"
-              onClick={() => setShowTasteControls(!showTasteControls)}
-              className={`px-3.5 py-2 rounded-xl border text-xs font-semibold flex items-center gap-2 transition-all shadow-xs cursor-pointer ${
-                showTasteControls || spiceToleranceMultiplier !== 1.0 || sweetToleranceMultiplier !== 1.0
-                  ? 'bg-accent/15 border-accent text-accent shadow-[0_0_12px_rgba(255,109,0,0.2)]'
-                  : 'bg-card-bg/90 border-white/[0.08] text-text-muted hover:text-foreground hover:border-white/20'
-              }`}
-            >
-              <span>🌶️ / 🍯</span>
-              <span>Taste Tuning</span>
-              {(spiceToleranceMultiplier !== 1.0 || sweetToleranceMultiplier !== 1.0) && (
-                <span className="w-2 h-2 rounded-full bg-accent animate-ping" />
-              )}
-            </button>
           </div>
 
           {/* Story 24: Cooking Progress Summary */}
@@ -1129,9 +1133,62 @@ export default function Home() {
         </div>
         )}
 
-        {/* Story 26: Taste Profile Adjustment Bar */}
-        {!isHeaderCollapsed && showTasteControls && (
+        {/* Story 26, 55, 70: Collapsible Language, Units & Taste Profile Drawer */}
+        {!isHeaderCollapsed && (isPreferencesOpen || showTasteControls) && (
           <div className="p-5 rounded-2xl bg-card-bg/95 backdrop-blur-md border border-accent/40 space-y-4 animate-[fadeIn_200ms_ease-out] shadow-xl">
+            <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-white/[0.08]">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-xs font-bold uppercase tracking-wider text-text-muted mr-1">Language:</span>
+                {(
+                  [
+                    { id: 'en', label: 'EN', aria: 'Switch to English' },
+                    { id: 'ta', label: 'தமிழ்', aria: 'Switch to Tamil' },
+                    { id: 'hi', label: 'हिंदी', aria: 'Switch to Hindi' },
+                  ] as const
+                ).map(opt => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    aria-label={opt.aria}
+                    onClick={() => dispatch(setLanguage(opt.id))}
+                    className={`min-h-[36px] px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer border ${
+                      language === opt.id
+                        ? 'bg-accent text-background border-accent shadow-xs'
+                        : 'bg-background text-text-muted border-white/[0.08] hover:text-foreground'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-bold uppercase tracking-wider text-text-muted mr-1">Units:</span>
+                <button
+                  type="button"
+                  onClick={() => dispatch(setUnitSystem('metric'))}
+                  className={`min-h-[36px] px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer border ${
+                    unitSystem === 'metric'
+                      ? 'bg-accent text-background border-accent shadow-xs'
+                      : 'bg-background text-text-muted border-white/[0.08] hover:text-foreground'
+                  }`}
+                >
+                  Metric (g)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => dispatch(setUnitSystem('us_customary'))}
+                  className={`min-h-[36px] px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer border ${
+                    unitSystem === 'us_customary'
+                      ? 'bg-accent text-background border-accent shadow-xs'
+                      : 'bg-background text-text-muted border-white/[0.08] hover:text-foreground'
+                  }`}
+                >
+                  US (Cups)
+                </button>
+              </div>
+            </div>
+
             <div className="flex items-center justify-between">
               <h3 className="text-xs font-bold uppercase tracking-wider text-accent">
                 Taste Profile Tolerance Adjusters

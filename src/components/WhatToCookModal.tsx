@@ -49,6 +49,7 @@ export default function WhatToCookModal({ isOpen, onClose }: WhatToCookModalProp
   const [showPantryEditor, setShowPantryEditor] = useState(false);
   const [focusRecipe, setFocusRecipe] = useState<Recipe | null>(null);
   const [isMobileFiltersOpen, setIsMobileFiltersOpen] = useState(true);
+  const [openCardMenuId, setOpenCardMenuId] = useState<string | null>(null);
 
   // Auto-detect current circadian meal slot after mount so SSR and first client render match
   const [currentCircadianSlot, setCurrentCircadianSlot] = useState<MealSlot>('anytime');
@@ -575,24 +576,50 @@ export default function WhatToCookModal({ isOpen, onClose }: WhatToCookModalProp
                       )}
                     </div>
 
-                    {/* Card Actions */}
-                    <div className="pt-3 border-t border-border-subtle/50 flex items-center justify-between gap-2">
-                      <button
-                        type="button"
-                        onClick={() => handleEditInStudio(recipe)}
-                        className="min-h-[42px] px-3.5 py-2 rounded-xl bg-background hover:bg-card-bg border border-border-subtle hover:border-accent/40 text-foreground text-xs sm:text-sm font-semibold transition-all cursor-pointer"
-                      >
-                        <span>📝 Noter Studio</span>
-                      </button>
-
+                    {/* Card Actions (1 Primary CTA + overflow menu) */}
+                    <div className="relative pt-3 border-t border-border-subtle/50 flex items-center gap-2">
                       <button
                         type="button"
                         onClick={() => handleStartCooking(recipe)}
-                        className="min-h-[42px] px-4 py-2 rounded-xl bg-accent text-background font-bold text-xs sm:text-sm hover:bg-accent/85 transition-all flex items-center gap-1.5 shadow-md cursor-pointer"
+                        className="flex-1 min-h-[42px] px-4 py-2 rounded-xl bg-accent text-background font-bold text-xs sm:text-sm hover:bg-accent/85 transition-all flex items-center justify-center gap-1.5 shadow-md cursor-pointer"
                       >
                         <span>🎯</span>
                         <span>Start Cooking (Focus)</span>
                       </button>
+
+                      <button
+                        type="button"
+                        aria-label={`More actions for ${recipe.name}`}
+                        aria-expanded={openCardMenuId === recipe.id}
+                        onClick={() => setOpenCardMenuId(prev => (prev === recipe.id ? null : recipe.id))}
+                        className={`min-h-[42px] min-w-[42px] px-2.5 rounded-xl border text-sm font-bold transition-all cursor-pointer ${
+                          openCardMenuId === recipe.id
+                            ? 'bg-accent/15 border-accent/50 text-accent'
+                            : 'bg-background hover:bg-card-bg border-border-subtle hover:border-accent/40 text-text-muted hover:text-foreground'
+                        }`}
+                        title="More dish options"
+                      >
+                        ⋯
+                      </button>
+
+                      {openCardMenuId === recipe.id && (
+                        <div
+                          role="menu"
+                          className="absolute right-0 bottom-full mb-2 w-48 rounded-xl border border-white/[0.12] bg-card-elevated p-1.5 shadow-2xl z-30"
+                        >
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setOpenCardMenuId(null);
+                              handleEditInStudio(recipe);
+                            }}
+                            className="w-full min-h-[38px] flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold text-foreground hover:bg-white/[0.06] text-left cursor-pointer"
+                          >
+                            <span>📝</span>
+                            <span>Noter Studio</span>
+                          </button>
+                        </div>
+                      )}
                     </div>
                   </div>
                 );

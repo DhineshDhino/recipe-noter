@@ -13,7 +13,6 @@ import RecipeLibraryModal from './RecipeLibraryModal';
 import TamilVoiceNoteModal from './TamilVoiceNoteModal';
 import WhatToCookModal from './WhatToCookModal';
 import UserProfileModal from './UserProfileModal';
-import { useScreenWakeLock } from '@/lib/useScreenWakeLock';
 
 export default function AppNavbar() {
   const pathname = usePathname();
@@ -25,7 +24,6 @@ export default function AppNavbar() {
   const currentUser = useSelector((state: RootState) => state.recipe.currentUser);
   const voiceTaskStatus = useSelector((state: RootState) => state.recipe.voiceTaskStatus);
 
-  const { isLocked, toggleWakeLock } = useScreenWakeLock();
   const { isOnline } = useNetworkStatus();
 
   const [mounted, setMounted] = useState(false);
@@ -194,23 +192,7 @@ export default function AppNavbar() {
                 </button>
               )}
 
-            {/* Screen Wake Lock Toggle (Story 68) */}
-            <button
-              onClick={() => toggleWakeLock()}
-              className={`flex items-center justify-center gap-1.5 min-w-[36px] min-h-[36px] sm:min-w-[40px] sm:min-h-[40px] px-2 sm:px-2.5 py-1.5 rounded-xl border text-xs font-semibold transition-all cursor-pointer ${
-                isLocked
-                  ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-400 shadow-[0_0_12px_rgba(16,185,129,0.25)]'
-                  : 'bg-card-bg/90 border-white/[0.08] text-text-muted hover:text-foreground hover:border-white/20'
-              }`}
-              title={isLocked ? 'Screen Wake Lock Active (Screen will not sleep)' : 'Click to keep screen awake while cooking'}
-            >
-              <span className={isLocked ? 'animate-pulse' : 'opacity-60'}>💡</span>
-              <span className="hidden 2xl:inline text-[11px] font-medium">
-                {isLocked ? 'Awake' : 'Screen'}
-              </span>
-            </button>
-
-            {/* Quick Switcher Dropdown */}
+            {/* Quick Switcher Dropdown (also provides Blank Recipe Draft / New Recipe) */}
             <div className="relative">
               <button
                 onClick={() => setIsSwitcherOpen(!isSwitcherOpen)}
@@ -223,7 +205,7 @@ export default function AppNavbar() {
                     isDraftMode ? 'bg-amber-400' : 'bg-emerald-400 animate-pulse'
                   }`}
                 />
-                <span className="max-w-[64px] min-[400px]:max-w-[92px] sm:max-w-[130px] truncate" suppressHydrationWarning>
+                <span className="max-w-[80px] min-[400px]:max-w-[110px] sm:max-w-[140px] truncate" suppressHydrationWarning>
                   {currentDisplayName}
                 </span>
                 <span className="text-text-muted text-[10px]">▼</span>
@@ -258,7 +240,7 @@ export default function AppNavbar() {
                             ➕
                           </span>
                           <div>
-                            <span className="font-semibold block">Blank Recipe Draft</span>
+                            <span className="font-semibold block">New Recipe (Blank Draft)</span>
                             <span className="text-[10px] text-text-muted">Create from scratch</span>
                           </div>
                         </div>
@@ -299,16 +281,6 @@ export default function AppNavbar() {
                 </>
               )}
             </div>
-
-            {/* New Recipe Button */}
-            <button
-              onClick={handleNewRecipe}
-              className="min-w-[36px] min-h-[36px] sm:min-w-[40px] sm:min-h-[40px] px-2 sm:px-3.5 py-1.5 rounded-xl bg-accent text-background text-xs font-bold hover:bg-accent/80 transition-all flex items-center justify-center gap-1.5 shadow-[0_0_15px_rgba(255,109,0,0.3)] hover:scale-105 active:scale-95 cursor-pointer whitespace-nowrap"
-              title="Create New Recipe"
-            >
-              <span>➕</span>
-              <span className="hidden sm:inline">New Recipe</span>
-            </button>
 
             {/* User Profile Avatar / Simple & Google Login */}
             <button

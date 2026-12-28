@@ -18,7 +18,8 @@ test.describe('Cook Mode — Math Scaling, Units, Translations, Timers & Journal
     }
     await expect(page.getByText('200 g').first()).toBeVisible();
 
-    // Switch to US (Cups) and confirm metric units convert to customary units
+    // Open unified preferences drawer, switch to US (Cups) and confirm metric units convert
+    await page.getByRole('button', { name: /Language, unit, and taste settings/i }).click();
     await page.getByRole('button', { name: /US \(Cups\)/i }).first().click();
     await expect(page.getByText(/cup|tbsp|tsp/i).first()).toBeVisible();
 
@@ -36,13 +37,15 @@ test.describe('Cook Mode — Math Scaling, Units, Translations, Timers & Journal
     const errors = trackErrors(page);
     await page.goto('/');
 
+    await page.getByRole('button', { name: /Language, unit, and taste settings/i }).click();
     await page.getByRole('button', { name: /Switch to Tamil/i }).first().click();
     await expect(page.getByText(/தயாரிப்பு|சமையல்/i).first()).toBeVisible();
 
     await page.reload();
     await expect(page.getByText(/தயாரிப்பு|சமையல்/i).first()).toBeVisible();
 
-    // Switch back to English cleanly
+    // Open preferences drawer and switch back to English cleanly
+    await page.getByRole('button', { name: /Language, unit, and taste settings/i }).click();
     await page.getByRole('button', { name: /Switch to English/i }).first().click();
     await expect(page.getByRole('tab', { name: /All Phases/i })).toBeVisible();
 
@@ -50,9 +53,13 @@ test.describe('Cook Mode — Math Scaling, Units, Translations, Timers & Journal
     expect(errors).toEqual([]);
   });
 
-  test('tracks step completion progress across reload and resets cleanly', async ({ page }) => {
+  test('tracks step completion progress across reload and resets cleanly', async ({ page }, testInfo) => {
     const errors = trackErrors(page);
     await page.goto('/');
+
+    if (testInfo.project.name === 'mobile-375') {
+      await page.getByRole('button', { name: /Full List/i }).click();
+    }
 
     await expect(page.locator('#active-recipe-header').getByText('0/10')).toBeVisible();
     await expect(page.getByText('Steps Done (0%)')).toBeVisible();
@@ -65,6 +72,9 @@ test.describe('Cook Mode — Math Scaling, Units, Translations, Timers & Journal
 
     // Reload and confirm progress persisted in localStorage
     await page.reload();
+    if (testInfo.project.name === 'mobile-375') {
+      await page.getByRole('button', { name: /Full List/i }).click();
+    }
     await expect(page.locator('#active-recipe-header').getByText('1/10')).toBeVisible();
     await expect(page.getByText('Steps Done (10%)')).toBeVisible();
 
@@ -79,9 +89,13 @@ test.describe('Cook Mode — Math Scaling, Units, Translations, Timers & Journal
 
   test('starts, pauses, resumes, and dismisses a countdown timer synced with GlobalTimersBar', async ({
     page,
-  }) => {
+  }, testInfo) => {
     const errors = trackErrors(page);
     await page.goto('/');
+
+    if (testInfo.project.name === 'mobile-375') {
+      await page.getByRole('button', { name: /Full List/i }).click();
+    }
 
     // Start the first step timer on Cook Mode
     const startTimerBtn = page.locator('button[title^="Start "][title*="timer"]').first();
@@ -103,19 +117,24 @@ test.describe('Cook Mode — Math Scaling, Units, Translations, Timers & Journal
 
   test('toggles Taste Tuning, steps One Step at a Time hero card, and logs Cooking Try & Q&A comment', async ({
     page,
-  }) => {
+  }, testInfo) => {
     const errors = trackErrors(page);
     await page.goto('/');
 
-    // Taste Tuning spice adjustment
+    // Open unified preferences drawer (which also reveals Taste Tuning adjusters)
     await page.locator('#taste-profile-toggle').click();
     await expect(page.getByText(/Spice Tolerance/i)).toBeVisible();
     await page.getByRole('button', { name: 'Extra (200%)' }).click();
     await expect(page.getByText('200%').first()).toBeVisible();
     await page.getByRole('button', { name: /Reset to Standard/i }).click();
 
-    // One Step at a Time hero card stepper
-    await page.getByRole('button', { name: /One Step at a Time/i }).click();
+    // Mobile defaults to One Step at a Time; Desktop switches into it on click
+    const oneStepBtn = page.getByRole('button', { name: /One Step at a Time/i });
+    if (testInfo.project.name === 'mobile-375') {
+      await expect(oneStepBtn).toHaveAttribute('aria-pressed', 'true');
+    } else {
+      await oneStepBtn.click();
+    }
     await expect(page.getByText(/Step 1 of 10/i)).toBeVisible();
     await page.getByRole('button', { name: /Complete & Next Step/i }).click();
     await expect(page.getByText(/Step 2 of 10/i)).toBeVisible();

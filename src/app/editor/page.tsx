@@ -86,6 +86,10 @@ const RecipeHeader = ({
   onOpenVoice,
   onPreview,
   onPublish,
+  isSplitPreviewOpen,
+  onToggleSplitPreview,
+  onLoadDemo,
+  onClearAll,
 }: {
   name: string;
   baseYield: number;
@@ -94,7 +98,14 @@ const RecipeHeader = ({
   onOpenVoice: () => void;
   onPreview: () => void;
   onPublish: () => void;
-}) => (
+  isSplitPreviewOpen: boolean;
+  onToggleSplitPreview: () => void;
+  onLoadDemo: () => void;
+  onClearAll: () => void;
+}) => {
+  const [isMoreOpen, setIsMoreOpen] = useState(false);
+
+  return (
   <header className="space-y-5 border-b border-white/[0.08] pb-6">
     {/* Breadcrumbs & Status */}
     <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-text-muted">
@@ -127,7 +138,7 @@ const RecipeHeader = ({
           <p className="text-xs text-text-muted">Modular recipe builder with phase-by-phase authoring</p>
         </div>
       </div>
-      <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
+      <div className="relative flex flex-wrap items-center gap-2">
         <button
           type="button"
           onClick={onOpenVoice}
@@ -138,26 +149,92 @@ const RecipeHeader = ({
           <span>AI Voice</span>
         </button>
         <button
-          onClick={onPreview}
-          className="min-h-[42px] flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-card-bg/90 border border-white/[0.08] hover:border-accent/40 text-foreground text-xs font-semibold transition-all shadow-xs cursor-pointer"
-        >
-          <span>👁️</span>
-          <span>Live Preview</span>
-        </button>
-        <button
           onClick={onPublish}
           className="min-h-[42px] flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-accent text-background font-bold text-xs hover:bg-accent/80 transition-all shadow-[0_0_15px_rgba(255,109,0,0.3)] hover:scale-105 active:scale-95 cursor-pointer"
         >
           <span>🚀</span>
           <span>Publish & Cook</span>
         </button>
-        <Link
-          href="/"
-          className="min-h-[42px] flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-card-bg/90 border border-white/[0.08] hover:border-accent/40 text-text-muted hover:text-foreground text-xs font-semibold transition-all shadow-xs"
+
+        <button
+          type="button"
+          aria-label="More studio actions"
+          aria-expanded={isMoreOpen}
+          onClick={() => setIsMoreOpen(v => !v)}
+          className={`min-h-[42px] min-w-[42px] flex items-center justify-center px-3 py-1.5 rounded-xl border text-sm font-bold transition-all cursor-pointer shadow-xs ${
+            isMoreOpen
+              ? 'bg-accent/15 border-accent/50 text-accent'
+              : 'bg-card-bg/90 border-white/[0.08] text-foreground hover:border-accent/40'
+          }`}
+          title="More studio actions (Preview, Demo Data, Clear, Reader)"
         >
-          <span>📖</span>
-          <span>Reader</span>
-        </Link>
+          ⋯
+        </button>
+
+        {isMoreOpen && (
+          <div
+            role="menu"
+            aria-label="Studio menu"
+            className="absolute right-0 top-full mt-2 w-56 rounded-2xl border border-white/[0.12] bg-card-elevated p-1.5 shadow-2xl z-40 space-y-1"
+          >
+            <button
+              type="button"
+              onClick={() => {
+                setIsMoreOpen(false);
+                onPreview();
+              }}
+              className="w-full min-h-[40px] flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-foreground hover:bg-white/[0.06] text-left cursor-pointer"
+            >
+              <span>👁️</span>
+              <span>Live Preview</span>
+            </button>
+            <button
+              type="button"
+              aria-pressed={isSplitPreviewOpen}
+              onClick={() => {
+                setIsMoreOpen(false);
+                onToggleSplitPreview();
+              }}
+              className="hidden lg:flex w-full min-h-[40px] items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-foreground hover:bg-white/[0.06] text-left cursor-pointer"
+            >
+              <span className="flex items-center gap-2.5">
+                <span>🖥️</span>
+                <span>Split Preview</span>
+              </span>
+              {isSplitPreviewOpen && <span className="text-accent font-bold">On</span>}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setIsMoreOpen(false);
+                onLoadDemo();
+              }}
+              className="w-full min-h-[40px] flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-foreground hover:bg-white/[0.06] text-left cursor-pointer"
+            >
+              <span>📥</span>
+              <span>Load Demo Data</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setIsMoreOpen(false);
+                onClearAll();
+              }}
+              className="w-full min-h-[40px] flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-warning hover:bg-warning/10 text-left cursor-pointer"
+            >
+              <span>🧹</span>
+              <span>Clear All</span>
+            </button>
+            <Link
+              href="/"
+              onClick={() => setIsMoreOpen(false)}
+              className="w-full min-h-[40px] flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-text-muted hover:text-foreground hover:bg-white/[0.06]"
+            >
+              <span>📖</span>
+              <span>Open Reader View</span>
+            </Link>
+          </div>
+        )}
       </div>
     </div>
 
@@ -194,7 +271,8 @@ const RecipeHeader = ({
       </div>
     </div>
   </header>
-);
+  );
+};
 
 /** Phase tab bar */
 const PhaseTabBar = ({
@@ -302,6 +380,7 @@ const StepCard = ({
   const [editText, setEditText] = useState(step.text);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [showDetails, setShowDetails] = useState(false);
+  const [showStepActions, setShowStepActions] = useState(false);
   const [isDragOver, setIsDragOver] = useState(false);
   const [isPhotoDragOver, setIsPhotoDragOver] = useState(false);
   const [showPoolPicker, setShowPoolPicker] = useState(false);
@@ -613,50 +692,72 @@ const StepCard = ({
           )}
         </div>
 
-        {/* Action Buttons */}
+        {/* Action Buttons (Progressive Disclosure via Step actions toggle) */}
         {!isEditing && (
-          <div className="flex items-center gap-1 opacity-80 group-hover:opacity-100 transition-opacity">
+          <div className="flex items-center gap-1 transition-opacity">
+            {showStepActions && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => dispatch(moveStepUp({ phase, blockId, stepId: step.id }))}
+                  disabled={index === 0}
+                  className="w-7 h-7 rounded-lg bg-border-subtle/50 text-text-muted hover:text-accent hover:bg-accent/10 disabled:opacity-20 flex items-center justify-center transition-colors text-xs cursor-pointer disabled:cursor-not-allowed"
+                  title="Move step up"
+                >
+                  ↑
+                </button>
+                <button
+                  type="button"
+                  onClick={() => dispatch(moveStepDown({ phase, blockId, stepId: step.id }))}
+                  disabled={index === totalSteps - 1}
+                  className="w-7 h-7 rounded-lg bg-border-subtle/50 text-text-muted hover:text-accent hover:bg-accent/10 disabled:opacity-20 flex items-center justify-center transition-colors text-xs cursor-pointer disabled:cursor-not-allowed"
+                  title="Move step down"
+                >
+                  ↓
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowDetails(!showDetails)}
+                  className={`w-7 h-7 rounded-lg flex items-center justify-center transition-colors text-xs cursor-pointer ${
+                    showDetails || hasMetadata
+                      ? 'bg-accent/20 text-accent'
+                      : 'bg-border-subtle/50 text-text-muted hover:text-accent hover:bg-accent/10'
+                  }`}
+                  title="Step details (duration, heat, critical)"
+                >
+                  ⚙️
+                </button>
+                <button
+                  type="button"
+                  onClick={onStartEdit}
+                  className="w-7 h-7 rounded-lg bg-border-subtle/50 text-text-muted hover:text-accent hover:bg-accent/10 flex items-center justify-center transition-colors text-xs cursor-pointer"
+                  title="Edit step text"
+                >
+                  ✏️
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowDeleteConfirm(true)}
+                  className="w-7 h-7 rounded-lg bg-border-subtle/50 text-text-muted hover:text-warning hover:bg-warning/10 flex items-center justify-center transition-colors text-xs cursor-pointer"
+                  title="Delete step"
+                >
+                  🗑️
+                </button>
+              </>
+            )}
             <button
-              onClick={() => dispatch(moveStepUp({ phase, blockId, stepId: step.id }))}
-              disabled={index === 0}
-              className="w-7 h-7 rounded-lg bg-border-subtle/50 text-text-muted hover:text-accent hover:bg-accent/10 disabled:opacity-20 flex items-center justify-center transition-colors text-xs cursor-pointer disabled:cursor-not-allowed"
-              title="Move step up"
-            >
-              ↑
-            </button>
-            <button
-              onClick={() => dispatch(moveStepDown({ phase, blockId, stepId: step.id }))}
-              disabled={index === totalSteps - 1}
-              className="w-7 h-7 rounded-lg bg-border-subtle/50 text-text-muted hover:text-accent hover:bg-accent/10 disabled:opacity-20 flex items-center justify-center transition-colors text-xs cursor-pointer disabled:cursor-not-allowed"
-              title="Move step down"
-            >
-              ↓
-            </button>
-
-            <button
-              onClick={() => setShowDetails(!showDetails)}
-              className={`w-7 h-7 rounded-lg flex items-center justify-center transition-colors text-xs cursor-pointer ${
-                showDetails || hasMetadata
-                  ? 'bg-accent/20 text-accent'
-                  : 'bg-border-subtle/50 text-text-muted hover:text-accent hover:bg-accent/10'
+              type="button"
+              aria-label="Step actions"
+              aria-expanded={showStepActions}
+              onClick={() => setShowStepActions(v => !v)}
+              className={`min-w-[32px] min-h-[32px] rounded-lg flex items-center justify-center text-xs font-bold transition-colors cursor-pointer ${
+                showStepActions || hasMetadata
+                  ? 'bg-accent/15 text-accent border border-accent/30'
+                  : 'bg-border-subtle/50 text-text-muted hover:text-foreground hover:bg-border-subtle'
               }`}
-              title="Step details (duration, heat, critical)"
+              title="Step actions (move, details, edit, delete)"
             >
-              ⚙️
-            </button>
-            <button
-              onClick={onStartEdit}
-              className="w-7 h-7 rounded-lg bg-border-subtle/50 text-text-muted hover:text-accent hover:bg-accent/10 flex items-center justify-center transition-colors text-xs cursor-pointer"
-              title="Edit step text"
-            >
-              ✏️
-            </button>
-            <button
-              onClick={() => setShowDeleteConfirm(true)}
-              className="w-7 h-7 rounded-lg bg-border-subtle/50 text-text-muted hover:text-warning hover:bg-warning/10 flex items-center justify-center transition-colors text-xs cursor-pointer"
-              title="Delete step"
-            >
-              🗑️
+              {showStepActions ? '✕' : '⋯'}
             </button>
           </div>
         )}
@@ -1496,6 +1597,8 @@ const BlockPanel = ({
   const [isEditingName, setIsEditingName] = useState(false);
   const [nameInput, setNameInput] = useState(block.name);
   const [showAddIngredient, setShowAddIngredient] = useState(false);
+  const [showBlockActions, setShowBlockActions] = useState(false);
+  const [activeIngredientId, setActiveIngredientId] = useState<string | null>(null);
   const nameInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -1560,28 +1663,49 @@ const BlockPanel = ({
         </div>
 
         <div className="flex items-center gap-1">
+          {showBlockActions && (
+            <>
+              <button
+                type="button"
+                onClick={() => dispatch(moveBlockUpAction({ phase, blockId: block.id }))}
+                disabled={blockIndex === 0}
+                className="w-7 h-7 rounded-lg bg-border-subtle/50 text-text-muted hover:text-accent disabled:opacity-20 flex items-center justify-center text-xs cursor-pointer"
+                title="Move block up"
+              >
+                ↑
+              </button>
+              <button
+                type="button"
+                onClick={() => dispatch(moveBlockDownAction({ phase, blockId: block.id }))}
+                disabled={blockIndex === totalBlocks - 1}
+                className="w-7 h-7 rounded-lg bg-border-subtle/50 text-text-muted hover:text-accent disabled:opacity-20 flex items-center justify-center text-xs cursor-pointer"
+                title="Move block down"
+              >
+                ↓
+              </button>
+              <button
+                type="button"
+                onClick={() => dispatch(deleteBlock({ phase, blockId: block.id }))}
+                className="w-7 h-7 rounded-lg bg-border-subtle/50 text-text-muted hover:text-warning flex items-center justify-center text-xs cursor-pointer"
+                title="Delete block"
+              >
+                🗑️
+              </button>
+            </>
+          )}
           <button
-            onClick={() => dispatch(moveBlockUpAction({ phase, blockId: block.id }))}
-            disabled={blockIndex === 0}
-            className="w-7 h-7 rounded-lg bg-border-subtle/50 text-text-muted hover:text-accent disabled:opacity-20 flex items-center justify-center text-xs"
-            title="Move block up"
+            type="button"
+            aria-label="Block actions"
+            aria-expanded={showBlockActions}
+            onClick={() => setShowBlockActions(v => !v)}
+            className={`min-w-[32px] min-h-[32px] rounded-lg flex items-center justify-center text-xs font-bold transition-colors cursor-pointer ${
+              showBlockActions
+                ? 'bg-accent/15 text-accent border border-accent/30'
+                : 'bg-border-subtle/50 text-text-muted hover:text-foreground'
+            }`}
+            title="Block actions (reorder or delete block)"
           >
-            ↑
-          </button>
-          <button
-            onClick={() => dispatch(moveBlockDownAction({ phase, blockId: block.id }))}
-            disabled={blockIndex === totalBlocks - 1}
-            className="w-7 h-7 rounded-lg bg-border-subtle/50 text-text-muted hover:text-accent disabled:opacity-20 flex items-center justify-center text-xs"
-            title="Move block down"
-          >
-            ↓
-          </button>
-          <button
-            onClick={() => dispatch(deleteBlock({ phase, blockId: block.id }))}
-            className="w-7 h-7 rounded-lg bg-border-subtle/50 text-text-muted hover:text-warning flex items-center justify-center text-xs"
-            title="Delete block"
-          >
-            🗑️
+            {showBlockActions ? '✕' : '⋯'}
           </button>
         </div>
       </div>
@@ -1595,7 +1719,7 @@ const BlockPanel = ({
           <button
             type="button"
             onClick={() => setShowAddIngredient(!showAddIngredient)}
-            className="text-xs font-semibold text-accent hover:underline flex items-center gap-1"
+            className="text-xs font-semibold text-accent hover:underline flex items-center gap-1 cursor-pointer"
           >
             <span>+</span> <span>Add Ingredient</span>
           </button>
@@ -1606,47 +1730,65 @@ const BlockPanel = ({
             {block.ingredients.map(ing => {
               const masterName = formatIngredientName(ing.ingredientId, masterIngredients);
               const currentTier = ing.isCritical ? 'critical' : ing.isOptional ? 'optional' : 'standard';
+              const isRowActive = activeIngredientId === ing.id;
 
               return (
                 <div
                   key={ing.id}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-background border border-border-subtle text-xs group/ing"
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs transition-all ${
+                    isRowActive
+                      ? 'bg-card-elevated border-accent/40'
+                      : 'bg-background border-border-subtle hover:border-white/20'
+                  }`}
                 >
-                  <span className="font-bold text-accent">
-                    {ing.quantity} {ing.unit}
-                  </span>
-                  <span className="text-foreground font-medium">{masterName}</span>
-
-                  {/* 3-Tier Badge Toggle */}
                   <button
                     type="button"
-                    onClick={() => {
-                      const nextTier = currentTier === 'critical' ? 'standard' : currentTier === 'standard' ? 'optional' : 'critical';
-                      dispatch(setIngredientCriticality({ phase, blockId: block.id, ingredientId: ing.id, tier: nextTier }));
-                    }}
-                    className={`text-[9px] px-1.5 py-0.5 rounded-full font-bold transition-all cursor-pointer ${
-                      ing.isCritical
-                        ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40 shadow-xs'
-                        : ing.isOptional
-                        ? 'bg-blue-500/20 text-blue-300 border border-blue-500/40'
-                        : 'bg-card-bg text-text-muted hover:text-foreground border border-border-subtle'
-                    }`}
-                    title="Click to cycle tier (Critical -> Standard -> Optional)"
+                    onClick={() => setActiveIngredientId(prev => (prev === ing.id ? null : ing.id))}
+                    aria-expanded={isRowActive}
+                    className="flex items-center gap-1.5 text-left cursor-pointer"
+                    title="Tap to change tier or remove ingredient"
                   >
-                    {ing.isCritical ? '⚡ Critical' : ing.isOptional ? '✨ Optional' : 'Standard'}
+                    <span className="font-bold text-accent">
+                      {ing.quantity} {ing.unit}
+                    </span>
+                    <span className="text-foreground font-medium">{masterName}</span>
+                    {ing.isCritical && <span title="Critical ingredient" className="text-[10px]">⚡</span>}
+                    {ing.isOptional && <span title="Optional ingredient" className="text-[10px]">✨</span>}
+                    {ing.tags?.includes('spice') && <span title="Spice tag">🌶️</span>}
+                    {ing.tags?.includes('sweet') && <span title="Sweet tag">🍯</span>}
                   </button>
 
-                  {ing.tags?.includes('spice') && <span title="Spice tag">🌶️</span>}
-                  {ing.tags?.includes('sweet') && <span title="Sweet tag">🍯</span>}
+                  {isRowActive && (
+                    <>
+                      {/* 3-Tier Badge Toggle */}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const nextTier = currentTier === 'critical' ? 'standard' : currentTier === 'standard' ? 'optional' : 'critical';
+                          dispatch(setIngredientCriticality({ phase, blockId: block.id, ingredientId: ing.id, tier: nextTier }));
+                        }}
+                        className={`text-[9px] px-1.5 py-0.5 rounded-full font-bold transition-all cursor-pointer ${
+                          ing.isCritical
+                            ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40 shadow-xs'
+                            : ing.isOptional
+                            ? 'bg-blue-500/20 text-blue-300 border border-blue-500/40'
+                            : 'bg-card-bg text-text-muted hover:text-foreground border border-border-subtle'
+                        }`}
+                        title="Click to cycle tier (Critical -> Standard -> Optional)"
+                      >
+                        {ing.isCritical ? '⚡ Critical' : ing.isOptional ? '✨ Optional' : 'Standard'}
+                      </button>
 
-                  <button
-                    type="button"
-                    onClick={() => dispatch(removeBlockIngredient({ phase, blockId: block.id, ingredientId: ing.id }))}
-                    className="text-text-muted hover:text-warning ml-1 transition-colors cursor-pointer"
-                    title="Remove"
-                  >
-                    ✕
-                  </button>
+                      <button
+                        type="button"
+                        onClick={() => dispatch(removeBlockIngredient({ phase, blockId: block.id, ingredientId: ing.id }))}
+                        className="text-text-muted hover:text-warning ml-1 transition-colors cursor-pointer"
+                        title="Remove"
+                      >
+                        ✕
+                      </button>
+                    </>
+                  )}
                 </div>
               );
             })}
@@ -1996,20 +2138,6 @@ const RecipeMetadataForm = ({
             ? '4. Media Bin & Translations'
             : 'Recipe Setup & Registry'}
         </h2>
-        <div className="flex gap-2">
-          <button
-            onClick={() => dispatch(loadRecipeIntoEditor(mockAdaiRecipe))}
-            className="min-h-[38px] text-xs sm:text-sm px-3 py-1 rounded-lg bg-border-subtle/50 text-text-muted hover:text-foreground cursor-pointer"
-          >
-            Load Demo Data
-          </button>
-          <button
-            onClick={() => dispatch(resetEditorState())}
-            className="min-h-[38px] text-xs sm:text-sm px-3 py-1 rounded-lg bg-border-subtle/50 text-text-muted hover:text-warning cursor-pointer"
-          >
-            Clear All
-          </button>
-        </div>
       </div>
 
       {showBasics && (
@@ -2783,6 +2911,9 @@ export default function EditorPage() {
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
+    if (window.innerWidth < 640) {
+      setAuthoringMode('guided');
+    }
     const handleScroll = () => setIsStudioHudVisible(window.scrollY > 220);
     handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
@@ -2891,48 +3022,25 @@ export default function EditorPage() {
         onOpenVoice={() => setIsVoiceModalOpen(true)}
         onPreview={() => setIsPreviewOpen(true)}
         onPublish={handlePublishToReader}
+        isSplitPreviewOpen={isSplitPreviewOpen}
+        onToggleSplitPreview={() => setIsSplitPreviewOpen(v => !v)}
+        onLoadDemo={() => dispatch(loadRecipeIntoEditor(mockAdaiRecipe))}
+        onClearAll={() => dispatch(resetEditorState())}
       />
 
-      {/* Story 93: Authoring Mode Switcher & Desktop Split Preview Toggle */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/[0.08] bg-card-bg p-2.5">
-        <div className="flex items-center gap-1 rounded-xl bg-background/80 p-1 border border-white/[0.08]">
-          <button
-            type="button"
-            onClick={() => setAuthoringMode('guided')}
-            aria-pressed={authoringMode === 'guided'}
-            className={`min-h-[40px] rounded-lg px-3.5 text-xs sm:text-sm font-bold transition-colors cursor-pointer ${
-              authoringMode === 'guided'
-                ? 'bg-accent text-black'
-                : 'text-text-muted hover:text-foreground'
-            }`}
-          >
-            ✨ One-at-a-Time
-          </button>
-          <button
-            type="button"
-            onClick={() => setAuthoringMode('full')}
-            aria-pressed={authoringMode === 'full'}
-            className={`min-h-[40px] rounded-lg px-3.5 text-xs sm:text-sm font-bold transition-colors cursor-pointer ${
-              authoringMode === 'full'
-                ? 'bg-white/[0.12] text-foreground'
-                : 'text-text-muted hover:text-foreground'
-            }`}
-          >
-            🗂️ Full View
-          </button>
-        </div>
-
+      {/* Story 93: Compact Single Authoring Mode Toggle */}
+      <div className="flex items-center justify-between gap-3 rounded-2xl border border-white/[0.08] bg-card-bg px-3 py-2">
+        <span className="text-xs text-text-muted font-medium">
+          {authoringMode === 'guided' ? '✨ One-at-a-Time (Focused)' : '🗂️ Full View (All Cards)'}
+        </span>
         <button
           type="button"
-          onClick={() => setIsSplitPreviewOpen(v => !v)}
-          aria-pressed={isSplitPreviewOpen}
-          className={`hidden lg:inline-flex min-h-[40px] items-center gap-2 rounded-xl border px-3.5 text-sm font-semibold transition-colors cursor-pointer ${
-            isSplitPreviewOpen
-              ? 'border-accent/50 bg-accent/15 text-accent'
-              : 'border-white/[0.1] bg-background/80 text-text-muted hover:text-foreground'
-          }`}
+          onClick={() => setAuthoringMode(m => (m === 'guided' ? 'full' : 'guided'))}
+          aria-pressed={authoringMode === 'guided'}
+          title="Toggle authoring view mode"
+          className="min-h-[38px] rounded-xl border border-white/[0.1] bg-background/80 px-3.5 text-xs sm:text-sm font-bold text-foreground hover:border-accent/40 transition-colors cursor-pointer"
         >
-          <span>👁️ Split Preview</span>
+          {authoringMode === 'guided' ? '🗂️ Full View' : '✨ One-at-a-Time'}
         </button>
       </div>
 

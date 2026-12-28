@@ -25,6 +25,7 @@ test.describe('Discovery, Library, Grocery List & Focus Mode', () => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => {});
     await page.goto('/');
 
+    await page.getByRole('button', { name: /More recipe actions/i }).click();
     await page.getByTitle(/Open smart grocery list/i).click();
     await expect(page.getByText(/Smart Grocery List/i)).toBeVisible();
 
@@ -94,9 +95,9 @@ test.describe('Discovery, Library, Grocery List & Focus Mode', () => {
     await page.getByRole('button', { name: /🍳 Cook/i }).first().click();
     await expect(page.getByRole('heading', { name: /Madras Filter Coffee/i })).toBeVisible();
 
-    // Quick Switcher lists recipes + Blank Recipe Draft
+    // Quick Switcher lists recipes + Blank Draft
     await page.getByTitle('Switch Active Recipe').click();
-    await expect(page.getByText('Blank Recipe Draft')).toBeVisible();
+    await expect(page.getByText(/Blank Draft/i)).toBeVisible();
     await page.keyboard.press('Escape');
 
     await assertNoHorizontalOverflow(page);
@@ -110,10 +111,11 @@ test.describe('Discovery, Library, Grocery List & Focus Mode', () => {
     await page.getByRole('button', { name: /Focus Mode/i }).click();
     await expect(page.getByText(/Step 1 of/i).first()).toBeVisible();
 
-    // Navigate forward and back
-    await page.getByRole('button', { name: /Next/i }).last().click();
+    // Open Step jumper drawer for Next (Skip) and navigate forward and back
+    await page.getByRole('button', { name: /Step jumper and focus options/i }).click();
+    await page.getByRole('button', { name: /^Next/i }).click();
     await expect(page.getByText(/Step 2 of/i).first()).toBeVisible();
-    await page.getByRole('button', { name: /Previous/i }).click();
+    await page.getByTitle('Go to previous step (Left Arrow)').click();
     await expect(page.getByText(/Step 1 of/i).first()).toBeVisible();
 
     // Configurable strict wake word UI inside Focus Mode
@@ -123,11 +125,11 @@ test.describe('Discovery, Library, Grocery List & Focus Mode', () => {
     await expect(page.getByRole('textbox', { name: 'Voice wake word' })).toHaveValue('Sous Chef');
 
     // Timer button inside Focus Mode toggles Start -> Pause
-    const timerBtn = page.getByRole('button', { name: '▶ Start Timer' });
+    const timerBtn = page.getByRole('button', { name: '▶ Start Timer' }).last();
     if ((await timerBtn.count()) > 0) {
       await timerBtn.click();
-      await expect(page.getByRole('button', { name: /Pause Timer/i })).toBeVisible();
-      await page.getByRole('button', { name: /Pause Timer/i }).click();
+      await expect(page.getByRole('button', { name: /Pause Timer/i }).last()).toBeVisible();
+      await page.getByRole('button', { name: /Pause Timer/i }).last().click();
     }
 
     await assertNoHorizontalOverflow(page);

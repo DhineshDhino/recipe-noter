@@ -245,9 +245,9 @@ describe('Dashboard UI Shell — Story 25: Step Duration Timers', () => {
 // Story 26 — Taste Profile Tuning
 // ─────────────────────────────────────────────
 describe('Dashboard UI Shell — Story 26: Taste Profile Tuning', () => {
-  it('toggles the Taste Profile panel when clicking Taste Tuning button', () => {
+  it('toggles the Taste Profile panel when clicking the preferences summary chip', () => {
     renderWithRedux(<Home />);
-    const toggleBtn = screen.getByText(/Taste Tuning/i);
+    const toggleBtn = screen.getByRole('button', { name: /Language, unit, and taste settings/i });
     expect(screen.queryByText(/Taste Profile Tolerance Adjusters/i)).not.toBeInTheDocument();
 
     fireEvent.click(toggleBtn);
@@ -258,7 +258,7 @@ describe('Dashboard UI Shell — Story 26: Taste Profile Tuning', () => {
 
   it('adjusts spice tolerance level when clicking a preset (e.g. Spicy 150%)', () => {
     renderWithRedux(<Home />);
-    fireEvent.click(screen.getByText(/Taste Tuning/i));
+    fireEvent.click(screen.getByRole('button', { name: /Language, unit, and taste settings/i }));
 
     const spicyPreset = screen.getByText('Spicy (150%)');
     fireEvent.click(spicyPreset);
@@ -325,7 +325,7 @@ describe('Dashboard UI Shell — Story 24.1: Step-by-Step Focus Mode', () => {
     fireEvent.click(focusModeBtn);
     expect(screen.getAllByText(/Focus Mode/i).length).toBeGreaterThan(0);
     expect(screen.getByRole('button', { name: /Complete & Next/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /^Next/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Previous/i })).toBeInTheDocument();
 
     const exitBtn = screen.getByTitle(/Exit Focus Mode/i);
     fireEvent.click(exitBtn);
@@ -337,14 +337,19 @@ describe('Dashboard UI Shell — Story 24.1: Step-by-Step Focus Mode', () => {
 describe("Dashboard — Stories 53 & 55: Header collapse and language", () => {
   it("toggles the compact header", () => {
     renderWithRedux(<Home />);
+    fireEvent.click(screen.getByRole('button', { name: /More recipe actions/i }));
     fireEvent.click(screen.getByText(/Minimize Header/i));
-    expect(screen.getByText(/Expand Header/i)).toBeInTheDocument();
-    fireEvent.click(screen.getByText(/Expand Header/i));
+    fireEvent.click(screen.getByRole('button', { name: /More recipe actions/i }));
+    const expandMatches = screen.getAllByText(/Expand Header/i);
+    expect(expandMatches.length).toBeGreaterThan(0);
+    fireEvent.click(expandMatches[expandMatches.length - 1]);
+    fireEvent.click(screen.getByRole('button', { name: /More recipe actions/i }));
     expect(screen.getByText(/Minimize Header/i)).toBeInTheDocument();
   });
 
   it("switches the whole recipe title to Tamil and back", () => {
     renderWithRedux(<Home />);
+    fireEvent.click(screen.getByRole('button', { name: /Language, unit, and taste settings/i }));
     fireEvent.click(screen.getByRole("button", { name: /Switch to Tamil/i }));
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("அடை");
     fireEvent.click(screen.getByRole("button", { name: /Switch to English/i }));

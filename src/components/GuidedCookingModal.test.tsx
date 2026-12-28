@@ -51,6 +51,9 @@ describe('GuidedCookingModal (Story 24.1 Focus Mode)', () => {
     expect(screen.getAllByText(/Step 1 of/i).length).toBeGreaterThan(0);
     expect(screen.getByText(/Preparation Phase/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Complete & Next/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Previous/i })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Step jumper and focus options/i }));
     expect(screen.getByRole('button', { name: /^Next/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Mark Done/i })).toBeInTheDocument();
   });
@@ -69,6 +72,7 @@ describe('GuidedCookingModal (Story 24.1 Focus Mode)', () => {
     );
 
     expect(screen.getAllByText(/Step 1 of/i).length).toBeGreaterThan(0);
+    fireEvent.click(screen.getByRole('button', { name: /Step jumper and focus options/i }));
     const nextBtn = screen.getByRole('button', { name: /^Next/i });
     fireEvent.click(nextBtn);
 
@@ -101,7 +105,7 @@ describe('GuidedCookingModal (Story 24.1 Focus Mode)', () => {
     expect(store.getState().recipe.completedStepIds['prep-0-0']).toBe(true);
   });
 
-  it('toggles completion status on current step via inline Mark Done button without advancing', () => {
+  it('toggles completion status on current step via drawer Mark Done button without advancing', () => {
     const { store } = renderWithStore(
       <GuidedCookingModal
         isOpen={true}
@@ -114,6 +118,7 @@ describe('GuidedCookingModal (Story 24.1 Focus Mode)', () => {
       />
     );
 
+    fireEvent.click(screen.getByRole('button', { name: /Step jumper and focus options/i }));
     const markDoneBtn = screen.getByRole('button', { name: /Mark Done/i });
     fireEvent.click(markDoneBtn);
 
@@ -138,6 +143,7 @@ describe('GuidedCookingModal (Story 24.1 Focus Mode)', () => {
       />
     );
 
+    fireEvent.click(screen.getByRole('button', { name: /Step jumper and focus options/i }));
     const nextBtn = screen.getByRole('button', { name: /^Next/i });
     fireEvent.click(nextBtn);
     expect(screen.getAllByText(/Step 2 of/i).length).toBeGreaterThan(0);
@@ -169,7 +175,7 @@ describe('GuidedCookingModal (Story 24.1 Focus Mode)', () => {
     expect(screen.getByRole('button', { name: /⏸ Pause Timer/i })).toBeInTheDocument();
   });
 
-  it('jumps directly to a step via the bottom mini carousel strip', () => {
+  it('jumps directly to a step via the collapsible mini carousel strip', () => {
     renderWithStore(
       <GuidedCookingModal
         isOpen={true}
@@ -182,6 +188,7 @@ describe('GuidedCookingModal (Story 24.1 Focus Mode)', () => {
       />
     );
 
+    fireEvent.click(screen.getByRole('button', { name: /Step jumper and focus options/i }));
     const step3Btn = screen.getByRole('button', { name: /3/i });
     fireEvent.click(step3Btn);
 
