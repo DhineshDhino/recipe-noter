@@ -10,10 +10,11 @@
   - Focus Mode (`GuidedCookingModal.tsx`): Clean 2-button footer (`⬅ Previous`, `✓ Complete & Next ➡`) + header `Wake Word`, `Voice Control`, `Exit`; tucked `Screen Awake`, `Mark Done`, `Next (Skip)`, and 10-step jump strip into tap-to-open `Step X of Y ▾` drawer.
   - Noter Studio (`src/app/editor/page.tsx`): Defaults mobile `<640px` after mount to **One-at-a-Time** (`authoringMode = 'guided'`); header keeps `🎙️ AI Voice` + `🚀 Publish & Cook` + `⋯ More` (Live Preview, Split Preview, Load Demo Data, Clear All, Reader); sticky HUD appears only after `#phase-tab-bar` scrolls past navbar (`tabBottom <= 58`); paired `+ Block` & `Ingredients` cleanly; single-row mobile bottom Wizard Navigation (`← Back` / `🚀 Save & Cook`); progressive-disclosed `StepCard`, `BlockPanel`, and block ingredient controls.
   - What to Cook (`src/app/what-to-cook/page.tsx`, `WhatToCookModal.tsx`): Removed duplicate background wrapper buttons on `/what-to-cook`; each dish card highlights 1 primary CTA (`🎯 Start Cooking (Focus)`) with `📝 Noter Studio` inside per-card `⋯` menu, and clean wrapped time bullets.
+  - Manual & Workaround QA (`HomeFeatureMatrix.tsx`, `featureCatalog.ts`, `e2e/device-and-workarounds.spec.ts`): Added in-app `🧪 Manual QA (4)` tab tracking genuine physical-device/live-cloud checks (`localStorage` persisted), after automating 5 hardware/browser workarounds in Playwright (WhatsApp clipboard + Print PDF, `<300 KB` WebP canvas compression, fake-mic `MediaRecorder` + `>3.2 MB` audio upload, `SpeechRecognition` + `WakeLock` + `AudioContext`, `/sw.js` + manifest icons).
 - **Verified**:
   - `npx tsc --noEmit -p .` → **0 errors**
-  - `npx jest --no-cache` → **55/55 suites, 423/423 tests pass**
-  - `npm run test:e2e:full` (`next build` + `next start -p 3005`, zero LLM tokens) → **36/36 Playwright tests pass** (`18` specs × `mobile-375` & `desktop-1440`, 0 errors, 0 overflow) + live `375×812` visual alignment verification
+  - `npx jest --no-cache` → **55/55 suites, 424/424 tests pass**
+  - `npm run test:e2e:full` (`next build` + `next start -p 3005`, zero LLM tokens) → **48/48 Playwright tests pass** (`24` specs × `mobile-375` & `desktop-1440`, 0 errors, 0 overflow) + live `375×812` production alignment verification
   - **Live DOM Button Audit (Before → After @ `375×812`)**: Cook Mode `58 → 34` total (`32 → 21` above fold), Focus Mode modal `~20 → 8` (`60%` cut), Studio Setup `78 → 24` total (`-69%`), Studio Prep Loaded `94 → 29` default / `44` Full View, What to Cook `27 → 23`.
 - Backlog: **104/104 stories complete**.
 

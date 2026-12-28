@@ -136,4 +136,28 @@ test.describe('Discovery, Library, Grocery List & Focus Mode', () => {
     await page.keyboard.press('Escape');
     expect(errors).toEqual([]);
   });
+
+  test('Mission & Features panel includes persistent Manual QA checklist tab', async ({ page }) => {
+    const errors = trackErrors(page);
+    await page.goto('/');
+
+    await page.getByRole('button', { name: /Explore/i }).click();
+    await page.getByRole('tab', { name: /Manual QA/i }).click();
+    await expect(page.getByText(/0\/4 verified/i)).toBeVisible();
+    await expect(page.getByText(/iOS Safari Mic/i)).toBeVisible();
+
+    const firstManualCheck = page.getByLabel('Manual Testing Checklist').getByRole('checkbox').first();
+    await firstManualCheck.check();
+    await expect(page.getByText(/1\/4 verified/i)).toBeVisible();
+
+    await page.reload();
+    await page.getByRole('tab', { name: /Manual QA/i }).click();
+    await expect(page.getByText(/1\/4 verified/i)).toBeVisible();
+
+    await page.getByRole('button', { name: /Reset Checks/i }).click();
+    await expect(page.getByText(/0\/4 verified/i)).toBeVisible();
+
+    await assertNoHorizontalOverflow(page);
+    expect(errors).toEqual([]);
+  });
 });

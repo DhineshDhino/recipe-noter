@@ -57,4 +57,25 @@ describe('Story 89 & 90: HomeFeatureMatrix', () => {
     fireEvent.click(screen.getByRole('button', { name: /Open Grocery List/i }));
     expect(onOpenGroceryList).toHaveBeenCalledTimes(1);
   });
+
+  it('switches to Manual QA tab, tracks checkoffs in localStorage, and resets cleanly', () => {
+    const onOpenFocusMode = jest.fn();
+    render(<HomeFeatureMatrix onOpenFocusMode={onOpenFocusMode} />);
+
+    fireEvent.click(screen.getByRole('tab', { name: /Manual QA/i }));
+    expect(screen.getByLabelText('Manual Testing Checklist')).toBeInTheDocument();
+    expect(screen.getByText(/0\/4 verified/i)).toBeInTheDocument();
+    expect(screen.getByText(/iOS Safari Mic/i)).toBeInTheDocument();
+
+    const checkboxes = screen.getAllByRole('checkbox');
+    fireEvent.click(checkboxes[0]);
+    expect(screen.getByText(/1\/4 verified/i)).toBeInTheDocument();
+    expect(window.localStorage.getItem('what2cook_manual_qa_checked_v1')).toContain('mq-ios-mic-and-chimes');
+
+    fireEvent.click(screen.getByRole('button', { name: /Test Focus Mode/i }));
+    expect(onOpenFocusMode).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByRole('button', { name: /Reset Checks/i }));
+    expect(screen.getByText(/0\/4 verified/i)).toBeInTheDocument();
+  });
 });

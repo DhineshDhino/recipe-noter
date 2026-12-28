@@ -170,3 +170,55 @@ export const FEATURE_CATALOG: FeatureCatalogItem[] = [
     mobileTestedPct: 100,
   },
 ];
+
+export interface ManualQaItem {
+  id: string;
+  area: 'Hardware & Mic' | 'Live AI & Cloud' | 'Real Device UX';
+  title: string;
+  whyManual: string;
+  howToTest: string;
+  action?: FeatureAction;
+}
+
+export const AUTOMATED_WORKAROUND_CHECKS: string[] = [
+  'WhatsApp Grocery Copy exact clipboard text + @media print PDF layout',
+  '2200×1600 Canvas photo -> <300 KB WebP FormData upload contract',
+  'Chromium fake-mic MediaRecorder stream capture + >3.2 MB upload fallback',
+  'Focus Mode strict wake-word SpeechRecognition + WakeLock acquire/release + AudioContext spies',
+  'PWA /sw.js + manifest icons HTTP 200 + offline Cook Mode continuity',
+];
+
+export const MANUAL_QA_CHECKLIST: ManualQaItem[] = [
+  {
+    id: 'mq-ios-mic-and-chimes',
+    area: 'Hardware & Mic',
+    title: 'iOS Safari Mic (.m4a) & Audible Chimes Beside Kitchen Noise',
+    whyManual: 'Playwright verifies Chromium .webm fake-mic streams & AudioContext triggers, not real iOS .m4a mic permissions or audible speaker volume in a kitchen.',
+    howToTest: 'On an iPhone/Android: open Studio → 🎙️ AI Voice → Record 15s, then test Focus Mode chimes at stove distance.',
+    action: { type: 'route', href: '/editor', label: 'Open Studio →' },
+  },
+  {
+    id: 'mq-google-firestore-sync',
+    area: 'Live AI & Cloud',
+    title: 'Live Google Sign-In & Cross-Device Firestore Cloud Sync',
+    whyManual: 'Zero-token E2E tests use local Tester Workspaces instead of live Google OAuth popups & real Firebase project sync.',
+    howToTest: 'Tap Profile avatar → Sign in with Google → publish a recipe → open on a second device to confirm Firestore sync.',
+  },
+  {
+    id: 'mq-live-voice-ai-lab',
+    area: 'Live AI & Cloud',
+    title: 'Live Spoken Tamil/Tanglish Accuracy & Blind /voice-lab Rating',
+    whyManual: 'Automated E2E mocks API JSON to spend $0 LLM tokens; human ears are needed to rate real Gemini, Groq & Sarvam ratio accuracy.',
+    howToTest: 'Upload a real Tamil/Tanglish clip in Studio AI Voice or /voice-lab (watch % upload + completeness score) and rate A/B/C blindly.',
+    action: { type: 'route', href: '/voice-lab', label: 'Open Voice Lab →' },
+  },
+  {
+    id: 'mq-pwa-install-sleep',
+    area: 'Real Device UX',
+    title: 'Physical Phone PWA Install, Notch Safe-Areas & OS Screen Dim',
+    whyManual: 'Playwright checks /sw.js, icons & WakeLock JS calls, but only a physical phone verifies "Add to Home Screen", notch/home-bar padding & 2m screen-on timeout.',
+    howToTest: 'Install via Safari "Add to Home Screen" or Chrome "Install App", open Focus Mode for 2+ mins idle, and check top/bottom insets.',
+    action: { type: 'focus_mode', label: 'Test Focus Mode →' },
+  },
+];
+
