@@ -516,17 +516,13 @@ export default function WhatToCookModal({ isOpen, onClose }: WhatToCookModalProp
                         <h3 className="text-base sm:text-lg font-bold text-foreground group-hover:text-accent transition-colors">
                           {recipe.name}
                         </h3>
-                        <div className="flex flex-wrap items-center gap-2 mt-1 text-xs sm:text-sm text-text-muted font-mono">
-                          <span>⏱️ {formatTime(timeBreakdown.totalMinutes)} total</span>
-                          <span>•</span>
-                          <span>{formatTime(timeBreakdown.prepMinutes + timeBreakdown.cookMinutes)} active</span>
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1 text-xs sm:text-sm text-text-muted font-mono">
+                          <span className="whitespace-nowrap">⏱️ {formatTime(timeBreakdown.totalMinutes)} total</span>
+                          <span className="whitespace-nowrap">• {formatTime(timeBreakdown.prepMinutes + timeBreakdown.cookMinutes)} active</span>
                           {timeBreakdown.passiveMinutes > 0 && (
-                            <>
-                              <span>•</span>
-                              <span className="text-amber-400 font-semibold">
-                                {formatTime(timeBreakdown.passiveMinutes)} rest/soak
-                              </span>
-                            </>
+                            <span className="text-amber-400 font-semibold whitespace-nowrap">
+                              • {formatTime(timeBreakdown.passiveMinutes)} rest/soak
+                            </span>
                           )}
                         </div>
                         <p className="mt-1.5 text-xs text-text-muted">

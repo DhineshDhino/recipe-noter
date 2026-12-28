@@ -2564,6 +2564,8 @@ const GuidedSingleStepEditor = ({
               {b.name} ({b.steps.length})
             </button>
           ))}
+        </div>
+        <div className="flex items-center gap-2 w-full sm:w-auto justify-between sm:justify-end">
           <button
             type="button"
             onClick={onAddBlock}
@@ -2571,14 +2573,14 @@ const GuidedSingleStepEditor = ({
           >
             + Block
           </button>
+          <button
+            type="button"
+            onClick={() => setShowIngredients(v => !v)}
+            className="min-h-[40px] rounded-xl border border-white/[0.1] bg-card-elevated px-3 text-xs sm:text-sm font-semibold text-foreground cursor-pointer"
+          >
+            🧺 {activeBlock.ingredients.length} Ingredients {showIngredients ? '▲' : '▾'}
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={() => setShowIngredients(v => !v)}
-          className="min-h-[40px] rounded-xl border border-white/[0.1] bg-card-elevated px-3 text-xs sm:text-sm font-semibold text-foreground cursor-pointer"
-        >
-          🧺 {activeBlock.ingredients.length} Ingredients {showIngredients ? '▲' : '▾'}
-        </button>
       </div>
 
       {showIngredients && (
@@ -2914,7 +2916,11 @@ export default function EditorPage() {
     if (window.innerWidth < 640) {
       setAuthoringMode('guided');
     }
-    const handleScroll = () => setIsStudioHudVisible(window.scrollY > 220);
+    const handleScroll = () => {
+      const tabBar = document.getElementById('phase-tab-bar');
+      const tabBottom = tabBar ? tabBar.getBoundingClientRect().bottom : 0;
+      setIsStudioHudVisible(window.scrollY > 220 && tabBottom <= 58);
+    };
     handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
@@ -2965,14 +2971,14 @@ export default function EditorPage() {
         isSplitPreviewOpen ? 'max-w-7xl' : 'max-w-4xl'
       }`}
     >
-      {/* Story 54: Studio Sticky Action & Phase Navigation HUD (only mounted when scrolled) */}
+      {/* Story 54: Studio Sticky Action & Phase Navigation HUD (only mounted once phase tabs scroll past navbar) */}
       {isStudioHudVisible && (
         <div
           data-testid="studio-sticky-hud"
-          className="fixed inset-x-0 top-[calc(3.35rem+env(safe-area-inset-top))] sm:top-[calc(4rem+env(safe-area-inset-top))] z-30 px-2.5 sm:px-6 pointer-events-none"
+          className="fixed inset-x-0 top-[calc(3.65rem+env(safe-area-inset-top))] sm:top-[calc(4.15rem+env(safe-area-inset-top))] z-30 px-2.5 sm:px-6 pointer-events-none"
         >
           <div className="pointer-events-auto max-w-4xl mx-auto backdrop-blur-xl bg-card-bg/95 border border-white/[0.1] rounded-2xl px-3 sm:px-4 py-2 shadow-2xl flex items-center justify-between gap-2 animate-[fadeIn_150ms_ease-out]">
-            <span className="font-bold text-xs sm:text-sm text-foreground truncate max-w-[110px] sm:max-w-[180px]">
+            <span className="font-bold text-xs sm:text-sm text-foreground truncate max-w-[96px] sm:max-w-[180px]">
               {recipeName || 'Untitled Draft'}
             </span>
             <div className="flex items-center gap-1 shrink-0">
@@ -3212,32 +3218,38 @@ export default function EditorPage() {
         )}
 
         {/* Wizard Navigation */}
-        <div className="flex flex-wrap items-center justify-between gap-3 mt-6 pt-6 border-t border-border-subtle/50">
+        <div className="grid grid-cols-2 sm:flex sm:items-center sm:justify-between gap-2.5 mt-6 pt-6 border-t border-border-subtle/50">
           {prevPhase ? (
             <button
               onClick={() => dispatch(setActivePhase(prevPhase.key))}
-              className="min-h-[44px] px-4 sm:px-5 py-2.5 rounded-xl border border-border-subtle text-foreground text-xs sm:text-sm font-semibold hover:border-accent/40 transition-colors cursor-pointer"
+              className="w-full sm:w-auto min-h-[44px] px-3 sm:px-5 py-2.5 rounded-xl border border-border-subtle text-foreground text-xs sm:text-sm font-semibold hover:border-accent/40 transition-colors cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap"
             >
-              ← Back to {prevPhase.label}
+              <span>←</span>
+              <span className="sm:hidden">Back</span>
+              <span className="hidden sm:inline">Back to {prevPhase.label}</span>
             </button>
           ) : (
             <div />
           )}
 
-          <div className="flex gap-2 ml-auto">
+          <div className="flex sm:ml-auto">
             {nextPhase ? (
               <button
                 onClick={() => dispatch(setActivePhase(nextPhase.key))}
-                className="min-h-[44px] px-4 sm:px-5 py-2.5 rounded-xl bg-accent text-background text-xs sm:text-sm font-bold hover:bg-accent/80 transition-colors shadow-sm cursor-pointer"
+                className="w-full sm:w-auto min-h-[44px] px-3 sm:px-5 py-2.5 rounded-xl bg-accent text-background text-xs sm:text-sm font-bold hover:bg-accent/80 transition-colors shadow-sm cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap"
               >
-                Next: {nextPhase.label} →
+                <span className="sm:hidden">Next: {nextPhase.label.replace(' Phase', '').replace(' / Passive', '')}</span>
+                <span className="hidden sm:inline">Next: {nextPhase.label}</span>
+                <span>→</span>
               </button>
             ) : (
               <button
                 onClick={handlePublishToReader}
-                className="min-h-[44px] px-5 sm:px-6 py-2.5 rounded-xl bg-accent text-background text-xs sm:text-sm font-bold hover:bg-accent/80 transition-colors shadow-lg animate-pulse cursor-pointer"
+                className="w-full sm:w-auto min-h-[44px] px-3 sm:px-6 py-2.5 rounded-xl bg-accent text-background text-xs sm:text-sm font-bold hover:bg-accent/80 transition-colors shadow-lg cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap"
               >
-                🚀 Save & Open in Reader View
+                <span>🚀</span>
+                <span className="sm:hidden">Save &amp; Cook</span>
+                <span className="hidden sm:inline">Save &amp; Open in Reader View</span>
               </button>
             )}
           </div>

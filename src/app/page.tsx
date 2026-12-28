@@ -636,6 +636,15 @@ export default function Home() {
     }
   }, []);
 
+  useEffect(() => {
+    if (!isMoreMenuOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsMoreMenuOpen(false);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isMoreMenuOpen]);
+
   const cachedLocaleForActive =
     recipe && language !== 'en' ? translatedLocalesCache?.[recipe.id]?.[language] : undefined;
 
@@ -904,7 +913,7 @@ export default function Home() {
             )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 relative">
+          <div className="w-full sm:w-auto flex flex-wrap items-center justify-between sm:justify-end gap-2 sm:gap-2.5 relative">
             {isHeaderCollapsed && (
               <button
                 id="toggle-header-collapse-btn"
@@ -926,7 +935,7 @@ export default function Home() {
               <span>{getUiString('focusMode', language)}</span>
             </button>
 
-            <div className="relative">
+            <div className="relative ml-auto sm:ml-0">
               <button
                 type="button"
                 aria-label="More recipe actions"
@@ -947,7 +956,7 @@ export default function Home() {
                   <div
                     role="menu"
                     aria-label="Recipe actions menu"
-                    className="absolute right-0 top-full mt-2 w-56 rounded-2xl bg-card-bg/95 backdrop-blur-xl border border-white/[0.12] p-2 shadow-2xl z-40 space-y-1 text-xs"
+                    className="absolute right-0 top-full mt-2 w-56 max-w-[calc(100vw-2rem)] rounded-2xl bg-card-bg/95 backdrop-blur-xl border border-white/[0.12] p-2 shadow-2xl z-40 space-y-1 text-xs"
                   >
                     <button
                       type="button"
@@ -1082,23 +1091,18 @@ export default function Home() {
             </button>
 
             {/* Total time breakdown */}
-            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 bg-card-bg/90 border border-white/[0.08] rounded-xl px-3.5 py-2 text-xs sm:text-sm shadow-xs min-h-[42px]">
-              <span className="text-foreground font-semibold">Total: {formatTime(totalTime)}</span>
-              <span className="text-white/20">|</span>
-              <span className="text-text-muted">
-                Prep: <span className="text-foreground font-medium">{formatTime(totalPrepTime)}</span>
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 bg-card-bg/90 border border-white/[0.08] rounded-xl px-3.5 py-2 text-xs sm:text-sm shadow-xs min-h-[42px]">
+              <span className="text-foreground font-semibold whitespace-nowrap">Total: {formatTime(totalTime)}</span>
+              <span className="text-text-muted whitespace-nowrap">
+                <span className="text-white/25 mr-1.5">|</span>Prep: <span className="text-foreground font-medium">{formatTime(totalPrepTime)}</span>
               </span>
               {totalPassiveTime > 0 && (
-                <>
-                  <span className="text-white/20">•</span>
-                  <span className="text-text-muted">
-                    Rest: <span className="text-foreground font-medium">{formatTime(totalPassiveTime)}</span>
-                  </span>
-                </>
+                <span className="text-text-muted whitespace-nowrap">
+                  <span className="text-white/25 mr-1.5">•</span>Rest: <span className="text-foreground font-medium">{formatTime(totalPassiveTime)}</span>
+                </span>
               )}
-              <span className="text-white/20">•</span>
-              <span className="text-text-muted">
-                Cook: <span className="text-foreground font-medium">{formatTime(totalCookTime)}</span>
+              <span className="text-text-muted whitespace-nowrap">
+                <span className="text-white/25 mr-1.5">•</span>Cook: <span className="text-foreground font-medium">{formatTime(totalCookTime)}</span>
               </span>
             </div>
           </div>

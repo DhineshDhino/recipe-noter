@@ -77,20 +77,21 @@ export default function HomeFeatureMatrix({
     return (
       <section
         aria-label="Mission and Feature Matrix"
-        className="bg-card-bg border border-white/[0.08] rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2"
+        className="bg-card-bg border border-white/[0.08] rounded-2xl px-3.5 sm:px-4 py-2 flex items-center justify-between gap-2"
       >
         <div className="flex items-center gap-2 min-w-0">
           <span className="text-base shrink-0">🧭</span>
           <span className="text-xs font-bold text-foreground truncate">
-            What 2 Cook — Mission, Vision &amp; Feature Matrix ({FEATURE_CATALOG.length})
+            <span className="sm:hidden">Mission &amp; Features</span>
+            <span className="hidden sm:inline">What 2 Cook — Mission, Vision &amp; Feature Matrix</span> ({FEATURE_CATALOG.length})
           </span>
         </div>
         <button
           type="button"
           onClick={() => toggleCollapsed(false)}
-          className="min-h-[44px] px-3.5 py-2 rounded-xl bg-card-elevated border border-white/[0.08] hover:border-accent/40 text-xs font-bold text-accent cursor-pointer shrink-0"
+          className="min-h-[40px] px-3 py-1.5 rounded-xl bg-card-elevated border border-white/[0.08] hover:border-accent/40 text-xs font-bold text-accent cursor-pointer shrink-0 whitespace-nowrap"
         >
-          Explore Features ▾
+          Explore <span className="hidden sm:inline">Features </span>▾
         </button>
       </section>
     );

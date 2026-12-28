@@ -3,22 +3,22 @@
 > **LATEST UPDATE (for the next Claude session) — read this block first; older sections below may be stale.**
 
 ## 0. Current state (2026-12-28)
-- **Active Branch**: `feature/progressive-ui-declutter` (branched cleanly off untouched `main` at `2630b20`) — awaiting commit & push confirmation to deploy an isolated Vercel Preview URL for side-by-side comparison before deciding whether to merge to `main`.
-- **Progressive Disclosure ("Show Buttons Only When Required") Declutter Implemented Across All Routes**:
+- **Active Branch**: `main` (merged `feature/progressive-ui-declutter` + `375×812` alignment fixes cleanly via fast-forward).
+- **Progressive Disclosure ("Show Buttons Only When Required") + Mobile Alignment Fixes**:
   - `AppNavbar.tsx`: Kept crisp 4-tab mobile/desktop nav (`Cook Mode`, `Noter Studio`, `Library`, `What to Cook`), removed global Wake Lock & standalone `+ New Recipe` (kept `New Recipe (Blank Draft)` in Quick Switcher + conditional `navbar-voice-task-pill`).
-  - Cook Mode (`src/app/page.tsx`): Defaults mobile `<640px` after mount to **One Step at a Time** (`stepDisplayMode = 'one_by_one'`); kept `🎯 Focus Mode` + `⋯` (`More recipe actions`: Grocery List, Edit in Noter, Favorite, Print/PDF, Minimize Header); consolidated EN/தமிழ்/हिंदी + Metric/US + Taste Tuning into unified `🌐 EN · g · Normal ▾` drawer chip.
+  - Cook Mode (`src/app/page.tsx`, `HomeFeatureMatrix.tsx`): Defaults mobile `<640px` after mount to **One Step at a Time** (`stepDisplayMode = 'one_by_one'`); keeps `🎯 Focus Mode` + right-aligned `⋯` (`More recipe actions`: Grocery List, Edit in Noter, Favorite, Print/PDF, Minimize Header, `Escape` close); consolidates EN/தமிழ்/हिंदी + Metric/US + Taste Tuning into unified `🌐 EN · g · Normal ▾` drawer chip; single-row collapsed Feature Matrix banner + clean non-orphaned time bullets.
   - Focus Mode (`GuidedCookingModal.tsx`): Clean 2-button footer (`⬅ Previous`, `✓ Complete & Next ➡`) + header `Wake Word`, `Voice Control`, `Exit`; tucked `Screen Awake`, `Mark Done`, `Next (Skip)`, and 10-step jump strip into tap-to-open `Step X of Y ▾` drawer.
-  - Noter Studio (`src/app/editor/page.tsx`): Defaults mobile `<640px` after mount to **One-at-a-Time** (`authoringMode = 'guided'`); header keeps `🎙️ AI Voice` + `🚀 Publish & Cook` + `⋯ More` (Live Preview, Split Preview, Load Demo Data, Clear All, Reader); replaced 3-button mode bar with single toggle; progressive-disclosed `StepCard` (`↑ ↓ ⚙️ ✏️ 🗑️`), `BlockPanel` (`↑ ↓ 🗑️`), and block ingredient tier/remove buttons until tapped.
-  - What to Cook (`src/app/what-to-cook/page.tsx`, `WhatToCookModal.tsx`): Removed duplicate background wrapper buttons on `/what-to-cook`; each dish card highlights 1 primary CTA (`🎯 Start Cooking (Focus)`) with `📝 Noter Studio` inside per-card `⋯` menu.
-- **Verified on `feature/progressive-ui-declutter`**:
+  - Noter Studio (`src/app/editor/page.tsx`): Defaults mobile `<640px` after mount to **One-at-a-Time** (`authoringMode = 'guided'`); header keeps `🎙️ AI Voice` + `🚀 Publish & Cook` + `⋯ More` (Live Preview, Split Preview, Load Demo Data, Clear All, Reader); sticky HUD appears only after `#phase-tab-bar` scrolls past navbar (`tabBottom <= 58`); paired `+ Block` & `Ingredients` cleanly; single-row mobile bottom Wizard Navigation (`← Back` / `🚀 Save & Cook`); progressive-disclosed `StepCard`, `BlockPanel`, and block ingredient controls.
+  - What to Cook (`src/app/what-to-cook/page.tsx`, `WhatToCookModal.tsx`): Removed duplicate background wrapper buttons on `/what-to-cook`; each dish card highlights 1 primary CTA (`🎯 Start Cooking (Focus)`) with `📝 Noter Studio` inside per-card `⋯` menu, and clean wrapped time bullets.
+- **Verified**:
   - `npx tsc --noEmit -p .` → **0 errors**
   - `npx jest --no-cache` → **55/55 suites, 423/423 tests pass**
-  - `npm run test:e2e:full` (`next build` + `next start -p 3005`, zero LLM tokens) → **36/36 Playwright tests pass** (`18` specs × `mobile-375` & `desktop-1440`, 0 errors, 0 overflow)
+  - `npm run test:e2e:full` (`next build` + `next start -p 3005`, zero LLM tokens) → **36/36 Playwright tests pass** (`18` specs × `mobile-375` & `desktop-1440`, 0 errors, 0 overflow) + live `375×812` visual alignment verification
   - **Live DOM Button Audit (Before → After @ `375×812`)**: Cook Mode `58 → 34` total (`32 → 21` above fold), Focus Mode modal `~20 → 8` (`60%` cut), Studio Setup `78 → 24` total (`-69%`), Studio Prep Loaded `94 → 29` default / `44` Full View, What to Cook `27 → 23`.
 - Backlog: **104/104 stories complete**.
 
 ## 0.2 Next tasks
-1. Confirm commit & push of `feature/progressive-ui-declutter` (leaving `main` untouched) so Vercel generates an isolated Preview deployment URL for side-by-side UX comparison.
+1. Confirm live Vercel production rollout at `https://recipe-noter.vercel.app/`.
 2. Add GitHub Actions CI workflow (`.github/workflows/ci.yml`) to auto-run `tsc`, `jest`, `next build`, and `npm run test:e2e` on every push/PR.
 3. Production Vercel environment & live smoke test: configure real API keys (`GEMINI_API_KEY`, `GROQ_API_KEY`, `SARVAM_API_KEY`, `BLOB_READ_WRITE_TOKEN`, `CLOUDINARY_*`, `FIREBASE_*`, `UPSTASH_REDIS_*`) and run a live audio upload + blind `/voice-lab` benchmark on a real phone (iOS Safari + Android Chrome).
 
