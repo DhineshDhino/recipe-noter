@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { assertNoHorizontalOverflow, trackErrors } from './helpers';
 
 test.describe('Themes, Tester Workspaces, PWA Manifest & Offline Mode', () => {
-  test('Profile modal switches across all 5 color themes and persists choice across reload', async ({
+  test('Profile modal switches across all 6 color themes and persists choice across reload', async ({
     page,
   }) => {
     const errors = trackErrors(page);
@@ -13,6 +13,7 @@ test.describe('Themes, Tester Workspaces, PWA Manifest & Offline Mode', () => {
     const themes = [
       { label: /Cast-Iron|Cardamom/i, attr: 'cardamom' },
       { label: /Madras Filter Ivory|Ivory/i, attr: 'ivory' },
+      { label: /Cream & Chef Orange|Cream/i, attr: 'cream' },
       { label: /Midnight Banana Leaf|Banana/i, attr: 'banana' },
       { label: /Pro Culinary Titanium|Titanium|Stainless/i, attr: 'stainless' },
     ];
@@ -30,7 +31,7 @@ test.describe('Themes, Tester Workspaces, PWA Manifest & Offline Mode', () => {
     // Reset back to obsidian default (obsidian removes non-default data-theme attribute)
     await page.getByTitle(/Sign In|Account:/i).click();
     await page.getByRole('button', { name: /Obsidian/i }).click();
-    await expect(page.locator('html')).not.toHaveAttribute('data-theme', /cardamom|ivory|banana|stainless/);
+    await expect(page.locator('html')).not.toHaveAttribute('data-theme', /cardamom|ivory|cream|banana|stainless/);
     await assertNoHorizontalOverflow(page);
     await page.getByRole('button', { name: /Close profile modal/i }).click();
 

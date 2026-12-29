@@ -239,4 +239,68 @@ describe('GuidedCookingModal (Story 24.1 Focus Mode)', () => {
     expect(window.localStorage.getItem('what2cook_voice_wake_word_v1')).toBe('Sous Chef');
     expect(screen.getByText(/Sous Chef, next/i)).toBeInTheDocument();
   });
+
+  it('provides Log Quick Try & Tweak and Reset Checkboxes & Done on the celebration screen (Story 97)', () => {
+    const singleStepRecipe = {
+      ...mockAdaiRecipe,
+      prepBlocks: [],
+      passiveBlocks: [],
+      cookBlocks: [
+        {
+          name: 'Sear',
+          totalDurationInMinutes: 2,
+          ingredients: [],
+          steps: [{ id: 's1', text: 'Cook crispy golden', isCritical: false }],
+        },
+      ],
+    };
+    const onClose = jest.fn();
+    const onOpenTryModal = jest.fn();
+    const { store } = renderWithStore(
+      <GuidedCookingModal
+        isOpen={true}
+        onClose={onClose}
+        recipe={singleStepRecipe}
+        targetYield={4}
+        baseYield={4}
+        spiceMultiplier={1}
+        sweetMultiplier={1}
+        onOpenTryModal={onOpenTryModal}
+      />
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /Finish Cooking/i }));
+    expect(screen.getByText('Cooking Complete!')).toBeInTheDocument();
+    expect(store.getState().recipe.completedStepIds['cook-0-0']).toBe(true);
+
+    const logTryBtn = screen.getByRole('button', { name: /Log Quick Try & Tweak/i });
+    const resetDoneBtn = screen.getByRole('button', { name: /Reset Checkboxes & Done/i });
+    expect(logTryBtn).toBeInTheDocument();
+    expect(resetDoneBtn).toBeInTheDocument();
+
+    fireEvent.click(resetDoneBtn);
+    expect(store.getState().recipe.completedStepIds).toEqual({});
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('applies directional Option B step card transition classes on Next and Previous (Story 101)', () => {
+    const { container } = renderWithStore(
+      <GuidedCookingModal
+        isOpen={true}
+        onClose={jest.fn()}
+        recipe={mockAdaiRecipe}
+        targetYield={4}
+        baseYield={4}
+        spiceMultiplier={1}
+        sweetMultiplier={1}
+      />
+    );
+
+    expect(container.querySelector('.animate-step-next')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Complete & Next/i }));
+    expect(container.querySelector('.animate-step-next')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Previous/i }));
+    expect(container.querySelector('.animate-step-prev')).toBeInTheDocument();
+  });
 });
+

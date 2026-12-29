@@ -65,6 +65,8 @@ export interface Recipe {
   difficulty?: RecipeDifficulty;
   ownerId?: string;
   isCustom?: boolean;
+  remixedFromId?: string;
+  remixedFromName?: string;
   locales?: Partial<Record<'en' | 'ta' | 'hi', RecipeLocaleData>>;
 }
 

@@ -4,7 +4,7 @@ import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Recipe, AtomicStep, ScopedIngredient } from '@/lib/types';
 import { RootState } from '@/store/store';
-import { toggleStepCompleted } from '@/store/recipeSlice';
+import { toggleStepCompleted, resetStepProgress } from '@/store/recipeSlice';
 import { formatTime, calculateScaledQuantity, calculateScaledDuration, formatIngredientName, playTimerChime } from '@/lib/utils';
 import { useVoiceNavigation } from '@/lib/useVoiceNavigation';
 import { formatLocalizedIngredient, SupportedLanguage } from '@/lib/conversions';
@@ -21,6 +21,7 @@ interface GuidedCookingModalProps {
   spiceMultiplier: number;
   sweetMultiplier: number;
   language?: SupportedLanguage;
+  onOpenTryModal?: () => void;
 }
 
 interface FlattenedStep {
@@ -47,12 +48,14 @@ export default function GuidedCookingModal({
   spiceMultiplier,
   sweetMultiplier,
   language = 'en',
+  onOpenTryModal,
 }: GuidedCookingModalProps) {
   const dispatch = useDispatch();
   const completedStepIds = useSelector((state: RootState) => state.recipe.completedStepIds);
   const [wakeWord, setWakeWord] = useState<string>('Chef');
   const [isWakeWordPanelOpen, setIsWakeWordPanelOpen] = useState<boolean>(false);
   const [isFocusDrawerOpen, setIsFocusDrawerOpen] = useState<boolean>(false);
+  const [navDirection, setNavDirection] = useState<'next' | 'prev' | 'jump'>('next');
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -200,6 +203,7 @@ export default function GuidedCookingModal({
   }, [isTimerRunning, timerSecondsLeft]);
 
   const handleNext = (autoComplete = false) => {
+    setNavDirection('next');
     if (autoComplete && currentStep && !completedStepIds[currentStep.stepKey]) {
       dispatch(toggleStepCompleted({ stepKey: currentStep.stepKey }));
     }
@@ -212,6 +216,7 @@ export default function GuidedCookingModal({
 
   const handlePrevious = () => {
     if (currentIndex > 0) {
+      setNavDirection('prev');
       setCurrentIndex(prev => prev - 1);
       setIsCelebration(false);
     }
@@ -262,6 +267,7 @@ export default function GuidedCookingModal({
   const progressPercent = Math.round((completedCount / totalSteps) * 100);
 
   const handleJumpToStep = (index: number) => {
+    setNavDirection(index > currentIndex ? 'next' : index < currentIndex ? 'prev' : 'jump');
     setCurrentIndex(index);
     setIsCelebration(false);
   };
@@ -369,14 +375,14 @@ export default function GuidedCookingModal({
       {isFocusDrawerOpen && (
         <div
           aria-label="Focus mode options and step jumper"
-          className="px-3.5 sm:px-6 py-3 border-b border-white/[0.08] bg-card-elevated/95 space-y-3"
+          className="px-3.5 sm:px-6 py-3 border-b border-white/[0.08] bg-card-elevated/95 space-y-3 animate-drawer-reveal"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={toggleScreenLock}
-                className={`min-h-[40px] flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer shadow-xs ${
+                className={`min-h-[40px] flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer shadow-xs btn-tactile ${
                   isScreenLocked
                     ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/50'
                     : 'bg-card-bg/90 border-white/[0.08] text-text-muted hover:text-foreground hover:border-white/20'
@@ -391,7 +397,7 @@ export default function GuidedCookingModal({
                 <button
                   type="button"
                   onClick={handleToggleCurrentStep}
-                  className={`min-h-[40px] flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-bold transition-all cursor-pointer shadow-xs ${
+                  className={`min-h-[40px] flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-bold transition-all cursor-pointer shadow-xs btn-tactile ${
                     completedStepIds[currentStep.stepKey]
                       ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/40'
                       : 'bg-card-bg/90 text-text-muted border-white/[0.08] hover:text-foreground hover:border-accent/40'
@@ -406,7 +412,7 @@ export default function GuidedCookingModal({
                 <button
                   type="button"
                   onClick={() => handleNext(false)}
-                  className="min-h-[40px] px-3 py-1.5 rounded-xl bg-card-bg/90 border border-white/[0.08] hover:border-accent/40 text-foreground font-semibold text-xs hover:text-accent transition-all flex items-center gap-1.5 cursor-pointer shadow-xs"
+                  className="min-h-[40px] px-3 py-1.5 rounded-xl bg-card-bg/90 border border-white/[0.08] hover:border-accent/40 text-foreground font-semibold text-xs hover:text-accent transition-all flex items-center gap-1.5 cursor-pointer shadow-xs btn-tactile"
                   title="Move to next step without completing (Right Arrow)"
                 >
                   <span>Next (Skip)</span>
@@ -430,7 +436,7 @@ export default function GuidedCookingModal({
                       handleJumpToStep(idx);
                       setIsFocusDrawerOpen(false);
                     }}
-                    className={`flex-shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-mono font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+                    className={`flex-shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-mono font-bold transition-all cursor-pointer flex items-center gap-1.5 btn-tactile ${
                       isCurrent
                         ? 'bg-accent text-background shadow-md ring-2 ring-accent'
                         : isDone
@@ -455,7 +461,7 @@ export default function GuidedCookingModal({
       {(isWakeWordPanelOpen || voiceNav.isListening) && (
         <div
           aria-label="Voice wake-word settings"
-          className="px-3.5 sm:px-6 py-2.5 border-b border-white/[0.08] bg-card-elevated/90 flex flex-wrap items-center justify-between gap-2.5 text-xs"
+          className="px-3.5 sm:px-6 py-2.5 border-b border-white/[0.08] bg-card-elevated/90 flex flex-wrap items-center justify-between gap-2.5 text-xs animate-drawer-reveal"
         >
           <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
             <span className="font-bold text-accent">Wake Word (Required):</span>
@@ -513,8 +519,8 @@ export default function GuidedCookingModal({
       <main className="flex-1 overflow-y-auto px-3.5 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:p-8 flex flex-col justify-between max-w-5xl mx-auto w-full">
         {isCelebration ? (
           /* Celebration View when finished */
-          <div className="my-auto text-center space-y-6 max-w-xl mx-auto py-12 animate-[fadeIn_200ms_ease-out]">
-            <div className="w-24 h-24 mx-auto rounded-3xl bg-gradient-to-tr from-accent to-amber-400 flex items-center justify-center text-5xl shadow-[0_0_40px_rgba(255,109,0,0.4)] animate-bounce">
+          <div className="my-auto text-center space-y-6 max-w-xl mx-auto py-12 animate-celebration-pop">
+            <div className="w-24 h-24 mx-auto rounded-3xl bg-gradient-to-tr from-accent to-amber-400 flex items-center justify-center text-5xl shadow-[0_0_40px_rgba(255,109,0,0.4)] animate-celebration-pop">
               🎉
             </div>
             <div className="space-y-2">
@@ -543,18 +549,42 @@ export default function GuidedCookingModal({
             )}
 
             <div className="flex flex-wrap items-center justify-center gap-3 pt-4">
+              {onOpenTryModal && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    onOpenTryModal();
+                  }}
+                  className="min-h-[44px] px-5 py-2.5 rounded-xl bg-emerald-500/20 border border-emerald-500/40 hover:bg-emerald-500/30 text-emerald-300 text-xs sm:text-sm font-bold transition-all cursor-pointer btn-tactile"
+                >
+                  📝 Log Quick Try &amp; Tweak
+                </button>
+              )}
               <button
+                type="button"
+                onClick={() => {
+                  dispatch(resetStepProgress());
+                  onClose();
+                }}
+                className="min-h-[44px] px-5 py-2.5 rounded-xl bg-card-bg border border-border-subtle hover:border-accent/40 text-foreground text-xs sm:text-sm font-semibold transition-all cursor-pointer btn-tactile"
+              >
+                ↺ Reset Checkboxes &amp; Done
+              </button>
+              <button
+                type="button"
                 onClick={() => {
                   setIsCelebration(false);
                   setCurrentIndex(0);
                 }}
-                className="px-5 py-2.5 rounded-xl bg-card-bg border border-border-subtle hover:border-accent/40 text-foreground text-xs font-semibold transition-all"
+                className="min-h-[44px] px-5 py-2.5 rounded-xl bg-card-bg border border-border-subtle hover:border-accent/40 text-foreground text-xs sm:text-sm font-semibold transition-all cursor-pointer btn-tactile"
               >
                 ↺ Review All Steps
               </button>
               <button
+                type="button"
                 onClick={onClose}
-                className="px-6 py-2.5 rounded-xl bg-accent text-background font-bold text-xs hover:bg-accent/80 transition-all shadow-lg cursor-pointer"
+                className="min-h-[44px] px-6 py-2.5 rounded-xl bg-accent text-background font-bold text-xs sm:text-sm hover:bg-accent/80 transition-all shadow-lg cursor-pointer btn-tactile"
               >
                 Return to Dashboard 🍳
               </button>
@@ -562,7 +592,16 @@ export default function GuidedCookingModal({
           </div>
         ) : (
           /* Step Card Container */
-          <div className="my-auto space-y-6 animate-[fadeIn_150ms_ease-out]">
+          <div
+            key={`${currentStep.stepKey}-${currentIndex}`}
+            className={`my-auto space-y-6 ${
+              navDirection === 'prev'
+                ? 'animate-step-prev'
+                : navDirection === 'next'
+                ? 'animate-step-next'
+                : 'animate-[fadeIn_150ms_ease-out]'
+            }`}
+          >
             {/* Phase & Block Header Pill */}
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2">

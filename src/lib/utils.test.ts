@@ -6,8 +6,11 @@ import {
   getGlobalIngredients,
   exportEditorToRecipe,
   playTimerChime,
+  isRecipeOwner,
+  cloneRecipeForRemix,
 } from './utils';
 import { EditorState } from '../store/editorSlice';
+import { mockAdaiRecipe } from './mockRecipe';
 
 // ─────────────────────────────────────────────
 // calculateScaledDuration
@@ -342,3 +345,30 @@ describe('playTimerChime (Story 25)', () => {
     expect(() => playTimerChime()).not.toThrow();
   });
 });
+
+describe('isRecipeOwner & cloneRecipeForRemix (Story 94)', () => {
+  const user = { id: 'user_dhinesh', name: 'Dhinesh', isLoggedIn: true };
+
+  it('returns false for built-in starter recipes without ownerId or isCustom', () => {
+    expect(isRecipeOwner(mockAdaiRecipe, user)).toBe(false);
+  });
+
+  it('returns true only when ownerId matches or legacy isCustom is set for logged-in user', () => {
+    expect(isRecipeOwner({ ...mockAdaiRecipe, ownerId: 'user_dhinesh' }, user)).toBe(true);
+    expect(isRecipeOwner({ ...mockAdaiRecipe, ownerId: 'other_chef' }, user)).toBe(false);
+    expect(isRecipeOwner({ ...mockAdaiRecipe, isCustom: true }, user)).toBe(true);
+    expect(isRecipeOwner({ ...mockAdaiRecipe, ownerId: 'user_dhinesh' }, { id: 'user_dhinesh', isLoggedIn: false })).toBe(false);
+  });
+
+  it('creates an editable personal remix copy preserving original attribution', () => {
+    const remix = cloneRecipeForRemix(mockAdaiRecipe, user);
+    expect(remix.id).not.toBe(mockAdaiRecipe.id);
+    expect(remix.name).toBe(`${mockAdaiRecipe.name} (My Version)`);
+    expect(remix.ownerId).toBe('user_dhinesh');
+    expect(remix.isCustom).toBe(true);
+    expect(remix.remixedFromId).toBe(mockAdaiRecipe.id);
+    expect(remix.remixedFromName).toBe(mockAdaiRecipe.name);
+    expect(remix.versionHistory[0].author).toBe('Dhinesh');
+  });
+});
+

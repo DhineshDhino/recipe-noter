@@ -196,4 +196,23 @@ test.describe('Recipe Noter Studio, AI Voice Pipeline & Voice Lab', () => {
 
     expect(errors).toEqual([]);
   });
+
+  test('Studio 3-Path Fast Start parses pasted plain-text recipe into builder cleanly', async ({
+    page,
+  }) => {
+    const errors = trackErrors(page);
+    await page.goto('/editor');
+
+    await expect(page.getByLabel('Studio Fast Start')).toBeVisible();
+    await page.getByRole('button', { name: /Paste Text Recipe/i }).click();
+    await page.getByRole('button', { name: /Try sample/i }).click();
+    await page.getByRole('button', { name: /Parse into Recipe Builder/i }).click();
+
+    await expect(page.getByPlaceholder(/e\.g\., Adai/i)).toHaveValue('Crispy Onion Rava Dosa');
+    await expect(page.getByLabel('Studio Fast Start')).toHaveCount(0);
+
+    await assertNoHorizontalOverflow(page);
+    expect(errors).toEqual([]);
+  });
 });
+

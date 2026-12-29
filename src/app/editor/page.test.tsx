@@ -276,4 +276,19 @@ describe('Editor Page — Story 12.1 & 16', () => {
       expect(screen.getByLabelText(/Live Split Preview/i)).toBeInTheDocument();
     });
   });
+
+  describe('Story 96: Blank Draft 3-Path Fast Start', () => {
+    it('shows 3-Path Fast Start on fresh blank draft and hydrates parsed text recipe', () => {
+      const { store } = renderWithRedux(<EditorPage />);
+      expect(screen.getByLabelText('Studio Fast Start')).toBeInTheDocument();
+
+      fireEvent.click(screen.getByRole('button', { name: /Paste Text Recipe/i }));
+      fireEvent.click(screen.getByRole('button', { name: /Try sample/i }));
+      fireEvent.click(screen.getByRole('button', { name: /Parse into Recipe Builder/i }));
+
+      expect(store.getState().editor.recipeName).toBe('Crispy Onion Rava Dosa');
+      expect(screen.queryByLabelText('Studio Fast Start')).not.toBeInTheDocument();
+    });
+  });
 });
+

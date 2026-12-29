@@ -1,9 +1,38 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="potWarmGrad" x1="120" y1="120" x2="392" y2="416" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFA94D" />
+      <stop offset="50%" stop-color="#FF6D00" />
+      <stop offset="100%" stop-color="#E65100" />
+    </linearGradient>
+    <linearGradient id="steamGrad" x1="256" y1="86" x2="256" y2="176" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFE0B2" stop-opacity="0.7" />
+      <stop offset="100%" stop-color="#FF8A2B" stop-opacity="0.98" />
+    </linearGradient>
+  </defs>
+
   <rect width="512" height="512" rx="112" fill="#0E0F12" />
   <rect x="24" y="24" width="464" height="464" rx="96" fill="#16171B" stroke="#FF6D00" stroke-opacity="0.45" stroke-width="10" />
-  <circle cx="256" cy="244" r="136" fill="#1F2026" stroke="#FF6D00" stroke-width="14" />
-  <circle cx="256" cy="244" r="96" fill="#0E0F12" stroke="#FF6D00" stroke-opacity="0.35" stroke-width="6" />
-  <path d="M256 178C256 178 296 218 296 254C296 276.091 278.091 294 256 294C233.909 294 216 276.091 216 254C216 218 256 178 256 178Z" fill="#FF6D00" />
-  <path d="M256 226C256 226 274 244 274 260C274 269.941 265.941 278 256 278C246.059 278 238 269.941 238 260C238 244 256 226 256 226Z" fill="#FFB36B" />
-  <rect x="176" y="408" width="160" height="22" rx="11" fill="#FF6D00" fill-opacity="0.9" />
+
+  <!-- Subtle Ember Simmer Glow -->
+  <ellipse cx="256" cy="404" rx="122" ry="18" fill="#FF6D00" fill-opacity="0.22" />
+  <rect x="168" y="396" width="176" height="16" rx="8" fill="#FF6D00" fill-opacity="0.85" />
+
+  <!-- Rising Aroma Steam Curls -->
+  <path d="M188 176C175 154 201 134 188 112" stroke="url(#steamGrad)" stroke-width="18" stroke-linecap="round" />
+  <path d="M256 164C240 138 272 114 256 86" stroke="url(#steamGrad)" stroke-width="20" stroke-linecap="round" />
+  <path d="M324 176C311 154 337 134 324 112" stroke="url(#steamGrad)" stroke-width="18" stroke-linecap="round" />
+
+  <!-- Lid Knob & Domed Lid -->
+  <circle cx="256" cy="192" r="20" fill="#FFA94D" />
+  <path d="M140 244C158 206 202 190 256 190C310 190 354 206 372 244H140Z" fill="url(#potWarmGrad)" />
+  <rect x="124" y="242" width="264" height="18" rx="9" fill="#FFD199" />
+
+  <!-- Side Kadai Pot Handles -->
+  <path d="M128 278H96C82 278 72 288 72 300C72 312 82 322 96 322H128" stroke="#FFA94D" stroke-width="20" stroke-linecap="round" />
+  <path d="M384 278H416C430 278 440 288 440 300C440 312 430 322 416 322H384" stroke="#FFA94D" stroke-width="20" stroke-linecap="round" />
+
+  <!-- Simmering Cooking Pot Body -->
+  <path d="M128 268H384V312C384 366 332 396 256 396C180 396 128 366 128 312V268Z" fill="url(#potWarmGrad)" />
+  <path d="M174 322C202 344 310 344 338 322" stroke="#FFF7EC" stroke-opacity="0.48" stroke-width="14" stroke-linecap="round" />
 </svg>

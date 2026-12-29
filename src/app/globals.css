@@ -1,30 +1,32 @@
 @import "tailwindcss";
 
-@theme inline {
-  /* Color Palette - Modern Chef Dark Mode & Elevation */
+@theme {
+  /* Color Palette - Modern Chef Dark Mode & Elevation (CSS variable backed for live themes) */
   --color-background: #0E0F12;
   --color-foreground: #EDEDF0;
-  
+
   --color-card-bg: #16171B;
   --color-card-elevated: #1F2026;
   --color-card-surface: #262730;
-  
+
   --color-border-subtle: #262732;
   --color-border-subtle-hover: #3A3B48;
   --color-text-muted: #9496A1;
   --color-text-dim: #6B6D7A;
-  
+
   --color-accent: #FF6D00;
   --color-accent-hover: #FF7D1A;
   --color-accent-light: #FFA040;
   --color-accent-subtle: rgba(255, 109, 0, 0.12);
   --color-accent-surface: rgba(255, 109, 0, 0.06);
-  
+
   --color-warning: #EF4444;
   --color-warning-subtle: rgba(239, 68, 68, 0.14);
   --color-success: #10B981;
   --color-success-subtle: rgba(16, 185, 129, 0.14);
-  
+}
+
+@theme inline {
   /* Typography */
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -65,6 +67,42 @@
   --color-accent-light: #EA580C;
   --color-accent-subtle: rgba(194, 65, 12, 0.12);
   --color-accent-surface: rgba(194, 65, 12, 0.06);
+  --color-success: #15803D;
+  --color-success-subtle: rgba(21, 128, 61, 0.12);
+}
+
+[data-theme="cream"] {
+  --theme-bg: #FFF7EC;
+  --theme-card: #FFFFFF;
+  --theme-elevated: #FFEEDB;
+  --theme-surface: #FFE5C7;
+  --theme-border: #EDD8C0;
+  --theme-fg: #231912;
+  --theme-muted: #6E5849;
+  --theme-accent: #FF6D00;
+  --theme-accent-glow: rgba(255, 109, 0, 0.14);
+  --theme-success: #15803D;
+  --theme-warning: #DC2626;
+  --theme-nav-bg: rgba(255, 247, 236, 0.88);
+  --theme-glass-card: rgba(255, 255, 255, 0.94);
+  --theme-glass-border: rgba(35, 25, 18, 0.12);
+
+  --color-background: #FFF7EC;
+  --color-foreground: #231912;
+  --color-card-bg: #FFFFFF;
+  --color-card-elevated: #FFEEDB;
+  --color-card-surface: #FFE5C7;
+  --color-border-subtle: #EDD8C0;
+  --color-border-subtle-hover: #DEC1A2;
+  --color-text-muted: #6E5849;
+  --color-text-dim: #8A7160;
+  --color-accent: #FF6D00;
+  --color-accent-hover: #E66000;
+  --color-accent-light: #FF8524;
+  --color-accent-subtle: rgba(255, 109, 0, 0.14);
+  --color-accent-surface: rgba(255, 109, 0, 0.08);
+  --color-warning: #DC2626;
+  --color-warning-subtle: rgba(220, 38, 38, 0.12);
   --color-success: #15803D;
   --color-success-subtle: rgba(21, 128, 61, 0.12);
 }
@@ -187,7 +225,7 @@ a {
   border-color: rgba(255, 255, 255, 0.14);
 }
 
-/* Light-theme (Madras Filter Ivory) overrides for alpha utilities */
+/* Light-theme (Madras Filter Ivory & Cream & Chef Orange) overrides for alpha utilities */
 [data-theme="ivory"] ::-webkit-scrollbar-thumb {
   background: rgba(28, 25, 23, 0.2);
 }
@@ -203,10 +241,112 @@ a {
   border-color: rgba(28, 25, 23, 0.12);
   box-shadow: 0 4px 20px -2px rgba(28, 25, 23, 0.08);
 }
-[data-theme="ivory"] .border-white\/\[0\.08\],
+[data-theme="ivory"] .glass-card:hover {
+  border-color: rgba(194, 65, 12, 0.35);
+}
+[data-theme="ivory"] .border-white\/\[0\.08\] {
+  border-color: rgba(28, 25, 23, 0.1);
+}
 [data-theme="ivory"] .border-white\/\[0\.12\],
 [data-theme="ivory"] .border-white\/10 {
-  border-color: rgba(28, 25, 23, 0.12);
+  border-color: rgba(28, 25, 23, 0.14);
+}
+[data-theme="ivory"] .border-white\/\[0\.15\] {
+  border-color: rgba(28, 25, 23, 0.18);
+}
+[data-theme="ivory"] .bg-white\/\[0\.03\] {
+  background-color: rgba(28, 25, 23, 0.035);
+}
+[data-theme="ivory"] .bg-white\/\[0\.04\] {
+  background-color: rgba(28, 25, 23, 0.05);
+}
+[data-theme="ivory"] .bg-white\/\[0\.06\] {
+  background-color: rgba(28, 25, 23, 0.07);
+}
+[data-theme="ivory"] .bg-white\/\[0\.08\] {
+  background-color: rgba(28, 25, 23, 0.09);
+}
+
+[data-theme="cream"] ::-webkit-scrollbar-thumb {
+  background: rgba(35, 25, 18, 0.22);
+}
+[data-theme="cream"] ::-webkit-scrollbar-thumb:hover {
+  background: rgba(35, 25, 18, 0.36);
+}
+[data-theme="cream"] .glass-panel {
+  background: var(--theme-nav-bg);
+  border-color: var(--theme-glass-border);
+}
+[data-theme="cream"] .glass-card {
+  background: var(--theme-glass-card);
+  border-color: var(--theme-glass-border);
+  box-shadow: 0 4px 20px -2px rgba(35, 25, 18, 0.08);
+}
+[data-theme="cream"] .glass-card:hover {
+  border-color: rgba(255, 109, 0, 0.35);
+}
+[data-theme="cream"] .border-white\/\[0\.08\] {
+  border-color: rgba(35, 25, 18, 0.1);
+}
+[data-theme="cream"] .border-white\/\[0\.12\],
+[data-theme="cream"] .border-white\/10 {
+  border-color: rgba(35, 25, 18, 0.14);
+}
+[data-theme="cream"] .border-white\/\[0\.15\] {
+  border-color: rgba(35, 25, 18, 0.18);
+}
+[data-theme="cream"] .bg-white\/\[0\.03\] {
+  background-color: rgba(35, 25, 18, 0.035);
+}
+[data-theme="cream"] .bg-white\/\[0\.04\] {
+  background-color: rgba(35, 25, 18, 0.05);
+}
+[data-theme="cream"] .bg-white\/\[0\.06\] {
+  background-color: rgba(35, 25, 18, 0.07);
+}
+[data-theme="cream"] .bg-white\/\[0\.08\] {
+  background-color: rgba(35, 25, 18, 0.09);
+}
+[data-theme="ivory"] .bg-white\/\[0\.05\],
+[data-theme="cream"] .bg-white\/\[0\.05\] {
+  background-color: rgba(35, 25, 18, 0.06);
+}
+[data-theme="ivory"] .bg-white\/\[0\.12\],
+[data-theme="cream"] .bg-white\/\[0\.12\] {
+  background-color: rgba(35, 25, 18, 0.11);
+}
+[data-theme="ivory"] .border-white\/20,
+[data-theme="cream"] .border-white\/20 {
+  border-color: rgba(35, 25, 18, 0.22);
+}
+[data-theme="ivory"] .text-white\/20,
+[data-theme="ivory"] .text-white\/25,
+[data-theme="cream"] .text-white\/20,
+[data-theme="cream"] .text-white\/25 {
+  color: rgba(35, 25, 18, 0.35);
+}
+[data-theme="ivory"] .text-emerald-400,
+[data-theme="ivory"] .text-emerald-300,
+[data-theme="cream"] .text-emerald-400,
+[data-theme="cream"] .text-emerald-300 {
+  color: #047857;
+}
+[data-theme="ivory"] .text-amber-300,
+[data-theme="cream"] .text-amber-300 {
+  color: #B45309;
+}
+[data-theme="ivory"] .text-blue-400,
+[data-theme="ivory"] .text-blue-300,
+[data-theme="cream"] .text-blue-400,
+[data-theme="cream"] .text-blue-300 {
+  color: #1D4ED8;
+}
+[data-theme="ivory"] .text-rose-300,
+[data-theme="cream"] .text-rose-300 {
+  color: #BE123C;
+}
+[data-theme="cream"] .bg-accent.text-background {
+  color: #1C1917;
 }
 
 /* Chef Accent Glows */
@@ -232,6 +372,152 @@ a {
 @keyframes fadeIn {
   from { opacity: 0; }
   to   { opacity: 1; }
+}
+
+/* Story 101: Option A — App-Wide GPU-Composited Tactile & Feedback Micro-Animations */
+.btn-tactile {
+  transition: transform 120ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.btn-tactile:active {
+  transform: scale(0.98);
+}
+
+@keyframes modalSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-modal-up {
+  animation: modalSlideUp 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
+@keyframes stepCheckPop {
+  0% {
+    opacity: 0.7;
+    transform: scale(0.85);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-check-pop {
+  animation: stepCheckPop 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes timerRingPulse {
+  0%, 100% {
+    opacity: 0.85;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.025);
+  }
+}
+
+.animate-timer-pulse {
+  animation: timerRingPulse 2.4s ease-in-out infinite;
+}
+
+/* Story 101: Option B — Focus Mode Step Transition & Celebration Animations */
+@keyframes stepSlideNext {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.animate-step-next {
+  animation: stepSlideNext 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
+@keyframes stepSlidePrev {
+  from {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.animate-step-prev {
+  animation: stepSlidePrev 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
+@keyframes celebrationPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.02);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-celebration-pop {
+  animation: celebrationPop 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes drawerReveal {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-drawer-reveal {
+  animation: drawerReveal 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-tactile,
+  .animate-modal-up,
+  .animate-check-pop,
+  .animate-timer-pulse,
+  .animate-step-next,
+  .animate-step-prev,
+  .animate-celebration-pop,
+  .animate-drawer-reveal {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .btn-tactile:active {
+    transform: none;
+  }
 }
 
 /* Story 74: Ink-Friendly 1-Page Printable Recipe Card & PDF Stylesheet */

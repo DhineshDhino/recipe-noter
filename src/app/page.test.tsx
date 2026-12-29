@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, act } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import { configureStore } from '@reduxjs/toolkit';
 import Home from './page';
@@ -382,3 +382,64 @@ describe('Dashboard — Stories 65, 66 & 93: Clutter-free tabs and One-at-a-Time
     expect(screen.getByText(/Step 2 of/i)).toBeInTheDocument();
   });
 });
+
+describe('Dashboard — Stories 94, 98 & 99: Owner Edit vs Remix, Clickable Pairings & Private Kitchen Note', () => {
+  it('shows Remix as My Version for starter recipes and clones into customRecipes', () => {
+    const { store } = renderWithRedux(<Home />);
+    fireEvent.click(screen.getByRole('button', { name: /More recipe actions/i }));
+    expect(screen.queryByText(/^Edit Recipe$/i)).not.toBeInTheDocument();
+    const remixBtn = screen.getByText(/Remix as My Version/i);
+    expect(remixBtn).toBeInTheDocument();
+
+    fireEvent.click(remixBtn);
+    const updatedRecipe = store.getState().recipe.recipe;
+    expect(updatedRecipe?.name).toBe('Adai (My Version)');
+    expect(updatedRecipe?.isCustom).toBe(true);
+    expect(store.getState().recipe.customRecipes.some((r) => r.id === updatedRecipe?.id)).toBe(true);
+
+    // Owned remix now offers Edit Recipe instead of Remix as My Version
+    fireEvent.click(screen.getByRole('button', { name: /More recipe actions/i }));
+    expect(screen.getByText(/^Edit Recipe$/i)).toBeInTheDocument();
+  });
+
+  it('saves private kitchen note separately from shared Tries & Q&A', () => {
+    const { store } = renderWithRedux(<Home />);
+    fireEvent.click(screen.getByRole('tab', { name: /Tries & Q&A/i }));
+    expect(screen.getByText(/My Kitchen Note \(Only You\)/i)).toBeInTheDocument();
+
+    const noteInput = screen.getByLabelText(/Private kitchen note text/i);
+    fireEvent.change(noteInput, { target: { value: 'Keep dosa tawa on medium-low for crisp edges' } });
+    fireEvent.click(screen.getByRole('button', { name: /Save Private Note/i }));
+
+    expect(screen.getByText('✓ Saved privately')).toBeInTheDocument();
+    expect(store.getState().recipe.recipeNotes['recipe_adai_001']).toBe(
+      'Keep dosa tawa on medium-low for crisp edges'
+    );
+  });
+
+  it('allows switching to a library-matched pairing chip cleanly', () => {
+    const upmaWithPairing = {
+      id: 'recipe_test_upma',
+      name: 'Test Upma',
+      baseYield: 2,
+      versionHistory: [{ versionName: 'Home', timestamp: '2026-01-01T00:00:00Z' }],
+      masterIngredients: [],
+      requiredEquipment: [],
+      ratioGroups: [],
+      prepBlocks: [],
+      passiveBlocks: [],
+      cookBlocks: [],
+      pairings: ['Filter Coffee'],
+    };
+
+    const { store } = renderWithRedux(<Home />);
+    act(() => {
+      store.dispatch({ type: 'recipe/loadRecipe', payload: upmaWithPairing });
+    });
+
+    const pairingBtn = screen.getByRole('button', { name: /Filter Coffee/i });
+    fireEvent.click(pairingBtn);
+    expect(store.getState().recipe.recipe?.name).toBe('Madras Filter Coffee');
+  });
+});
+

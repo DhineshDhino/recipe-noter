@@ -606,7 +606,7 @@ export default function UserProfileModal({ isOpen, onClose }: UserProfileModalPr
                       setActiveTheme(theme.id);
                       applyThemeToDocument(theme.id);
                     }}
-                    className={`min-h-[44px] px-3 py-2 rounded-xl border text-left transition-all cursor-pointer flex items-center gap-2.5 ${
+                    className={`w-full min-w-0 min-h-[44px] px-3 py-2 rounded-xl border text-left transition-all cursor-pointer flex items-center gap-2.5 btn-tactile ${
                       isSelected
                         ? 'bg-accent/15 border-accent text-foreground shadow-xs'
                         : 'bg-background border-white/[0.08] text-text-muted hover:border-accent/40 hover:text-foreground'
@@ -614,19 +614,19 @@ export default function UserProfileModal({ isOpen, onClose }: UserProfileModalPr
                   >
                     <span className="flex items-center shrink-0" aria-hidden="true">
                       <span
-                        className="w-3.5 h-3.5 rounded-full border border-white/20"
+                        className="w-3.5 h-3.5 rounded-full border border-foreground/25"
                         style={{ backgroundColor: theme.swatches.bg }}
                       />
                       <span
-                        className="w-3.5 h-3.5 rounded-full border border-white/20 -ml-1.5"
+                        className="w-3.5 h-3.5 rounded-full border border-foreground/25 -ml-1.5"
                         style={{ backgroundColor: theme.swatches.accent }}
                       />
                       <span
-                        className="w-3.5 h-3.5 rounded-full border border-white/20 -ml-1.5"
+                        className="w-3.5 h-3.5 rounded-full border border-foreground/25 -ml-1.5"
                         style={{ backgroundColor: theme.swatches.success }}
                       />
                     </span>
-                    <span className="min-w-0">
+                    <span className="min-w-0 flex-1">
                       <span className="block text-xs font-bold text-foreground truncate">
                         {theme.name}
                       </span>

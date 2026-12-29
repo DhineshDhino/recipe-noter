@@ -3,9 +3,10 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/store/store';
-import { Recipe, ScopedIngredient } from '@/lib/types';
+import { IngredientRegistry, Recipe, ScopedIngredient } from '@/lib/types';
 import { calculateScaledQuantity } from '@/lib/utils';
 import { formatLocalizedIngredient, SupportedLanguage, getConvertedIngredientDisplay } from '@/lib/conversions';
+import { recipeLibrary } from '@/lib/mockRecipes';
 
 interface GroceryListModalProps {
   isOpen: boolean;
@@ -20,6 +21,8 @@ interface GroceryListModalProps {
 
 type CriticalityFilter = 'all' | 'critical' | 'optional';
 
+const EMPTY_RECIPES: Recipe[] = [];
+
 export default function GroceryListModal({
   isOpen,
   onClose,
@@ -30,15 +33,18 @@ export default function GroceryListModal({
   sweetMultiplier = 1.0,
   language = 'en',
 }: GroceryListModalProps) {
-  const unitSystem = useSelector((state: RootState) => state.recipe.unitSystem || 'metric');
+  const unitSystem = useSelector((state: Partial<RootState>) => state?.recipe?.unitSystem || 'metric');
+  const customRecipes = useSelector((state: Partial<RootState>) => state?.recipe?.customRecipes ?? EMPTY_RECIPES);
   const [checkedItems, setCheckedItems] = useState<Record<string, boolean>>({});
   const [copied, setCopied] = useState(false);
   const [filterTier, setFilterTier] = useState<CriticalityFilter>('all');
+  const [selectedPairedIds, setSelectedPairedIds] = useState<string[]>([]);
 
   useEffect(() => {
     setCheckedItems({});
     setFilterTier('all');
     setCopied(false);
+    setSelectedPairedIds([]);
   }, [recipe?.id]);
 
   useEffect(() => {
@@ -49,6 +55,58 @@ export default function GroceryListModal({
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, onClose]);
+
+  const availableLibraryRecipes = useMemo(() => {
+    const byId = new Map<string, Recipe>();
+    customRecipes.forEach(r => {
+      if (r?.id) byId.set(r.id, r);
+    });
+    recipeLibrary.forEach(r => {
+      if (r?.id && !byId.has(r.id)) byId.set(r.id, r);
+    });
+    return Array.from(byId.values());
+  }, [customRecipes]);
+
+  const matchedPairedRecipes = useMemo(() => {
+    if (!recipe || !recipe.pairings || recipe.pairings.length === 0) return [];
+    const normalizedPairings = recipe.pairings
+      .map(p => p.trim().toLowerCase())
+      .filter(p => p.length >= 2);
+    if (normalizedPairings.length === 0) return [];
+
+    return availableLibraryRecipes.filter(candidate => {
+      if (!candidate || candidate.id === recipe.id) return false;
+      const candName = (candidate.name || '').trim().toLowerCase();
+      if (!candName) return false;
+      return normalizedPairings.some(
+        pairing => candName.includes(pairing) || pairing.includes(candName)
+      );
+    });
+  }, [recipe, availableLibraryRecipes]);
+
+  const activePairedRecipes = useMemo(
+    () => matchedPairedRecipes.filter(r => selectedPairedIds.includes(r.id)),
+    [matchedPairedRecipes, selectedPairedIds]
+  );
+
+  const togglePairedDish = (pairedId: string) => {
+    setSelectedPairedIds(prev =>
+      prev.includes(pairedId)
+        ? prev.filter(id => id !== pairedId)
+        : [...prev, pairedId]
+    );
+  };
+
+  const combinedMasterIngredients = useMemo(() => {
+    const byId = new Map<string, IngredientRegistry>();
+    (recipe?.masterIngredients || []).forEach(m => byId.set(m.id, m));
+    activePairedRecipes.forEach(paired => {
+      (paired.masterIngredients || []).forEach(m => {
+        if (!byId.has(m.id)) byId.set(m.id, m);
+      });
+    });
+    return Array.from(byId.values());
+  }, [recipe, activePairedRecipes]);
 
   const aggregatedIngredients = useMemo(() => {
     if (!recipe) return [];
@@ -65,14 +123,18 @@ export default function GroceryListModal({
       }
     > = {};
 
-    const processIngredients = (ingredients: ScopedIngredient[]) => {
+    const processIngredients = (
+      ingredients: ScopedIngredient[],
+      dishBaseYield: number,
+      dishTargetYield: number
+    ) => {
       ingredients.forEach(i => {
         if (!i.ingredientId || i.ingredientId === 'ing_water') return;
         let mult = 1.0;
         if (i.tags?.includes('spice')) mult = spiceMultiplier;
         if (i.tags?.includes('sweet')) mult = sweetMultiplier;
 
-        const scaled = calculateScaledQuantity(i.quantity, baseYield, targetYield, i.isOptional, mult);
+        const scaled = calculateScaledQuantity(i.quantity, dishBaseYield, dishTargetYield, i.isOptional, mult);
         const normalizedUnit = (i.unit || '').trim().toLowerCase();
         const key = `${i.ingredientId}_${normalizedUnit}`;
 
@@ -93,12 +155,23 @@ export default function GroceryListModal({
       });
     };
 
-    (recipe.prepBlocks || []).forEach(b => processIngredients(b.ingredients || []));
-    (recipe.passiveBlocks || []).forEach(b => processIngredients(b.ingredients || []));
-    (recipe.cookBlocks || []).forEach(b => processIngredients(b.ingredients || []));
+    const mainBase = baseYield || 1;
+    const yieldRatio = targetYield / mainBase;
+
+    (recipe.prepBlocks || []).forEach(b => processIngredients(b.ingredients || [], mainBase, targetYield));
+    (recipe.passiveBlocks || []).forEach(b => processIngredients(b.ingredients || [], mainBase, targetYield));
+    (recipe.cookBlocks || []).forEach(b => processIngredients(b.ingredients || [], mainBase, targetYield));
+
+    activePairedRecipes.forEach(paired => {
+      const pairedBase = paired.baseYield || 1;
+      const pairedTargetYield = pairedBase * yieldRatio;
+      (paired.prepBlocks || []).forEach(b => processIngredients(b.ingredients || [], pairedBase, pairedTargetYield));
+      (paired.passiveBlocks || []).forEach(b => processIngredients(b.ingredients || [], pairedBase, pairedTargetYield));
+      (paired.cookBlocks || []).forEach(b => processIngredients(b.ingredients || [], pairedBase, pairedTargetYield));
+    });
 
     return Object.values(map).map(item => {
-      const loc = formatLocalizedIngredient(item.ingredientId, language, recipe.masterIngredients);
+      const loc = formatLocalizedIngredient(item.ingredientId, language, combinedMasterIngredients);
 
       // Categorize
       const id = item.ingredientId.toLowerCase();
@@ -121,7 +194,7 @@ export default function GroceryListModal({
         totalQty: Math.round(item.totalQty * 100) / 100,
       };
     });
-  }, [recipe, targetYield, baseYield, spiceMultiplier, sweetMultiplier, language]);
+  }, [recipe, activePairedRecipes, combinedMasterIngredients, targetYield, baseYield, spiceMultiplier, sweetMultiplier, language]);
 
   // Filter by criticality tab
   const filteredIngredients = useMemo(() => {
@@ -146,12 +219,20 @@ export default function GroceryListModal({
 
   if (!isOpen || !recipe) return null;
 
+  const combinedDishNames =
+    activePairedRecipes.length > 0
+      ? [recipe.name, ...activePairedRecipes.map(p => p.name)].join(' + ')
+      : recipe.name;
+
   const toggleCheck = (key: string) => {
     setCheckedItems(prev => ({ ...prev, [key]: !prev[key] }));
   };
 
   const handleCopy = async () => {
-    let text = `🛒 Grocery Checklist for ${recipe.name} (${targetYield} Servings)\n`;
+    let text =
+      activePairedRecipes.length > 0
+        ? `🛒 Shopping List: ${combinedDishNames} (${targetYield} Servings)\n`
+        : `🛒 Grocery Checklist for ${recipe.name} (${targetYield} Servings)\n`;
     text += `Generated by What 2 Cook\n\n`;
 
     Object.entries(categorized).forEach(([cat, items]) => {
@@ -211,8 +292,16 @@ export default function GroceryListModal({
             <span className="text-2xl sm:text-3xl shrink-0">🛒</span>
             <div className="min-w-0">
               <h2 className="text-lg sm:text-xl font-bold text-foreground">Smart Grocery List</h2>
-              <p className="text-xs text-text-muted truncate">
-                Aggregated for <strong className="text-accent">{recipe.name}</strong> ({targetYield} servings)
+              <p className="text-xs text-text-muted truncate" data-testid="grocery-subtitle">
+                {activePairedRecipes.length > 0 ? (
+                  <>
+                    Shopping List: <strong className="text-accent">{combinedDishNames}</strong> ({targetYield} servings)
+                  </>
+                ) : (
+                  <>
+                    Aggregated for <strong className="text-accent">{recipe.name}</strong> ({targetYield} servings)
+                  </>
+                )}
               </p>
             </div>
           </div>
@@ -226,6 +315,39 @@ export default function GroceryListModal({
             ✕
           </button>
         </div>
+
+        {/* Paired Dishes Combo Strip */}
+        {matchedPairedRecipes.length > 0 && (
+          <div
+            aria-label="Add Paired Dish"
+            className="px-4 sm:px-6 py-2.5 bg-card-elevated/70 border-b border-white/[0.08] flex items-center gap-2 overflow-x-auto shrink-0"
+          >
+            <span className="text-[11px] font-bold uppercase tracking-wider text-text-muted whitespace-nowrap shrink-0">
+              + Add Paired Dish
+            </span>
+            <div className="flex items-center gap-2">
+              {matchedPairedRecipes.map(paired => {
+                const isSelected = selectedPairedIds.includes(paired.id);
+                return (
+                  <button
+                    key={paired.id}
+                    type="button"
+                    aria-pressed={isSelected}
+                    onClick={() => togglePairedDish(paired.id)}
+                    className={`min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all cursor-pointer whitespace-nowrap shrink-0 flex items-center gap-1.5 ${
+                      isSelected
+                        ? 'bg-accent/15 border-accent text-accent shadow-xs'
+                        : 'bg-card-bg/90 border-white/[0.08] hover:border-accent/50 text-foreground'
+                    }`}
+                  >
+                    <span>{isSelected ? '✓' : '+'}</span>
+                    <span>{paired.name}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
 
         {/* Filter Segment Tabs */}
         <div className="px-4 sm:px-6 pt-3 pb-2.5 bg-background/50 border-b border-white/[0.06] flex items-center justify-between gap-2 flex-wrap shrink-0">

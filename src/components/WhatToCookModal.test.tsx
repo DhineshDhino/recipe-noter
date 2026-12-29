@@ -61,13 +61,18 @@ describe('Epic 17: WhatToCookModal Component (Story 39)', () => {
     expect(screen.getByText(/Select Ingredients in Your Kitchen:/i)).toBeInTheDocument();
   });
 
-  it('launches Focus Mode when clicking Start Cooking', () => {
-    const { store } = renderWithRedux(<WhatToCookModal isOpen={true} onClose={jest.fn()} />);
+  it('views recipe on primary click and launches Focus Mode from card overflow menu', () => {
+    const onClose = jest.fn();
+    renderWithRedux(<WhatToCookModal isOpen={true} onClose={onClose} />);
 
-    const cookButtons = screen.getAllByText(/Start Cooking \(Focus\)/i);
-    expect(cookButtons.length).toBeGreaterThan(0);
+    const viewButtons = screen.getAllByRole('button', { name: /View Recipe/i });
+    expect(viewButtons.length).toBeGreaterThan(0);
 
-    fireEvent.click(cookButtons[0]);
+    const moreMenuBtn = screen.getAllByRole('button', { name: /More actions for/i })[0];
+    fireEvent.click(moreMenuBtn);
+
+    expect(screen.getByText(/Remix as My Version/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Start Cooking \(Focus\)/i }));
     // Guided cooking focus modal should now be open
     expect(screen.getByText(/Focus Mode/i)).toBeInTheDocument();
   });

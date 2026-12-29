@@ -26,7 +26,8 @@ Every story is rated in terms of **[NECESSARY - MVP]** (critical for a complete,
 | **Initiative 15** | Epics 36, 37, 38, 39 | 🛠️ **Essential Stove-Side Kitchen Ergonomics & Utility Engine** | ✅ `[COMPLETED]` (Stories 68–75; Story 76 Planned) |
 | **Initiative 16** | Epics 40, 41, 42, 43, 44, 45 | 📱 **Free Mobile Cloud Stack & Voice AI Lab — Installable PWA, Vercel Hosting/Blob Audio Vault, Firebase Spark DB/Auth, Cloudinary & 3-Combo Voice Benchmarking** | ✅ `[COMPLETED]` (Stories 77–79, 80.1 & 85–88 Done; 80–84 Planned) |
 | **Initiative 17** | Epic 46 | 🧭 **First-Timer Onboarding: Project Mission/Vision & Homepage Interactive Feature Matrix (`/`)** | ✅ `[COMPLETED]` (Stories 89–90) |
-| **Initiative 18** | Epic 47 | 🎨 **UX/UI V2 — Wireframe Refresh \& Selectable Color Themes** | ✅ `[COMPLETED]` (Stories 91–92 Done; Story 93 Planned) |
+| **Initiative 18** | Epic 47 | 🎨 **UX/UI V2 — Wireframe Refresh \& Selectable Color Themes** | ✅ `[COMPLETED]` (Stories 91–93) |
+| **Initiative 19** | Epics 47–49 | 🍲 **UX V3 — Library View/Ownership Model, Fast Start, Combo Grocery, Cream Theme, Food Logo & Motion** | ✅ `[COMPLETED]` (Stories 94–101) |
 
 ---
 
@@ -1399,3 +1400,67 @@ Every story is rated in terms of **[NECESSARY - MVP]** (critical for a complete,
 - App Navigation & Studio: 4-tab mobile bottom nav (`Cook Mode`, `Noter Studio`, `Library`, `What to Cook`), **`🎙️ AI Voice` moved inside Recipe Noter Studio header**, `✨ One-at-a-Time` guided authoring mode, `"Saved locally"` badge, and desktop `👁️ Split Preview` side pane.
 - What to Cook: mobile collapsible filter drawer (`Show N Matching Recipes`), desktop filter rail, and explicit `"Why ranked"` reasoning line on cards.
 - Voice AI: 3-stage extraction stepper, `⏬ Run in Background` + navbar pill + Web Audio chime/notification, editable Tamil/Tanglish transcripts + `🔄 Re-Extract Recipe from Edited Transcript`.
+
+---
+
+# 🍲 INITIATIVE 19: UX V3 — Library View/Ownership Model, Kitchen Workflows, Cream Theme, Food Logo & Functional Motion `[MVP / POLISH]` ✅ [COMPLETED]
+
+## Epic 47: Unified Library View, Ownership Model & Safe Mid-Cook Switching
+**Goal:** Separate browsing/reading (`View Recipe`) from authoring (`Owner Edit` vs `Guest Remix`), keep Servings clean (`−` `[N]` `+`), and protect active cooking sessions during browsing.
+
+### Story 94: Library `View Recipe` Flow, Quick Filter Tabs & Owner `Edit` vs Guest `Remix` [MVP] ✅ [COMPLETED]
+**Description:** As a cook browsing the Library or What to Cook, I want tapping a recipe card to open **View Recipe** first (with `All / Mine / Favorites / Starter` filters in Library), and see **`📝 Edit Recipe`** inside View only if I own it—or **`🔀 Remix as My Version`** otherwise—so I never accidentally alter someone else's recipe or feel forced straight into Focus Mode.
+**Acceptance Criteria (Gherkin):**
+- **Given** a user opens `RecipeLibraryModal.tsx` or `WhatToCookModal.tsx`
+- **When** they tap any recipe card (or primary `👁️ View Recipe` action, `min-h-[44px]`)
+- **Then** the recipe opens on Recipe View (`/`) so they can inspect ingredients, scale servings, or open Grocery List before launching **`🎯 Start Cooking`**.
+- **And** inside Recipe View's `⋯` menu, owners (`isRecipeOwner(recipe, currentUser)`) see **`📝 Edit Recipe`** (plus delete option in Studio), while non-owners see **`🔀 Remix as My Version`** which clones the recipe under `currentUser.id` with *"Adapted from ..."* attribution.
+
+### Story 95: Safe Mid-Cook Session Switch Guard [MVP] ✅ [COMPLETED]
+**Description:** As a home cook who already has running timers or checked steps on my current dish, I want a clear confirmation guard when switching to a different recipe in Library or What to Cook, so I don't accidentally lose track of my checked steps while keeping `GlobalTimersBar` timers alive.
+**Acceptance Criteria (Gherkin):**
+- **Given** the active recipe on `/` has completed steps (`completedStepsCount > 0`)
+- **When** the user taps another dish in `RecipeLibraryModal` or `WhatToCookModal`
+- **Then** a concise prompt confirms switching (`"Switch from Adai (X/10 done)?"`) while explicitly noting running timers stay active in `GlobalTimersBar`.
+
+---
+
+## Epic 48: Kitchen Productivity Loops (Fast Start, Celebration Loop, Combo Grocery & Private Notes)
+**Goal:** Speed up blank recipe capture, close the post-cook feedback loop, connect paired dishes, and clearly separate private notes from public discussion.
+
+### Story 96: Studio Blank Draft 3-Path Fast Start & Paste-Text Recipe Parser [MVP] ✅ [COMPLETED]
+**Description:** As a cook opening a blank draft in `/editor`, I want a clean 3-path start screen (**Tamil AI Voice**, **Paste Text Recipe**, or **Start Blank**) instead of immediately confronting empty ratio/metadata forms.
+**Acceptance Criteria (Gherkin):**
+- **Given** a user opens Noter Studio (`/editor`) with an empty blank draft
+- **When** the Studio Setup phase renders
+- **Then** a 3-path Fast Start card lets them trigger `🎙️ AI Voice`, paste plain WhatsApp/text recipes into a deterministic parser (`parseTextToStudioDraft`), or dismiss straight into the blank structured editor.
+
+### Story 97: Focus Mode Celebration Post-Cook Loop (`Log Try` + `Reset Checkboxes`) [POLISH] ✅ [COMPLETED]
+**Description:** As a cook finishing the final step in `GuidedCookingModal.tsx`, I want direct 1-tap actions on the celebration screen to log my cooking tweak/try or reset step checkboxes for next time.
+**Acceptance Criteria (Gherkin):**
+- **Given** the user finishes the last step of Focus Mode and sees the Finish Celebration view
+- **Then** two primary buttons appear: **`📝 Log Quick Try & Tweak`** and **`↺ Reset Checkboxes & Done`**.
+
+### Story 98: Clickable Pairings Chips & Combo Dish Grocery List (`+ Add Paired Dish`) [POLISH] ✅ [COMPLETED]
+**Description:** As a cook planning a multi-dish South Indian meal (e.g., *Adai* paired with *Filter Coffee*), I want pairing tags to open the matching recipe and let Smart Grocery List aggregate paired dishes into one shopping run.
+**Acceptance Criteria (Gherkin):**
+- **Given** a recipe lists `pairings` that match recipes in Library
+- **Then** matching pairing pills on Recipe View can be tapped to View that paired dish, and `GroceryListModal.tsx` offers a **`+ Add Paired Dish`** toggle merging both dishes' aisle quantities cleanly.
+
+### Story 99: Clear Private `🔒 My Kitchen Note` vs Shared `💬 Tries & Q&A` Separation [POLISH] ✅ [COMPLETED]
+**Description:** As a cook jotting quick personal reminders (*"reduce oil 10%"*), I want a clearly labeled **`🔒 My Kitchen Note (Only You)`** card distinct from the shared **`💬 Tries & Q&A`** tab.
+
+---
+
+## Epic 49: Warm Cream & Saffron Orange Light Mode, Food Brand Identity & Functional Animations
+**Goal:** Deliver a sunlit Cream & Chef Orange kitchen theme, replace generic icons with a crisp culinary pot/steam logo, and add smooth, non-laggy GPU-composited micro-animations.
+
+### Story 100: Warm Cream & Saffron Orange Light Theme (`cream`) + Custom Culinary Food Logo [POLISH] ✅ [COMPLETED]
+**Description:** As a daytime cook, I want a warm **Cream & Orange** light mode (`#FFF7EC` cream canvas, `#FFFFFF` cards, `#FF6D00` accents) with crisp light-mode border/surface contrast, paired with a custom food-themed simmering pot SVG logo in `AppNavbar` and PWA icon assets.
+**Acceptance Criteria (Gherkin):**
+- **Given** a user opens `UserProfileModal` theme selector
+- **Then** **"Cream & Chef Orange"** (`id: 'cream'`, `isLight: true`) is selectable alongside existing themes, persists to `localStorage`, and renders readable borders/surfaces across `/` and `/editor`.
+- **And** `AppNavbar` and `public/icons/icon.svg` display the custom simmering culinary pot/steam SVG mark.
+
+### Story 101: Functional Zero-Lag Micro-Animations (`Option A` Global + `Option B` Focus Mode) [POLISH] ✅ [COMPLETED]
+**Description:** As a stove-side user, I want subtle, 60fps functional motion (`transform`/`opacity` only, respecting `prefers-reduced-motion`): Option A press springs, modal slide-ups, check transitions, and active timer pulses app-wide, plus Option B directional Next/Previous step transitions and celebration pop inside Focus Mode.

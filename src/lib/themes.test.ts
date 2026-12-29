@@ -13,25 +13,27 @@ describe('Story 92: App Theme Registry & Helpers', () => {
     document.documentElement.removeAttribute('data-theme');
   });
 
-  it('exposes all 5 themes with ember as the default', () => {
+  it('exposes all 6 themes with ember as the default', () => {
     expect(APP_THEMES.map((t) => t.id)).toEqual([
       'ember',
       'cardamom',
       'ivory',
+      'cream',
       'banana',
       'stainless',
     ]);
     expect(DEFAULT_THEME_ID).toBe('ember');
     expect(isValidThemeId('ivory')).toBe(true);
+    expect(isValidThemeId('cream')).toBe(true);
     expect(isValidThemeId('stainless')).toBe(true);
     expect(isValidThemeId('unknown')).toBe(false);
   });
 
   it('applies non-default theme attribute and persists to localStorage', () => {
-    applyThemeToDocument('ivory');
-    expect(document.documentElement.getAttribute('data-theme')).toBe('ivory');
-    expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe('ivory');
-    expect(getStoredTheme()).toBe('ivory');
+    applyThemeToDocument('cream');
+    expect(document.documentElement.getAttribute('data-theme')).toBe('cream');
+    expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe('cream');
+    expect(getStoredTheme()).toBe('cream');
   });
 
   it('removes data-theme attribute when switching back to default ember', () => {

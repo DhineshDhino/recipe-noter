@@ -19,6 +19,7 @@ import {
   pauseGlobalTimer,
   resumeGlobalTimer,
   dismissGlobalTimer,
+  upsertCustomRecipe,
 } from '@/store/recipeSlice';
 import { loadRecipeIntoEditor } from '@/store/editorSlice';
 import {
@@ -28,15 +29,21 @@ import {
   calculateScaledQuantity,
   calculateScaledDuration,
   playTimerChime,
+  isRecipeOwner,
+  cloneRecipeForRemix,
+  getCombinedRecipes,
 } from '@/lib/utils';
 import { mockAdaiRecipe } from '@/lib/mockRecipe';
+import { recipeLibrary } from '@/lib/mockRecipes';
 import GuidedCookingModal from '@/components/GuidedCookingModal';
 import GroceryListModal from '@/components/GroceryListModal';
 import RecipeJourneyTimeline from '@/components/RecipeJourneyTimeline';
 import RecipeDiscussionSection from '@/components/RecipeDiscussionSection';
+import RecipeTryModal from '@/components/RecipeTryModal';
+import SwitchRecipeConfirmDialog from '@/components/SwitchRecipeConfirmDialog';
 import { SupportedLanguage, formatLocalizedIngredient, UnitSystem, getConvertedIngredientDisplay, formatCulinaryFraction } from '@/lib/conversions';
 import { getUiString, getLocalizedRecipe, generateAutoTranslatedLocale } from '@/lib/translations';
-import { IngredientRegistry } from '@/lib/types';
+import { IngredientRegistry, Recipe } from '@/lib/types';
 import {
   setLanguage,
   toggleFavorite,
@@ -612,6 +619,9 @@ export default function Home() {
     isHeaderCollapsed = false,
     translatedLocalesCache = {},
     userPantryIngredientIds = [],
+    currentUser,
+    customRecipes = [],
+    activeTimers = {},
   } = useSelector((state: RootState) => state.recipe);
 
   const [showTasteControls, setShowTasteControls] = useState(false);
@@ -619,16 +629,29 @@ export default function Home() {
   const [isPreferencesOpen, setIsPreferencesOpen] = useState(false);
   const [isGuidedModeOpen, setIsGuidedModeOpen] = useState(false);
   const [isGroceryModalOpen, setIsGroceryModalOpen] = useState(false);
+  const [isQuickTryOpen, setIsQuickTryOpen] = useState(false);
   const [activePhaseTab, setActivePhaseTab] = useState<'all' | 'mise' | 'prep' | 'passive' | 'cook' | 'community'>('all');
   const [stepDisplayMode, setStepDisplayMode] = useState<'list' | 'one_by_one'>('list');
   const [showChefNotes, setShowChefNotes] = useState(false);
   const [currentNoteText, setCurrentNoteText] = useState(recipeNotes[recipe?.id || ''] || '');
+  const [noteSavedFeedback, setNoteSavedFeedback] = useState(false);
+  const [pendingPairingRecipe, setPendingPairingRecipe] = useState<Recipe | null>(null);
   const [lightboxImage, setLightboxImage] = useState<{
     url: string;
     caption?: string;
     stage: 'while_cooking' | 'after_step';
     stepText?: string;
   } | null>(null);
+
+  const prevRecipeIdRef = useRef<string | undefined>(recipe?.id);
+  useEffect(() => {
+    const stored = recipeNotes[recipe?.id || ''] || '';
+    if (prevRecipeIdRef.current !== recipe?.id) {
+      prevRecipeIdRef.current = recipe?.id;
+      setCurrentNoteText(stored);
+      setNoteSavedFeedback(false);
+    }
+  }, [recipe?.id, recipeNotes]);
 
   useEffect(() => {
     if (typeof window !== 'undefined' && window.innerWidth < 640) {
@@ -806,10 +829,63 @@ export default function Home() {
   const progressPercentage =
     totalStepsCount > 0 ? Math.round((completedStepsCount / totalStepsCount) * 100) : 0;
 
+  const allAvailableRecipes = useMemo(
+    () => getCombinedRecipes(customRecipes, recipeLibrary),
+    [customRecipes]
+  );
+
+  const activeTimersCount = useMemo(
+    () =>
+      Object.values(activeTimers || {}).filter(
+        (t) => t.isRunning || (!t.isCompleted && t.remainingSeconds > 0)
+      ).length,
+    [activeTimers]
+  );
+
+  const isOwner = useMemo(
+    () => isRecipeOwner(recipe, currentUser),
+    [recipe, currentUser]
+  );
+
+  const findMatchingLibraryRecipe = useCallback(
+    (pairingLabel: string): Recipe | undefined => {
+      const q = pairingLabel.trim().toLowerCase();
+      if (!q || !recipe) return undefined;
+      return allAvailableRecipes.find(
+        (r) =>
+          r.id !== recipe.id &&
+          (r.name.toLowerCase().includes(q) || q.includes(r.name.toLowerCase()))
+      );
+    },
+    [allAvailableRecipes, recipe]
+  );
+
   const handleEditInNoter = () => {
     if (recipe) {
       dispatch(loadRecipeIntoEditor(recipe));
     }
+  };
+
+  const handleRemixRecipe = () => {
+    if (!recipe) return;
+    const remix = cloneRecipeForRemix(recipe, currentUser || { id: 'user_chef', name: 'Chef' });
+    dispatch(upsertCustomRecipe(remix));
+    dispatch(loadRecipe(remix));
+    dispatch(loadRecipeIntoEditor(remix));
+  };
+
+  const handlePairingRequest = (matchedRecipe: Recipe) => {
+    if (completedStepsCount > 0 || activeTimersCount > 0) {
+      setPendingPairingRecipe(matchedRecipe);
+      return;
+    }
+    dispatch(loadRecipe(matchedRecipe));
+  };
+
+  const handleSavePrivateNote = () => {
+    if (!recipe) return;
+    dispatch(setRecipeNote({ recipeId: recipe.id, note: currentNoteText }));
+    setNoteSavedFeedback(true);
   };
 
   const handleLoadDemoAdai = () => {
@@ -891,7 +967,7 @@ export default function Home() {
               </h1>
               {recipe.id !== 'recipe_adai_001' && (
                 <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-accent/15 text-accent border border-accent/30 shadow-xs">
-                  Custom Recipe
+                  {recipe.remixedFromName ? `🔀 Adapted from ${recipe.remixedFromName}` : 'Custom Recipe'}
                 </span>
               )}
               {isHeaderCollapsed && (
@@ -919,7 +995,7 @@ export default function Home() {
                 id="toggle-header-collapse-btn"
                 type="button"
                 onClick={() => dispatch(toggleHeaderCollapsed())}
-                className="min-h-[42px] flex items-center gap-1.5 px-3 py-2 rounded-xl bg-card-bg/90 border border-white/[0.08] hover:border-accent/40 text-text-muted hover:text-foreground text-xs font-semibold transition-all cursor-pointer shadow-xs"
+                className="min-h-[42px] flex items-center gap-1.5 px-3 py-2 rounded-xl bg-card-bg/90 border border-white/[0.08] hover:border-accent/40 text-text-muted hover:text-foreground text-xs font-semibold transition-all cursor-pointer shadow-xs btn-tactile"
               >
                 <span>▼ Expand Header</span>
               </button>
@@ -928,7 +1004,7 @@ export default function Home() {
             <button
               id="focus-mode-btn"
               onClick={() => setIsGuidedModeOpen(true)}
-              className="min-h-[42px] flex items-center gap-2 px-4 py-2 rounded-xl bg-accent text-background font-black text-xs hover:bg-accent/85 transition-all shadow-[0_0_15px_rgba(255,109,0,0.35)] hover:scale-105 active:scale-95 cursor-pointer"
+              className="min-h-[42px] flex items-center gap-2 px-4 py-2 rounded-xl bg-accent text-background font-black text-xs hover:bg-accent/85 transition-all shadow-[0_0_15px_rgba(255,109,0,0.35)] hover:scale-105 cursor-pointer btn-tactile"
               title="Open Step-by-Step Focus Mode"
             >
               <span>🎯</span>
@@ -941,8 +1017,8 @@ export default function Home() {
                 aria-label="More recipe actions"
                 aria-expanded={isMoreMenuOpen}
                 onClick={() => setIsMoreMenuOpen(v => !v)}
-                className="min-w-[42px] min-h-[42px] flex items-center justify-center px-3 py-2 rounded-xl bg-card-bg/90 border border-white/[0.08] hover:border-accent/40 text-foreground text-base font-bold transition-all cursor-pointer shadow-xs"
-                title="Grocery List, Edit, Favorite, Print & Header options"
+                className="min-w-[42px] min-h-[42px] flex items-center justify-center px-3 py-2 rounded-xl bg-card-bg/90 border border-white/[0.08] hover:border-accent/40 text-foreground text-base font-bold transition-all cursor-pointer shadow-xs btn-tactile"
+                title="Grocery List, Edit/Remix, Favorite, Print & Header options"
               >
                 ⋯
               </button>
@@ -956,7 +1032,7 @@ export default function Home() {
                   <div
                     role="menu"
                     aria-label="Recipe actions menu"
-                    className="absolute right-0 top-full mt-2 w-56 max-w-[calc(100vw-2rem)] rounded-2xl bg-card-bg/95 backdrop-blur-xl border border-white/[0.12] p-2 shadow-2xl z-40 space-y-1 text-xs"
+                    className="absolute right-0 top-full mt-2 w-56 max-w-[calc(100vw-2rem)] rounded-2xl bg-card-bg/95 backdrop-blur-xl border border-white/[0.12] p-2 shadow-2xl z-40 space-y-1 text-xs animate-modal-up"
                   >
                     <button
                       type="button"
@@ -970,17 +1046,32 @@ export default function Home() {
                       <span>🛒</span>
                       <span>{getUiString('groceryList', language)}</span>
                     </button>
-                    <Link
-                      href="/editor"
-                      onClick={() => {
-                        handleEditInNoter();
-                        setIsMoreMenuOpen(false);
-                      }}
-                      className="w-full min-h-[40px] flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-white/[0.06] text-accent font-semibold"
-                    >
-                      <span>📝</span>
-                      <span>Edit in Noter</span>
-                    </Link>
+                    {isOwner ? (
+                      <Link
+                        href="/editor"
+                        onClick={() => {
+                          handleEditInNoter();
+                          setIsMoreMenuOpen(false);
+                        }}
+                        className="w-full min-h-[40px] flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-white/[0.06] text-accent font-semibold"
+                      >
+                        <span>📝</span>
+                        <span>Edit Recipe</span>
+                      </Link>
+                    ) : (
+                      <Link
+                        href="/editor"
+                        onClick={() => {
+                          handleRemixRecipe();
+                          setIsMoreMenuOpen(false);
+                        }}
+                        className="w-full min-h-[40px] flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-white/[0.06] text-accent font-semibold"
+                        title="Create an editable personal remix copy of this recipe"
+                      >
+                        <span>🔀</span>
+                        <span>Remix as My Version</span>
+                      </Link>
+                    )}
                     <button
                       type="button"
                       onClick={() => {
@@ -1275,6 +1366,44 @@ export default function Home() {
             </div>
           </div>
         )}
+        {/* Story 98: Clickable Suggested Pairings Strip */}
+        {!isHeaderCollapsed && displayRecipe.pairings && displayRecipe.pairings.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2 pt-1" aria-label="Serving pairings">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-text-muted">
+              🍽️ Pairs well with:
+            </span>
+            {displayRecipe.pairings.map((pairingLabel, pIdx) => {
+              const rawLabel = recipe.pairings?.[pIdx] || pairingLabel;
+              const matchedRecipe =
+                findMatchingLibraryRecipe(pairingLabel) ||
+                findMatchingLibraryRecipe(rawLabel);
+
+              if (matchedRecipe) {
+                return (
+                  <button
+                    key={`${pairingLabel}-${pIdx}`}
+                    type="button"
+                    onClick={() => handlePairingRequest(matchedRecipe)}
+                    className="min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-accent/15 hover:bg-accent/25 border border-accent/35 text-xs font-semibold text-accent transition-all cursor-pointer btn-tactile"
+                    title={`Open ${matchedRecipe.name} recipe`}
+                  >
+                    <span>{pairingLabel}</span>
+                    <span aria-hidden="true">↗</span>
+                  </button>
+                );
+              }
+
+              return (
+                <span
+                  key={`${pairingLabel}-${pIdx}`}
+                  className="inline-flex items-center px-3 py-1 rounded-full bg-white/[0.04] border border-white/[0.08] text-xs font-medium text-text-muted"
+                >
+                  {pairingLabel}
+                </span>
+              );
+            })}
+          </div>
+        )}
       </header>
 
       {/* Story 6: Global Ratio Mismatch Banners */}
@@ -1307,7 +1436,7 @@ export default function Home() {
                 ? [{ id: 'passive' as const, label: `⏳ Rest (${formatTime(totalPassiveTime)})` }]
                 : []),
               { id: 'cook', label: `🔥 Cook (${formatTime(totalCookTime)})` },
-              { id: 'community', label: '📝 Tries & Q&A' },
+              { id: 'community', label: '💬 Tries & Q&A' },
             ] as const
           ).map(tab => (
             <button
@@ -1316,7 +1445,7 @@ export default function Home() {
               role="tab"
               aria-selected={activePhaseTab === tab.id}
               onClick={() => setActivePhaseTab(tab.id)}
-              className={`min-h-[44px] shrink-0 whitespace-nowrap rounded-xl px-3.5 text-sm font-bold transition-all cursor-pointer ${
+              className={`min-h-[44px] shrink-0 whitespace-nowrap rounded-xl px-3.5 text-sm font-bold transition-all cursor-pointer btn-tactile ${
                 activePhaseTab === tab.id
                   ? 'bg-accent text-black shadow-sm'
                   : 'text-text-muted hover:text-foreground hover:bg-white/[0.05]'
@@ -1372,16 +1501,61 @@ export default function Home() {
           />
         </main>
       ) : activePhaseTab === 'community' ? (
-        <main className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
-          <RecipeJourneyTimeline
-            recipeId={recipe.id}
-            recipeName={displayRecipe.name}
-            baseYield={recipe.baseYield}
-          />
-          <RecipeDiscussionSection
-            recipeId={recipe.id}
-            recipeName={displayRecipe.name}
-          />
+        <main className="space-y-6">
+          {/* Story 99: Clear separation between Private Kitchen Note and Shared Community Discussion */}
+          <section
+            aria-label="Private kitchen note"
+            className="rounded-2xl border border-amber-500/30 bg-card-bg p-4 sm:p-5 space-y-3 shadow-lg"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="space-y-0.5">
+                <h2 className="text-sm sm:text-base font-bold text-foreground flex items-center gap-2">
+                  <span>🔒</span>
+                  <span>My Kitchen Note (Only You)</span>
+                </h2>
+                <p className="text-xs text-text-muted">
+                  Saved privately to your personal workspace — never posted to public Tries &amp; Q&amp;A below.
+                </p>
+              </div>
+              {noteSavedFeedback && (
+                <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                  ✓ Saved privately
+                </span>
+              )}
+            </div>
+            <textarea
+              aria-label="Private kitchen note text"
+              rows={2}
+              value={currentNoteText}
+              onChange={(e) => {
+                setCurrentNoteText(e.target.value);
+                setNoteSavedFeedback(false);
+              }}
+              placeholder="e.g., Slightly lower flame for my pan, add extra curry leaves..."
+              className="w-full rounded-xl bg-background border border-white/[0.1] px-3.5 py-2.5 text-sm text-foreground placeholder:text-text-muted/50 outline-none focus:border-accent"
+            />
+            <div className="flex justify-end">
+              <button
+                type="button"
+                onClick={handleSavePrivateNote}
+                className="min-h-[44px] px-4 py-2 rounded-xl bg-accent text-background text-xs sm:text-sm font-bold hover:bg-accent/85 transition-all cursor-pointer btn-tactile"
+              >
+                💾 Save Private Note
+              </button>
+            </div>
+          </section>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+            <RecipeJourneyTimeline
+              recipeId={recipe.id}
+              recipeName={displayRecipe.name}
+              baseYield={recipe.baseYield}
+            />
+            <RecipeDiscussionSection
+              recipeId={recipe.id}
+              recipeName={displayRecipe.name}
+            />
+          </div>
         </main>
       ) : stepDisplayMode === 'one_by_one' ? (
         <main className="max-w-3xl w-full mx-auto">
@@ -1605,6 +1779,7 @@ export default function Home() {
           spiceMultiplier={spiceToleranceMultiplier}
           sweetMultiplier={sweetToleranceMultiplier}
           language={language}
+          onOpenTryModal={() => setIsQuickTryOpen(true)}
         />
       )}
 
@@ -1618,6 +1793,28 @@ export default function Home() {
         spiceMultiplier={spiceToleranceMultiplier}
         sweetMultiplier={sweetToleranceMultiplier}
         language={language}
+      />
+
+      {/* Story 97: Post-Cook Quick Try & Tweak Modal */}
+      <RecipeTryModal
+        isOpen={isQuickTryOpen}
+        onClose={() => setIsQuickTryOpen(false)}
+        recipeId={recipe.id}
+        recipeName={displayRecipe.name}
+        baseYield={recipe.baseYield}
+      />
+
+      {/* Story 95 & 98: Mid-Cook Guard when switching via Pairing chip */}
+      <SwitchRecipeConfirmDialog
+        targetRecipe={pendingPairingRecipe}
+        currentRecipeName={displayRecipe.name}
+        completedStepsCount={completedStepsCount}
+        activeTimersCount={activeTimersCount}
+        onCancel={() => setPendingPairingRecipe(null)}
+        onConfirm={(chosen) => {
+          setPendingPairingRecipe(null);
+          dispatch(loadRecipe(chosen));
+        }}
       />
     </div>
   );

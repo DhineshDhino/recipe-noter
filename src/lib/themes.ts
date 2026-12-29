@@ -1,4 +1,4 @@
-export type AppThemeId = 'ember' | 'cardamom' | 'ivory' | 'banana' | 'stainless';
+export type AppThemeId = 'ember' | 'cardamom' | 'ivory' | 'cream' | 'banana' | 'stainless';
 
 export interface AppThemeOption {
   id: AppThemeId;
@@ -52,6 +52,18 @@ export const APP_THEMES: AppThemeOption[] = [
     },
   },
   {
+    id: 'cream',
+    name: 'Cream & Chef Orange',
+    tagline: 'Warm sunlit cream with signature orange',
+    isLight: true,
+    swatches: {
+      bg: '#FFF7EC',
+      card: '#FFFFFF',
+      accent: '#FF6D00',
+      success: '#15803D',
+    },
+  },
+  {
     id: 'banana',
     name: 'Midnight Banana Leaf',
     tagline: 'Cool teal dark & toasted orange',
@@ -79,6 +91,7 @@ export const isValidThemeId = (value: unknown): value is AppThemeId =>
   value === 'ember' ||
   value === 'cardamom' ||
   value === 'ivory' ||
+  value === 'cream' ||
   value === 'banana' ||
   value === 'stainless';
 

@@ -25,8 +25,9 @@ const renderWithRedux = (component: React.ReactElement) => {
 };
 
 describe('AppNavbar Component — Wholesome App Flow', () => {
-  it('renders app branding and name "What 2 Cook"', () => {
+  it('renders app branding, CulinaryLogo SVG mark, and name "What 2 Cook"', () => {
     renderWithRedux(<AppNavbar />);
+    expect(screen.getByTestId('culinary-logo')).toBeInTheDocument();
     expect(screen.getByText('What 2 Cook')).toBeInTheDocument();
     expect(screen.getByText('Studio')).toBeInTheDocument();
   });

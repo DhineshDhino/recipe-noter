@@ -2,24 +2,25 @@
 
 > **LATEST UPDATE (for the next Claude session) — read this block first; older sections below may be stale.**
 
-## 0. Current state (2026-12-28)
-- **Active Branch**: `main` (merged `feature/progressive-ui-declutter` + `375×812` alignment fixes cleanly via fast-forward).
-- **Progressive Disclosure ("Show Buttons Only When Required") + Mobile Alignment Fixes**:
-  - `AppNavbar.tsx`: Kept crisp 4-tab mobile/desktop nav (`Cook Mode`, `Noter Studio`, `Library`, `What to Cook`), removed global Wake Lock & standalone `+ New Recipe` (kept `New Recipe (Blank Draft)` in Quick Switcher + conditional `navbar-voice-task-pill`).
-  - Cook Mode (`src/app/page.tsx`, `HomeFeatureMatrix.tsx`): Defaults mobile `<640px` after mount to **One Step at a Time** (`stepDisplayMode = 'one_by_one'`); keeps `🎯 Focus Mode` + right-aligned `⋯` (`More recipe actions`: Grocery List, Edit in Noter, Favorite, Print/PDF, Minimize Header, `Escape` close); consolidates EN/தமிழ்/हिंदी + Metric/US + Taste Tuning into unified `🌐 EN · g · Normal ▾` drawer chip; single-row collapsed Feature Matrix banner + clean non-orphaned time bullets.
-  - Focus Mode (`GuidedCookingModal.tsx`): Clean 2-button footer (`⬅ Previous`, `✓ Complete & Next ➡`) + header `Wake Word`, `Voice Control`, `Exit`; tucked `Screen Awake`, `Mark Done`, `Next (Skip)`, and 10-step jump strip into tap-to-open `Step X of Y ▾` drawer.
-  - Noter Studio (`src/app/editor/page.tsx`): Defaults mobile `<640px` after mount to **One-at-a-Time** (`authoringMode = 'guided'`); header keeps `🎙️ AI Voice` + `🚀 Publish & Cook` + `⋯ More` (Live Preview, Split Preview, Load Demo Data, Clear All, Reader); sticky HUD appears only after `#phase-tab-bar` scrolls past navbar (`tabBottom <= 58`); paired `+ Block` & `Ingredients` cleanly; single-row mobile bottom Wizard Navigation (`← Back` / `🚀 Save & Cook`); progressive-disclosed `StepCard`, `BlockPanel`, and block ingredient controls.
-  - What to Cook (`src/app/what-to-cook/page.tsx`, `WhatToCookModal.tsx`): Removed duplicate background wrapper buttons on `/what-to-cook`; each dish card highlights 1 primary CTA (`🎯 Start Cooking (Focus)`) with `📝 Noter Studio` inside per-card `⋯` menu, and clean wrapped time bullets.
-  - Manual & Workaround QA (`HomeFeatureMatrix.tsx`, `featureCatalog.ts`, `e2e/device-and-workarounds.spec.ts`): Added in-app `🧪 Manual QA (4)` tab tracking genuine physical-device/live-cloud checks (`localStorage` persisted), after automating 5 hardware/browser workarounds in Playwright (WhatsApp clipboard + Print PDF, `<300 KB` WebP canvas compression, fake-mic `MediaRecorder` + `>3.2 MB` audio upload, `SpeechRecognition` + `WakeLock` + `AudioContext`, `/sw.js` + manifest icons).
+## 0. Current state (2026-12-28 — Initiative 19 / UX V3 Complete)
+- **Active Branch**: `main` (ready for user approval before `git commit` / `git push`).
+- **Initiative 19 (Epics 47–49, Stories 94–101)**:
+  - **Story 94 (Unified `View Recipe` + Owner `Edit` vs Guest `Remix`)**: `RecipeLibraryModal.tsx` & `WhatToCookModal.tsx` default card CTAs to `👁️ View Recipe` (`All / Mine / Favorites / Starter` tabs in Library; `Start Cooking (Focus)` & Studio action in What to Cook `⋯`), removing per-card `Edit` buttons. On `/`, `isRecipeOwner(recipe, currentUser)` inside `⋯` shows `📝 Edit Recipe` (plus `🗑️ Delete Saved Recipe` in `/editor`) for owned recipes, and `🔀 Remix as My Version` (`cloneRecipeForRemix` + `"Adapted from ..."`) for starter/guest recipes.
+  - **Story 95 (Safe Mid-Cook Switch Guard)**: `SwitchRecipeConfirmDialog.tsx` prompts before replacing `/` when `completedStepsCount > 0` or running timers exist, keeping timers alive in `GlobalTimersBar`.
+  - **Story 96 (Studio 3-Path Fast Start)**: `StudioFastStart.tsx` + `pasteRecipeParser.ts` (`parseTextToStudioDraft`) launch on blank drafts in `/editor` (`🎙️ Record / Upload Tamil Voice`, `📋 Paste Text Recipe` with sample & parser, `✍️ Blank Recipe Builder`).
+  - **Story 97 (Focus Mode Post-Cook Loop)**: `GuidedCookingModal.tsx` Finish Celebration adds `📝 Log Quick Try & Tweak` (opens `RecipeTryModal`) and `↺ Reset Checkboxes & Done`.
+  - **Story 98 (Clickable Pairings & Combo Grocery)**: `page.tsx` renders clickable `🍽️ Pairs well with` chips linking to matching Library dishes; `GroceryListModal.tsx` adds `+ Add Paired Dish` pill toggles merging scaled ingredients + WhatsApp clipboard headers.
+  - **Story 99 (Private Kitchen Note Clarity)**: `page.tsx` separates `🔒 My Kitchen Note (Only You)` card above shared `RecipeJourneyTimeline` & `RecipeDiscussionSection` inside `💬 Tries & Q&A`.
+  - **Story 100 (`cream` Light Theme & Food Logo)**: Added `Cream & Chef Orange` (`cream`, `isLight: true`, `#FFF7EC`) in `themes.ts` + full light-mode alpha contrast overrides in `globals.css` (`ivory` + `cream`), custom simmering pot SVG (`CulinaryLogo.tsx`), `AppNavbar.tsx`, and `public/icons/icon.svg`.
+  - **Story 101 (Functional Zero-Lag Motion)**: Option A global (`.btn-tactile`, `.animate-modal-up`, `.animate-check-pop`, `.animate-timer-pulse`) + Option B Focus Mode (`.animate-step-next`, `.animate-step-prev`, `.animate-drawer-reveal`, `.animate-celebration-pop`), GPU-composited with `prefers-reduced-motion: reduce`.
 - **Verified**:
   - `npx tsc --noEmit -p .` → **0 errors**
-  - `npx jest --no-cache` → **55/55 suites, 424/424 tests pass**
-  - `npm run test:e2e:full` (`next build` + `next start -p 3005`, zero LLM tokens) → **48/48 Playwright tests pass** (`24` specs × `mobile-375` & `desktop-1440`, 0 errors, 0 overflow) + live `375×812` production alignment verification
-  - **Live DOM Button Audit (Before → After @ `375×812`)**: Cook Mode `58 → 34` total (`32 → 21` above fold), Focus Mode modal `~20 → 8` (`60%` cut), Studio Setup `78 → 24` total (`-69%`), Studio Prep Loaded `94 → 29` default / `44` Full View, What to Cook `27 → 23`.
-- Backlog: **104/104 stories complete**.
+  - `npx jest --no-cache` → **58/58 suites, 448/448 tests pass**
+  - `npm run test:e2e:full` (`next build` + `next start -p 3005`, zero LLM tokens) → **52/52 Playwright tests pass** (`26` specs × `mobile-375` & `desktop-1440`, 0 errors, 0 overflow)
+- Backlog: **Initiative 19 (Stories 94–101) complete**.
 
 ## 0.2 Next tasks
-1. Confirm live Vercel production rollout at `https://recipe-noter.vercel.app/`.
+1. Complete commit & push to `main` after explicit user confirmation and verify Vercel production rollout (`https://recipe-noter.vercel.app/`).
 2. Add GitHub Actions CI workflow (`.github/workflows/ci.yml`) to auto-run `tsc`, `jest`, `next build`, and `npm run test:e2e` on every push/PR.
 3. Production Vercel environment & live smoke test: configure real API keys (`GEMINI_API_KEY`, `GROQ_API_KEY`, `SARVAM_API_KEY`, `BLOB_READ_WRITE_TOKEN`, `CLOUDINARY_*`, `FIREBASE_*`, `UPSTASH_REDIS_*`) and run a live audio upload + blind `/voice-lab` benchmark on a real phone (iOS Safari + Android Chrome).
 

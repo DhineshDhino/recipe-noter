@@ -13,6 +13,7 @@ import RecipeLibraryModal from './RecipeLibraryModal';
 import TamilVoiceNoteModal from './TamilVoiceNoteModal';
 import WhatToCookModal from './WhatToCookModal';
 import UserProfileModal from './UserProfileModal';
+import CulinaryLogo from './CulinaryLogo';
 
 export default function AppNavbar() {
   const pathname = usePathname();
@@ -89,11 +90,9 @@ export default function AppNavbar() {
           <div className="flex items-center gap-2 lg:gap-4 shrink-0">
             <button
               onClick={() => router.push('/')}
-              className="flex items-center gap-1.5 sm:gap-2.5 group text-left cursor-pointer focus:outline-none shrink-0"
+              className="flex items-center gap-1.5 sm:gap-2.5 group text-left cursor-pointer focus:outline-none shrink-0 btn-tactile"
             >
-              <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-tr from-accent via-amber-500 to-orange-400 flex items-center justify-center text-base sm:text-xl shadow-[0_0_20px_rgba(255,109,0,0.35)] group-hover:scale-105 transition-transform ring-1 ring-white/20">
-                🍳
-              </div>
+              <CulinaryLogo className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl shadow-[0_0_20px_rgba(255,109,0,0.32)] group-hover:scale-105 transition-transform shrink-0" />
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5 sm:gap-2">
                   <span className="font-extrabold text-xs min-[400px]:text-sm sm:text-lg lg:text-xl tracking-tight text-foreground group-hover:text-accent transition-colors whitespace-nowrap">

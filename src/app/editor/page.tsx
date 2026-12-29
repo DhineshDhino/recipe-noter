@@ -57,14 +57,16 @@ import {
   EditableStep,
   EditableScopedIngredient,
 } from '@/store/editorSlice';
-import { loadRecipe, upsertCustomRecipe } from '@/store/recipeSlice';
+import { loadRecipe, upsertCustomRecipe, deleteCustomRecipe } from '@/store/recipeSlice';
 import { mockAdaiRecipe } from '@/lib/mockRecipe';
-import { formatIngredientName, formatTime, exportEditorToRecipe, calculateScaledQuantity } from '@/lib/utils';
-import { IngredientRegistry, StepImageStage, StepImage, PoolPhoto, MealSlot, DietaryCategory, RecipeDifficulty } from '@/lib/types';
+import { formatIngredientName, formatTime, exportEditorToRecipe, calculateScaledQuantity, isRecipeOwner } from '@/lib/utils';
+import { ParsedDraftRecipe } from '@/lib/pasteRecipeParser';
+import { IngredientRegistry, StepImageStage, StepImage, PoolPhoto, MealSlot, DietaryCategory, RecipeDifficulty, Recipe } from '@/lib/types';
 import MediaPoolManager from '@/components/MediaPoolManager';
 import StepAutocompleteInput from '@/components/StepAutocompleteInput';
 import RecipeTranslationDrawer from '@/components/RecipeTranslationDrawer';
 import TamilVoiceNoteModal from '@/components/TamilVoiceNoteModal';
+import StudioFastStart from '@/components/StudioFastStart';
 import { saveRecipeToFirestore } from '@/lib/firebase/firestoreSync';
 
 // --- Phase Configuration ---
@@ -90,6 +92,7 @@ const RecipeHeader = ({
   onToggleSplitPreview,
   onLoadDemo,
   onClearAll,
+  onDeleteSaved,
 }: {
   name: string;
   baseYield: number;
@@ -102,6 +105,7 @@ const RecipeHeader = ({
   onToggleSplitPreview: () => void;
   onLoadDemo: () => void;
   onClearAll: () => void;
+  onDeleteSaved?: () => void;
 }) => {
   const [isMoreOpen, setIsMoreOpen] = useState(false);
 
@@ -225,6 +229,19 @@ const RecipeHeader = ({
               <span>🧹</span>
               <span>Clear All</span>
             </button>
+            {onDeleteSaved && (
+              <button
+                type="button"
+                onClick={() => {
+                  setIsMoreOpen(false);
+                  onDeleteSaved();
+                }}
+                className="w-full min-h-[40px] flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-warning hover:bg-warning/15 text-left cursor-pointer"
+              >
+                <span>🗑️</span>
+                <span>Delete Saved Recipe</span>
+              </button>
+            )}
             <Link
               href="/"
               onClick={() => setIsMoreOpen(false)}
@@ -2893,6 +2910,8 @@ export default function EditorPage() {
   const dispatch = useDispatch();
   const editorState = useSelector((state: RootState) => state.editor);
   const currentUser = useSelector((state: RootState) => state.recipe?.currentUser);
+  const activeReaderRecipe = useSelector((state: RootState) => state.recipe?.recipe);
+  const customRecipes = useSelector((state: RootState) => state.recipe?.customRecipes || []);
   const {
     recipeName,
     baseYield,
@@ -2910,6 +2929,7 @@ export default function EditorPage() {
   const [authoringMode, setAuthoringMode] = useState<'full' | 'guided'>('full');
   const [setupStepIndex, setSetupStepIndex] = useState(0);
   const [isSplitPreviewOpen, setIsSplitPreviewOpen] = useState(false);
+  const [fastStartDismissed, setFastStartDismissed] = useState(false);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -2933,6 +2953,29 @@ export default function EditorPage() {
     cook: cookBlocks.reduce((acc, b) => acc + b.steps.length, 0),
   };
 
+  const isBlankDraft = useMemo(
+    () =>
+      !recipeName.trim() &&
+      stepCounts.prep === 0 &&
+      stepCounts.passive === 0 &&
+      stepCounts.cook === 0,
+    [recipeName, stepCounts.prep, stepCounts.passive, stepCounts.cook]
+  );
+
+  const ownedCustomMatch = useMemo(() => {
+    if (!recipeName.trim()) return undefined;
+    if (
+      activeReaderRecipe &&
+      activeReaderRecipe.name === recipeName &&
+      isRecipeOwner(activeReaderRecipe, currentUser)
+    ) {
+      return activeReaderRecipe;
+    }
+    return customRecipes.find(
+      (r) => r.name === recipeName && isRecipeOwner(r, currentUser)
+    );
+  }, [activeReaderRecipe, customRecipes, recipeName, currentUser]);
+
   const activePhaseConfig = PHASES.find(p => p.key === activePhase)!;
   const activeBlocks =
     activePhase === 'setup'
@@ -2946,6 +2989,101 @@ export default function EditorPage() {
   const currentPhaseIndex = PHASES.findIndex(p => p.key === activePhase);
   const prevPhase = currentPhaseIndex > 0 ? PHASES[currentPhaseIndex - 1] : null;
   const nextPhase = currentPhaseIndex < PHASES.length - 1 ? PHASES[currentPhaseIndex + 1] : null;
+
+  const handleApplyParsedDraft = (parsed: ParsedDraftRecipe) => {
+    const masterList: IngredientRegistry[] = parsed.masterIngredients.map((item) => ({
+      id: item.id,
+      defaultName: item.name,
+      translations: [],
+    }));
+    const scopedIngredients = parsed.masterIngredients.map((item) => ({
+      ingredientId: item.id,
+      quantity: item.quantity || 1,
+      unit: item.unit || 'nos',
+      isOptional: Boolean(item.isOptional),
+      tags: [] as ('spice' | 'sweet')[],
+    }));
+
+    const prepSteps = parsed.prepSteps.map((s, idx) => ({
+      id: `parsed_prep_${idx + 1}`,
+      text: s.text,
+      isCritical: false,
+      ...(s.durationMinutes
+        ? { duration: { value: s.durationMinutes, isYieldDependent: false } }
+        : {}),
+    }));
+
+    const cookSteps = parsed.cookSteps.map((s, idx) => ({
+      id: `parsed_cook_${idx + 1}`,
+      text: s.text,
+      isCritical: false,
+      ...(s.durationMinutes
+        ? { duration: { value: s.durationMinutes, isYieldDependent: false } }
+        : {}),
+    }));
+
+    const draftRecipe: Recipe = {
+      id: `recipe_paste_${Date.now().toString(36)}`,
+      name: parsed.recipeName || 'Untitled Recipe',
+      baseYield: parsed.baseYield || 4,
+      ownerId: currentUser?.id,
+      isCustom: true,
+      versionHistory: [
+        {
+          versionName: 'Pasted Draft',
+          author: currentUser?.name || 'Chef',
+          timestamp: new Date().toISOString(),
+        },
+      ],
+      masterIngredients: masterList,
+      requiredEquipment: [],
+      ratioGroups: [],
+      prepBlocks:
+        prepSteps.length > 0
+          ? [
+              {
+                name: 'Preparation & Prep',
+                totalDurationInMinutes: prepSteps.reduce(
+                  (sum, s) => sum + (s.duration?.value || 0),
+                  0
+                ),
+                ingredients: cookSteps.length === 0 ? scopedIngredients : scopedIngredients.slice(0, Math.ceil(scopedIngredients.length / 2)),
+                steps: prepSteps,
+              },
+            ]
+          : [],
+      passiveBlocks: [],
+      cookBlocks: [
+        {
+          name: 'Cooking Steps',
+          totalDurationInMinutes: cookSteps.reduce(
+            (sum, s) => sum + (s.duration?.value || 0),
+            0
+          ),
+          ingredients:
+            prepSteps.length > 0
+              ? scopedIngredients.slice(Math.ceil(scopedIngredients.length / 2))
+              : scopedIngredients,
+          steps: cookSteps,
+        },
+      ],
+      pairings: [],
+    };
+
+    dispatch(loadRecipeIntoEditor(draftRecipe));
+    setFastStartDismissed(true);
+  };
+
+  const handleDeleteSavedRecipe = () => {
+    if (!ownedCustomMatch) return;
+    dispatch(deleteCustomRecipe(ownedCustomMatch.id));
+    if (activeReaderRecipe?.id === ownedCustomMatch.id) {
+      dispatch(loadRecipe(mockAdaiRecipe));
+    }
+    dispatch(resetEditorState());
+    setFastStartDismissed(false);
+    router.push('/');
+  };
 
   const handlePublishToReader = () => {
     const exported = exportEditorToRecipe({
@@ -3030,9 +3168,30 @@ export default function EditorPage() {
         onPublish={handlePublishToReader}
         isSplitPreviewOpen={isSplitPreviewOpen}
         onToggleSplitPreview={() => setIsSplitPreviewOpen(v => !v)}
-        onLoadDemo={() => dispatch(loadRecipeIntoEditor(mockAdaiRecipe))}
-        onClearAll={() => dispatch(resetEditorState())}
+        onLoadDemo={() => {
+          setFastStartDismissed(true);
+          dispatch(loadRecipeIntoEditor(mockAdaiRecipe));
+        }}
+        onClearAll={() => {
+          setFastStartDismissed(false);
+          dispatch(resetEditorState());
+        }}
+        onDeleteSaved={ownedCustomMatch ? handleDeleteSavedRecipe : undefined}
       />
+
+      {/* Story 96: 3-Path Fast Start when opening a fresh blank draft */}
+      {isBlankDraft && !fastStartDismissed && (
+        <StudioFastStart
+          onOpenVoiceModal={() => setIsVoiceModalOpen(true)}
+          onApplyParsedDraft={handleApplyParsedDraft}
+          onDismiss={() => {
+            setFastStartDismissed(true);
+            if (typeof document !== 'undefined') {
+              document.getElementById('recipe-name-input')?.focus();
+            }
+          }}
+        />
+      )}
 
       {/* Story 93: Compact Single Authoring Mode Toggle */}
       <div className="flex items-center justify-between gap-3 rounded-2xl border border-white/[0.08] bg-card-bg px-3 py-2">

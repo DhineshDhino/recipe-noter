@@ -139,8 +139,13 @@ test.describe('Cook Mode — Math Scaling, Units, Translations, Timers & Journal
     await page.getByRole('button', { name: /Complete & Next Step/i }).click();
     await expect(page.getByText(/Step 2 of 10/i)).toBeVisible();
 
-    // Tries & Q&A tab: log a try + post a comment
+    // Tries & Q&A tab: verify private Kitchen Note separation + log a try + post a comment
     await page.getByRole('tab', { name: /Tries & Q&A/i }).click();
+    await expect(page.getByText(/My Kitchen Note \(Only You\)/i)).toBeVisible();
+    await page.getByLabel(/Private kitchen note text/i).fill('Use medium-low flame on tawa');
+    await page.getByRole('button', { name: /Save Private Note/i }).click();
+    await expect(page.getByText('✓ Saved privately')).toBeVisible();
+
     await page.getByRole('button', { name: /Log a Try/i }).click();
     await page
       .getByPlaceholder(/Added \+10g minced ginger/i)

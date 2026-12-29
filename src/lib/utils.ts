@@ -221,3 +221,51 @@ export const getCombinedRecipes = (
   }
   return merged;
 };
+
+/**
+ * Story 94: Determines whether the active user owns the given recipe.
+ * Recipes with an explicit ownerId match user.id; legacy custom recipes without ownerId
+ * default to owned by a signed-in workspace user, while built-in starter recipes are non-owned.
+ */
+export const isRecipeOwner = (
+  recipe: Pick<Recipe, 'ownerId' | 'isCustom'> | null | undefined,
+  user: { id?: string; isLoggedIn?: boolean } | null | undefined
+): boolean => {
+  if (!recipe || !user?.isLoggedIn) return false;
+  if (recipe.ownerId) {
+    return recipe.ownerId === user.id;
+  }
+  return Boolean(recipe.isCustom);
+};
+
+/**
+ * Story 94: Creates an editable personal remix copy of a non-owned/starter recipe
+ * attributed to the current user without mutating the source recipe.
+ */
+export const cloneRecipeForRemix = (
+  recipe: Recipe,
+  user: { id?: string; name?: string }
+): Recipe => {
+  const cleanBaseName = recipe.name.replace(/\s*\(My Version\)$/i, '').trim() || recipe.name;
+  const remixId = `recipe_remix_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+  const nowIso = new Date().toISOString();
+
+  return {
+    ...recipe,
+    id: remixId,
+    name: `${cleanBaseName} (My Version)`,
+    ownerId: user.id || 'user_chef',
+    isCustom: true,
+    remixedFromId: recipe.id,
+    remixedFromName: recipe.name,
+    versionHistory: [
+      {
+        versionName: `${user.name ? `${user.name}'s` : 'My'} Remix`,
+        author: user.name || 'Chef',
+        timestamp: nowIso,
+      },
+      ...(recipe.versionHistory || []),
+    ],
+  };
+};
+

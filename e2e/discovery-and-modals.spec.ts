@@ -79,21 +79,41 @@ test.describe('Discovery, Library, Grocery List & Focus Mode', () => {
     expect(errors).toEqual([]);
   });
 
-  test('Library search filters recipes, loads into Cook Mode, and Quick Switcher shows Blank Draft', async ({
+  test('Library filters recipes, loads View Recipe with Mid-Cook Guard, and Remix vs Owner Edit flow', async ({
     page,
   }) => {
     const errors = trackErrors(page);
     await page.goto('/');
 
-    // Open Library & search for Filter Coffee
+    // Check one step on Adai so Mid-Cook Switch Guard triggers when switching dishes
+    await page.getByRole('button', { name: /Full List/i }).click().catch(() => {});
+    const firstCheckbox = page.locator('input[type="checkbox"]').first();
+    if ((await firstCheckbox.count()) > 0) {
+      await firstCheckbox.check();
+    }
+
+    // Open Library, filter, & search for Filter Coffee
     await page.locator('nav').first().getByRole('button', { name: /Library/i }).click();
     await expect(page.getByText(/Recipe Library & Catalogue/i)).toBeVisible();
+    await expect(page.getByRole('tab', { name: 'All', exact: true })).toBeVisible();
+    await expect(page.getByRole('tab', { name: 'Mine', exact: true })).toBeVisible();
+    await expect(page.getByRole('tab', { name: 'Starter', exact: true })).toBeVisible();
+
     await page.getByPlaceholder(/Search recipes, ingredients/i).fill('Filter Coffee');
     await expect(page.getByText('Madras Filter Coffee').first()).toBeVisible();
+    await expect(page.getByRole('button', { name: /^📝 Edit$/i })).toHaveCount(0);
 
-    // Load Filter Coffee into Cook Mode
-    await page.getByRole('button', { name: /🍳 Cook/i }).first().click();
+    // Clicking View Recipe while step is checked triggers Safe Mid-Cook Switch Guard
+    await page.getByRole('button', { name: /View Recipe/i }).first().click();
+    await expect(page.getByRole('dialog', { name: /Confirm switch to Madras Filter Coffee/i })).toBeVisible();
+    await page.getByRole('button', { name: /Switch to Madras Filter Coffee/i }).click();
     await expect(page.getByRole('heading', { name: /Madras Filter Coffee/i })).toBeVisible();
+
+    // Non-owner starter recipe offers "Remix as My Version" (not direct Edit Recipe)
+    await page.getByRole('button', { name: /More recipe actions/i }).click();
+    await expect(page.getByText(/Remix as My Version/i)).toBeVisible();
+    await expect(page.getByText(/^Edit Recipe$/i)).toHaveCount(0);
+    await page.keyboard.press('Escape');
 
     // Quick Switcher lists recipes + Blank Draft
     await page.getByTitle('Switch Active Recipe').click();
@@ -160,4 +180,35 @@ test.describe('Discovery, Library, Grocery List & Focus Mode', () => {
     await assertNoHorizontalOverflow(page);
     expect(errors).toEqual([]);
   });
+
+  test('Clickable Pairings & Combo Grocery List merge paired dishes cleanly', async ({
+    page,
+  }) => {
+    const errors = trackErrors(page);
+    await page.goto('/');
+
+    // Load Quick Rava Upma from Library (paired with Madras Filter Coffee / Filter Coffee)
+    await page.locator('nav').first().getByRole('button', { name: /Library/i }).click();
+    await page.getByPlaceholder(/Search recipes, ingredients/i).fill('Upma');
+    await page.getByRole('button', { name: /View Recipe/i }).first().click();
+    await expect(page.getByRole('heading', { name: /Quick Rava Upma/i })).toBeVisible();
+
+    // Open Smart Grocery List & toggle "+ Add Paired Dish" -> Madras Filter Coffee
+    await page.getByRole('button', { name: /More recipe actions/i }).click();
+    await page.getByTitle(/Open smart grocery list/i).click();
+    await expect(page.getByText(/\+ Add Paired Dish/i)).toBeVisible();
+    const pairToggle = page.getByRole('button', { name: /\+ Madras Filter Coffee/i });
+    await expect(pairToggle).toBeVisible();
+    await pairToggle.click();
+    await expect(page.getByTestId('grocery-subtitle')).toContainText('Quick Rava Upma + Madras Filter Coffee');
+    await page.getByRole('button', { name: /Close grocery list modal/i }).click();
+
+    // Click Filter Coffee pairing chip directly from Recipe View to navigate to Madras Filter Coffee
+    await page.getByRole('button', { name: /Filter Coffee/i }).click();
+    await expect(page.getByRole('heading', { name: /Madras Filter Coffee/i })).toBeVisible();
+
+    await assertNoHorizontalOverflow(page);
+    expect(errors).toEqual([]);
+  });
 });
+

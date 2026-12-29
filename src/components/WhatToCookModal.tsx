@@ -4,7 +4,7 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useDispatch, useSelector } from 'react-redux';
 import { RootState } from '@/store/store';
-import { loadRecipe, togglePantryIngredient, setPantryIngredients, clearPantry } from '@/store/recipeSlice';
+import { loadRecipe, togglePantryIngredient, setPantryIngredients, clearPantry, upsertCustomRecipe } from '@/store/recipeSlice';
 import { loadRecipeIntoEditor } from '@/store/editorSlice';
 import { recipeLibrary } from '@/lib/mockRecipes';
 import { Recipe, MealSlot, DietaryCategory, RecipeDifficulty } from '@/lib/types';
@@ -15,8 +15,15 @@ import {
   PantryMatchResult,
   cornerStoreStaples,
 } from '@/lib/recommendationEngine';
-import { formatIngredientName, formatTime, getCombinedRecipes } from '@/lib/utils';
+import {
+  formatIngredientName,
+  formatTime,
+  getCombinedRecipes,
+  isRecipeOwner,
+  cloneRecipeForRemix,
+} from '@/lib/utils';
 import GuidedCookingModal from './GuidedCookingModal';
+import SwitchRecipeConfirmDialog from './SwitchRecipeConfirmDialog';
 
 interface WhatToCookModalProps {
   isOpen: boolean;
@@ -32,10 +39,26 @@ export default function WhatToCookModal({ isOpen, onClose }: WhatToCookModalProp
   const favorites = useSelector((state: RootState) => state.recipe.favorites);
   const userPantryIds = useSelector((state: RootState) => state.recipe.userPantryIngredientIds || []);
   const customRecipes = useSelector((state: RootState) => state.recipe.customRecipes);
+  const currentUser = useSelector((state: RootState) => state.recipe.currentUser);
+  const completedStepIds = useSelector((state: RootState) => state.recipe.completedStepIds);
+  const activeTimers = useSelector((state: RootState) => state.recipe.activeTimers);
 
   const allRecipes = useMemo(
     () => getCombinedRecipes(customRecipes, recipeLibrary),
     [customRecipes]
+  );
+
+  const completedStepsCount = useMemo(
+    () => Object.values(completedStepIds || {}).filter(Boolean).length,
+    [completedStepIds]
+  );
+
+  const activeTimersCount = useMemo(
+    () =>
+      Object.values(activeTimers || {}).filter(
+        (t) => t.isRunning || (!t.isCompleted && t.remainingSeconds > 0)
+      ).length,
+    [activeTimers]
   );
 
   const [activeMealSlot, setActiveMealSlot] = useState<MealSlot | 'all'>('all');
@@ -48,6 +71,7 @@ export default function WhatToCookModal({ isOpen, onClose }: WhatToCookModalProp
   const [searchQuery, setSearchQuery] = useState('');
   const [showPantryEditor, setShowPantryEditor] = useState(false);
   const [focusRecipe, setFocusRecipe] = useState<Recipe | null>(null);
+  const [pendingSwitchAction, setPendingSwitchAction] = useState<{ recipe: Recipe; mode: 'view' | 'focus' } | null>(null);
   const [isMobileFiltersOpen, setIsMobileFiltersOpen] = useState(true);
   const [openCardMenuId, setOpenCardMenuId] = useState<string | null>(null);
 
@@ -131,13 +155,45 @@ export default function WhatToCookModal({ isOpen, onClose }: WhatToCookModalProp
 
   if (!isOpen) return null;
 
-  const handleStartCooking = (recipe: Recipe) => {
+  const executeSwitch = (recipe: Recipe, mode: 'view' | 'focus') => {
+    setPendingSwitchAction(null);
     dispatch(loadRecipe(recipe));
-    setFocusRecipe(recipe);
+    if (mode === 'focus') {
+      setFocusRecipe(recipe);
+    } else {
+      onClose();
+      router.push('/');
+    }
   };
 
-  const handleEditInStudio = (recipe: Recipe) => {
-    dispatch(loadRecipeIntoEditor(recipe));
+  const requestSwitch = (recipe: Recipe, mode: 'view' | 'focus') => {
+    const isSwitchingDish = Boolean(activeRecipe?.id && activeRecipe.id !== recipe.id);
+    if (isSwitchingDish && (completedStepsCount > 0 || activeTimersCount > 0)) {
+      setPendingSwitchAction({ recipe, mode });
+      return;
+    }
+    executeSwitch(recipe, mode);
+  };
+
+  const handleViewRecipe = (recipe: Recipe) => {
+    requestSwitch(recipe, 'view');
+  };
+
+  const handleStartCooking = (recipe: Recipe) => {
+    requestSwitch(recipe, 'focus');
+  };
+
+  const handleStudioAction = (recipe: Recipe) => {
+    if (isRecipeOwner(recipe, currentUser)) {
+      dispatch(loadRecipeIntoEditor(recipe));
+      onClose();
+      router.push('/editor');
+      return;
+    }
+    const remix = cloneRecipeForRemix(recipe, currentUser);
+    dispatch(upsertCustomRecipe(remix));
+    dispatch(loadRecipe(remix));
+    dispatch(loadRecipeIntoEditor(remix));
     onClose();
     router.push('/editor');
   };
@@ -572,15 +628,15 @@ export default function WhatToCookModal({ isOpen, onClose }: WhatToCookModalProp
                       )}
                     </div>
 
-                    {/* Card Actions (1 Primary CTA + overflow menu) */}
+                    {/* Card Actions (1 Primary View CTA + overflow menu) */}
                     <div className="relative pt-3 border-t border-border-subtle/50 flex items-center gap-2">
                       <button
                         type="button"
-                        onClick={() => handleStartCooking(recipe)}
-                        className="flex-1 min-h-[42px] px-4 py-2 rounded-xl bg-accent text-background font-bold text-xs sm:text-sm hover:bg-accent/85 transition-all flex items-center justify-center gap-1.5 shadow-md cursor-pointer"
+                        onClick={() => handleViewRecipe(recipe)}
+                        className="flex-1 min-h-[44px] px-4 py-2 rounded-xl bg-accent text-background font-bold text-xs sm:text-sm hover:bg-accent/85 transition-all flex items-center justify-center gap-1.5 shadow-md cursor-pointer btn-tactile"
                       >
-                        <span>🎯</span>
-                        <span>Start Cooking (Focus)</span>
+                        <span>👁️</span>
+                        <span>View Recipe</span>
                       </button>
 
                       <button
@@ -588,7 +644,7 @@ export default function WhatToCookModal({ isOpen, onClose }: WhatToCookModalProp
                         aria-label={`More actions for ${recipe.name}`}
                         aria-expanded={openCardMenuId === recipe.id}
                         onClick={() => setOpenCardMenuId(prev => (prev === recipe.id ? null : recipe.id))}
-                        className={`min-h-[42px] min-w-[42px] px-2.5 rounded-xl border text-sm font-bold transition-all cursor-pointer ${
+                        className={`min-h-[44px] min-w-[44px] px-2.5 rounded-xl border text-sm font-bold transition-all cursor-pointer btn-tactile ${
                           openCardMenuId === recipe.id
                             ? 'bg-accent/15 border-accent/50 text-accent'
                             : 'bg-background hover:bg-card-bg border-border-subtle hover:border-accent/40 text-text-muted hover:text-foreground'
@@ -601,18 +657,33 @@ export default function WhatToCookModal({ isOpen, onClose }: WhatToCookModalProp
                       {openCardMenuId === recipe.id && (
                         <div
                           role="menu"
-                          className="absolute right-0 bottom-full mb-2 w-48 rounded-xl border border-white/[0.12] bg-card-elevated p-1.5 shadow-2xl z-30"
+                          className="absolute right-0 bottom-full mb-2 w-52 rounded-xl border border-white/[0.12] bg-card-elevated p-1.5 shadow-2xl z-30 space-y-1 animate-modal-up"
                         >
                           <button
                             type="button"
                             onClick={() => {
                               setOpenCardMenuId(null);
-                              handleEditInStudio(recipe);
+                              handleStartCooking(recipe);
                             }}
-                            className="w-full min-h-[38px] flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold text-foreground hover:bg-white/[0.06] text-left cursor-pointer"
+                            className="w-full min-h-[44px] flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold text-foreground hover:bg-white/[0.06] text-left cursor-pointer"
                           >
-                            <span>📝</span>
-                            <span>Noter Studio</span>
+                            <span>🎯</span>
+                            <span>Start Cooking (Focus)</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setOpenCardMenuId(null);
+                              handleStudioAction(recipe);
+                            }}
+                            className="w-full min-h-[44px] flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold text-foreground hover:bg-white/[0.06] text-left cursor-pointer"
+                          >
+                            <span>{isRecipeOwner(recipe, currentUser) ? '📝' : '🔀'}</span>
+                            <span>
+                              {isRecipeOwner(recipe, currentUser)
+                                ? 'Edit in Studio'
+                                : 'Remix as My Version'}
+                            </span>
                           </button>
                         </div>
                       )}
@@ -637,6 +708,18 @@ export default function WhatToCookModal({ isOpen, onClose }: WhatToCookModalProp
           sweetMultiplier={1.0}
         />
       )}
+
+      {/* Mid-Cook Switch Guard */}
+      <SwitchRecipeConfirmDialog
+        targetRecipe={pendingSwitchAction?.recipe || null}
+        currentRecipeName={activeRecipe?.name}
+        completedStepsCount={completedStepsCount}
+        activeTimersCount={activeTimersCount}
+        onCancel={() => setPendingSwitchAction(null)}
+        onConfirm={(chosen) =>
+          executeSwitch(chosen, pendingSwitchAction?.mode || 'view')
+        }
+      />
     </div>
   );
 }
