@@ -231,11 +231,11 @@ export const isRecipeOwner = (
   recipe: Pick<Recipe, 'ownerId' | 'isCustom'> | null | undefined,
   user: { id?: string; isLoggedIn?: boolean } | null | undefined
 ): boolean => {
-  if (!recipe || !user?.isLoggedIn) return false;
+  if (!recipe || !user) return false;
   if (recipe.ownerId) {
     return recipe.ownerId === user.id;
   }
-  return Boolean(recipe.isCustom);
+  return Boolean(user.isLoggedIn && recipe.isCustom);
 };
 
 /**

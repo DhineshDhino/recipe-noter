@@ -81,13 +81,13 @@ export default function InteractiveStepText({
               key={idx}
               type="button"
               onClick={(e) => toggleStruck(matched.rawName.toLowerCase(), e)}
-              className={`inline-flex items-center gap-1 mx-0.5 px-1.5 py-0.2 rounded-md font-medium text-xs sm:text-sm transition-all cursor-pointer select-none align-baseline ${
+              className={`inline-flex items-center gap-1 mx-0.5 py-0.5 px-2 min-h-[28px] rounded-md font-medium text-xs sm:text-sm transition-all cursor-pointer select-none align-baseline ${
                 isStruck
                   ? 'bg-emerald-950/40 border border-emerald-500/50 text-emerald-400 line-through opacity-60 shadow-xs'
                   : 'bg-accent/10 border border-accent/30 text-accent hover:bg-accent/25 hover:border-accent/60 hover:scale-105'
               }`}
               title={isStruck ? `Added "${part}" to pan (Click to undo)` : `Click to cross off "${part}" as added`}
-              aria-label={`Toggle ingredient ${part}`}
+              aria-label={isStruck ? `${part} (marked as added, click to undo)` : `${part} (click to mark as added)`}
             >
               {isStruck && <span className="text-[10px] no-underline">✓</span>}
               <span>{part}</span>

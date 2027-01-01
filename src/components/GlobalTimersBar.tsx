@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { RootState } from '@/store/store';
 import {
@@ -17,6 +17,8 @@ export default function GlobalTimersBar() {
   const dispatch = useDispatch();
   const activeTimers = useSelector((state: RootState) => state.recipe?.activeTimers) || {};
   const timersList = Object.values(activeTimers);
+
+  const [isCollapsed, setIsCollapsed] = useState(false);
 
   // Keep track of which timers already played their completion chime to avoid repeated beeps
   const chimedTimersRef = useRef<Set<string>>(new Set());
@@ -60,6 +62,33 @@ export default function GlobalTimersBar() {
     return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
   };
 
+  const primaryTimer = timersList.find((t) => t.isRunning) || timersList[0];
+
+  if (isCollapsed) {
+    return (
+      <aside
+        aria-label="Active Kitchen Timers (Collapsed)"
+        className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] md:bottom-4 left-1/2 -translate-x-1/2 z-50 px-3 animate-[slideUp_200ms_ease-out]"
+      >
+        <button
+          type="button"
+          onClick={() => setIsCollapsed(false)}
+          aria-label="Expand active kitchen timers"
+          className="min-h-[44px] px-4 py-2 rounded-full bg-card-bg/95 backdrop-blur-2xl border border-accent/40 shadow-[0_8px_30px_rgba(0,0,0,0.6)] text-foreground text-xs font-semibold flex items-center gap-2.5 hover:border-accent transition-all cursor-pointer"
+        >
+          <span>⏱</span>
+          <span className="font-mono font-bold text-accent">
+            {primaryTimer.isCompleted ? 'DONE' : formatTimerDuration(primaryTimer.remainingSeconds)}
+          </span>
+          <span className="text-text-muted">·</span>
+          <span>{timersList.length} active</span>
+          <span className="text-text-muted">·</span>
+          <span className="text-accent font-bold">Expand ▴</span>
+        </button>
+      </aside>
+    );
+  }
+
   return (
     <aside
       aria-label="Active Kitchen Timers"
@@ -77,9 +106,20 @@ export default function GlobalTimersBar() {
               {timersList.length} Active
             </span>
           </div>
-          <p className="text-[10px] text-text-muted hidden sm:block">
-            Tracking concurrent cooking & resting processes
-          </p>
+          <div className="flex items-center gap-2">
+            <p className="text-[10px] text-text-muted hidden sm:block">
+              Tracking concurrent cooking & resting processes
+            </p>
+            <button
+              type="button"
+              onClick={() => setIsCollapsed(true)}
+              aria-label="Minimize active kitchen timers"
+              title="Minimize"
+              className="min-h-[36px] px-2.5 py-1 rounded-lg bg-card-elevated border border-white/[0.08] hover:border-accent/40 text-xs font-bold text-text-muted hover:text-foreground transition-colors cursor-pointer"
+            >
+              ▾
+            </button>
+          </div>
         </div>
 
         {/* Timers Grid */}

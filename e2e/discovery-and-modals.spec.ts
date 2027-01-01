@@ -159,7 +159,7 @@ test.describe('Discovery, Library, Grocery List & Focus Mode', () => {
 
   test('Mission & Features panel includes persistent Manual QA checklist tab', async ({ page }) => {
     const errors = trackErrors(page);
-    await page.goto('/');
+    await page.goto('/?debug=1');
 
     await page.getByRole('button', { name: /Explore/i }).click();
     await page.getByRole('tab', { name: /Manual QA/i }).click();

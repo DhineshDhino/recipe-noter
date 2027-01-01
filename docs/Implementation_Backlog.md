@@ -29,6 +29,7 @@ Every story is rated in terms of **[NECESSARY - MVP]** (critical for a complete,
 | **Initiative 18** | Epic 47 | 🎨 **UX/UI V2 — Wireframe Refresh \& Selectable Color Themes** | ✅ `[COMPLETED]` (Stories 91–93) |
 | **Initiative 19** | Epics 47–49 | 🍲 **UX V3 — Library View/Ownership Model, Fast Start, Combo Grocery, Cream Theme, Food Logo & Motion** | ✅ `[COMPLETED]` (Stories 94–101) |
 | **Initiative 20** | Epic 50 | ♿ **WCAG AA Accessibility, Keyboard Navigation & Semantic Audit** | ✅ `[COMPLETED]` (Stories 102–106) |
+| **Initiative 21** | Epics 51–53 | ✨ **First-Time UX Polish, Guest Kitchen, Sticky Sidebar & Mobile Ergonomics** | ⏳ `[IN PROGRESS]` (Stories 107–117) |
 
 ---
 
@@ -1487,4 +1488,55 @@ Every story is rated in terms of **[NECESSARY - MVP]** (critical for a complete,
 
 ### Story 106: WAI-ARIA Tablist Arrow-Key Navigation & `tabpanel` Linkage [MEDIUM] ✅ [COMPLETED]
 **Description:** Add `ArrowLeft`, `ArrowRight`, `Home`, and `End` keyboard navigation, roving `tabIndex`, and matching `aria-controls` / `role="tabpanel"` / `aria-labelledby` linkage to `PhaseTabBar` in `/editor` and phase tabs on `/`.
+
+---
+
+# ✨ INITIATIVE 21: First-Time UX Polish, Guest Kitchen, Sticky Sidebar & Mobile Ergonomics `[MVP / POLISH]` ⏳ [IN PROGRESS]
+
+## Epic 51: First-Time Onboarding, Guest Kitchen & Safe Publishing
+**Goal:** Give first-time visitors a clean Guest Kitchen experience with a 5-visit Welcome & Tutorial modal, hide internal QA/dev tools behind `?debug=1`, and prevent empty draft publishing.
+
+### Story 107: Active Timers Tray Clearance & Collapsible Pill (`GlobalTimersBar`) [HIGH] ✅ [COMPLETED]
+**Description:** Add bottom clearance (`pb-40`) when active timers are present so `GlobalTimersBar` never occludes `One Step at a Time` navigation, and add a compact collapsible pill state (`⏱ MM:SS · Pause`).
+
+### Story 108: Guest Kitchen Default, 5-Visit Welcome/Tutorial Modal & `?debug=1` Dev Gate [HIGH] ✅ [COMPLETED]
+**Description:** Default unauthenticated visitors to `"Guest Kitchen"` instead of a hardcoded developer account, auto-open a Welcome + Quick Tutorial modal for the first 5 visits (with a persistent `🧭 Tour` trigger), and gate `HomeFeatureMatrix`, `Manual QA`, `Voice Lab`, and commit/Jest badges behind `?debug=1`.
+
+### Story 109: Studio Publish Validation & Library Delete for Owned Recipes [HIGH] ✅ [COMPLETED]
+**Description:** Require a non-empty Recipe Name and at least 1 ingredient or step before publishing in `/editor`, exclude 0-step/0-ingredient recipes from `What to Cook`, and add `Delete` (with confirmation) on user-owned cards in `RecipeLibraryModal`.
+
+### Story 110: Single Primary CTA Hierarchy & Calm Navbar [HIGH] ✅ [COMPLETED]
+**Description:** Reserve solid primary orange for one main CTA per view (`Focus Mode` on `/`, `Publish & Cook` on `/editor`) and remove the persistent orange border on inactive `What to Cook` in `AppNavbar`.
+
+### Story 111: Consistent Duration Math, Dual-Unit Grocery Display & Dynamic Prose Quantities [HIGH] ✅ [COMPLETED]
+**Description:** Share a single duration helper across `Library` and `Cook Mode`, and tokenize hardcoded quantities (e.g. `400ml water` in `Quick Rava Upma` Step 3) so steps scale with servings.
+
+---
+
+## Epic 52: Desktop Sticky Sidebar, Popover Hygiene & Studio Declutter
+**Goal:** Balance desktop Cook Mode, prevent overlapping menus, and simplify Studio Setup.
+
+### Story 112: Single-Column Desktop Cook Mode with Sticky Ingredients Sidebar [MEDIUM] ✅ [COMPLETED]
+**Description:** Replace the asymmetric 2-column desktop Cook Mode layout with a balanced single-column recipe flow and a sticky `Ingredients` sidebar on `1440px`.
+
+### Story 113: Popover Auto-Close, Studio `Escape` Binding & `Exclude In-Pantry` Grocery Toggle [MEDIUM] ✅ [COMPLETED]
+**Description:** Close sibling popovers when opening `⋯`, bind `Escape` to close Studio's `⋯` menu, and add an `Exclude In-Pantry` toggle in `GroceryListModal` (off by default).
+
+### Story 114: Studio Advanced Accordion & Consistent `Cook Mode` Labeling [MEDIUM] ✅ [COMPLETED]
+**Description:** Collapse `Master Ingredient Registry`, `Ratio Groups`, and `Multi-Language Translations` into an `"Advanced"` accordion in Studio Setup, and standardize `Reader View` labels to `Cook Mode`.
+
+---
+
+## Epic 53: Mobile Ergonomics, History Back-Button & Copy Polish
+**Goal:** Improve mobile scroll/touch ergonomics, modal Back-button behavior, and minor copy/a11y polish.
+
+### Story 115: Mobile Sticky HUD Docking, Horizontal Scroll Fade & `>= 40px` Touch Targets [MEDIUM] ✅ [COMPLETED]
+**Description:** Dock the mobile compact HUD cleanly, add horizontal scroll fade cues on tablists, and enlarge yield `−`/`+` buttons (`>= 40px`) for kitchen ergonomics.
+
+### Story 116: Modal History Back-Button Sync (`Library` & `What to Cook`) [MEDIUM] ✅ [COMPLETED]
+**Description:** Push/pop browser history state when opening/closing `Library` and `What to Cook` modals so pressing Browser Back closes the modal instead of leaving the page.
+
+### Story 117: Copy, Truncation, Pantry Deduplication & Screen-Reader Chip Polish [LOW] ✅ [COMPLETED]
+**Description:** Fix `"1 Ratios"` → `"1 Ratio"`, wrap theme descriptions in `UserProfileModal`, deduplicate overlapping pantry staples, and include inline chip names in step checkbox `aria-label`.
+
 

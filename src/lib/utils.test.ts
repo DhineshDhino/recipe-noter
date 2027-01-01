@@ -357,7 +357,7 @@ describe('isRecipeOwner & cloneRecipeForRemix (Story 94)', () => {
     expect(isRecipeOwner({ ...mockAdaiRecipe, ownerId: 'user_dhinesh' }, user)).toBe(true);
     expect(isRecipeOwner({ ...mockAdaiRecipe, ownerId: 'other_chef' }, user)).toBe(false);
     expect(isRecipeOwner({ ...mockAdaiRecipe, isCustom: true }, user)).toBe(true);
-    expect(isRecipeOwner({ ...mockAdaiRecipe, ownerId: 'user_dhinesh' }, { id: 'user_dhinesh', isLoggedIn: false })).toBe(false);
+    expect(isRecipeOwner({ ...mockAdaiRecipe, ownerId: 'user_dhinesh' }, { id: 'user_dhinesh', isLoggedIn: false })).toBe(true);
   });
 
   it('creates an editable personal remix copy preserving original attribution', () => {

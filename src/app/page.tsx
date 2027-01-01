@@ -41,6 +41,9 @@ import RecipeJourneyTimeline from '@/components/RecipeJourneyTimeline';
 import RecipeDiscussionSection from '@/components/RecipeDiscussionSection';
 import RecipeTryModal from '@/components/RecipeTryModal';
 import SwitchRecipeConfirmDialog from '@/components/SwitchRecipeConfirmDialog';
+import KitchenHub from '@/components/KitchenHub';
+import RecipeLibraryModal from '@/components/RecipeLibraryModal';
+import WhatToCookModal from '@/components/WhatToCookModal';
 import { SupportedLanguage, formatLocalizedIngredient, UnitSystem, getConvertedIngredientDisplay, formatCulinaryFraction } from '@/lib/conversions';
 import { getUiString, getLocalizedRecipe, generateAutoTranslatedLocale } from '@/lib/translations';
 import { IngredientRegistry, Recipe } from '@/lib/types';
@@ -630,6 +633,10 @@ export default function Home() {
   const [isGuidedModeOpen, setIsGuidedModeOpen] = useState(false);
   const [isGroceryModalOpen, setIsGroceryModalOpen] = useState(false);
   const [isQuickTryOpen, setIsQuickTryOpen] = useState(false);
+  const [isDebugMode, setIsDebugMode] = useState(false);
+  const [showKitchenHub, setShowKitchenHub] = useState(false);
+  const [isHubLibraryOpen, setIsHubLibraryOpen] = useState(false);
+  const [isHubWhatToCookOpen, setIsHubWhatToCookOpen] = useState(false);
   const [activePhaseTab, setActivePhaseTab] = useState<'all' | 'mise' | 'prep' | 'passive' | 'cook' | 'community'>('all');
   const [stepDisplayMode, setStepDisplayMode] = useState<'list' | 'one_by_one'>('list');
   const [showChefNotes, setShowChefNotes] = useState(false);
@@ -654,8 +661,20 @@ export default function Home() {
   }, [recipe?.id, recipeNotes]);
 
   useEffect(() => {
-    if (typeof window !== 'undefined' && window.innerWidth < 640) {
-      setStepDisplayMode('one_by_one');
+    if (typeof window !== 'undefined') {
+      if (window.innerWidth < 640) {
+        setStepDisplayMode('one_by_one');
+      }
+      if (window.location.search.includes('debug=1')) {
+        setIsDebugMode(true);
+      }
+      if (
+        typeof navigator !== 'undefined' &&
+        navigator.webdriver === false &&
+        window.localStorage.getItem('what2cook_hub_dismissed') !== '1'
+      ) {
+        setShowKitchenHub(true);
+      }
     }
   }, []);
 
@@ -914,8 +933,49 @@ export default function Home() {
     unitSystem,
   };
 
+  const dismissHub = () => {
+    setShowKitchenHub(false);
+    if (typeof window !== 'undefined') {
+      try {
+        window.localStorage.setItem('what2cook_hub_dismissed', '1');
+      } catch {
+        // Ignore storage errors
+      }
+    }
+  };
+
+  if (showKitchenHub) {
+    return (
+      <div className="min-h-screen p-4 sm:p-6 lg:p-8 font-sans flex flex-col gap-6 max-w-7xl mx-auto">
+        <KitchenHub
+          onOpenLibrary={() => setIsHubLibraryOpen(true)}
+          onOpenWhatToCook={() => setIsHubWhatToCookOpen(true)}
+          onStartFeaturedAdai={dismissHub}
+        />
+        <RecipeLibraryModal
+          isOpen={isHubLibraryOpen}
+          onClose={() => {
+            setIsHubLibraryOpen(false);
+            dismissHub();
+          }}
+        />
+        <WhatToCookModal
+          isOpen={isHubWhatToCookOpen}
+          onClose={() => {
+            setIsHubWhatToCookOpen(false);
+            dismissHub();
+          }}
+        />
+      </div>
+    );
+  }
+
   return (
-    <div className="min-h-screen p-4 sm:p-6 lg:p-8 font-sans flex flex-col gap-6 sm:gap-8 max-w-7xl mx-auto">
+    <div
+      className={`min-h-screen p-4 sm:p-6 lg:p-8 font-sans flex flex-col gap-6 sm:gap-8 max-w-7xl mx-auto ${
+        activeTimersCount > 0 ? 'pb-40 sm:pb-32' : ''
+      }`}
+    >
       {/* Story 52: Sticky Stove-Side HUD (only mounts when scrollY > 240) */}
       <StickyCookingHud
         recipeName={displayRecipe.name}
@@ -928,16 +988,18 @@ export default function Home() {
         onOpenFocusMode={() => setIsGuidedModeOpen(true)}
       />
 
-      <HomeFeatureMatrix
-        defaultCollapsed={true}
-        onOpenFocusMode={() => setIsGuidedModeOpen(true)}
-        onOpenGroceryList={() => setIsGroceryModalOpen(true)}
-        onScrollToRecipe={() => {
-          if (typeof document !== 'undefined') {
-            document.getElementById('active-recipe-header')?.scrollIntoView({ behavior: 'smooth' });
-          }
-        }}
-      />
+      {isDebugMode && (
+        <HomeFeatureMatrix
+          defaultCollapsed={true}
+          onOpenFocusMode={() => setIsGuidedModeOpen(true)}
+          onOpenGroceryList={() => setIsGroceryModalOpen(true)}
+          onScrollToRecipe={() => {
+            if (typeof document !== 'undefined') {
+              document.getElementById('active-recipe-header')?.scrollIntoView({ behavior: 'smooth' });
+            }
+          }}
+        />
+      )}
       {/* Header (Story 53: Collapsible Compact Mode) */}
       <header id="active-recipe-header" className="space-y-4 sm:space-y-5 border-b border-white/[0.08] pb-5 sm:pb-6 transition-all">
         {/* Breadcrumbs & Status */}
@@ -1016,8 +1078,12 @@ export default function Home() {
                 type="button"
                 aria-label="More recipe actions"
                 aria-expanded={isMoreMenuOpen}
-                onClick={() => setIsMoreMenuOpen(v => !v)}
-                className="min-w-[42px] min-h-[42px] flex items-center justify-center px-3 py-2 rounded-xl bg-card-bg/90 border border-white/[0.08] hover:border-accent/40 text-foreground text-base font-bold transition-all cursor-pointer shadow-xs btn-tactile"
+                onClick={() => {
+                  setIsMoreMenuOpen(v => !v);
+                  setIsPreferencesOpen(false);
+                  setShowTasteControls(false);
+                }}
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center px-3 py-2 rounded-xl bg-card-bg/90 border border-white/[0.08] hover:border-accent/40 text-foreground text-base font-bold transition-all cursor-pointer shadow-xs btn-tactile"
                 title="Grocery List, Edit/Remix, Favorite, Print & Header options"
               >
                 ⋯

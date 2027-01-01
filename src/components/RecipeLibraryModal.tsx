@@ -5,7 +5,8 @@ import { useRouter } from 'next/navigation';
 import { useDispatch, useSelector } from 'react-redux';
 import { Recipe } from '@/lib/types';
 import { recipeLibrary } from '@/lib/mockRecipes';
-import { loadRecipe } from '@/store/recipeSlice';
+import { loadRecipe, deleteCustomRecipe } from '@/store/recipeSlice';
+import { mockAdaiRecipe } from '@/lib/mockRecipe';
 import { resetEditorState } from '@/store/editorSlice';
 import { RootState } from '@/store/store';
 import { formatTime, getCombinedRecipes, isRecipeOwner } from '@/lib/utils';
@@ -30,6 +31,7 @@ export default function RecipeLibraryModal({ isOpen, onClose }: RecipeLibraryMod
   const [searchQuery, setSearchQuery] = useState('');
   const [activeFilter, setActiveFilter] = useState<LibraryFilterTab>('all');
   const [pendingSwitchRecipe, setPendingSwitchRecipe] = useState<Recipe | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
   const allRecipes = useMemo(
     () => getCombinedRecipes(customRecipes, recipeLibrary),
@@ -248,25 +250,69 @@ export default function RecipeLibraryModal({ isOpen, onClose }: RecipeLibraryMod
                     </span>
                     {r.ratioGroups && r.ratioGroups.length > 0 && (
                       <span className="text-[11px] px-2 py-0.5 rounded-md bg-accent/15 text-accent border border-accent/30 font-semibold">
-                        📐 {r.ratioGroups.length} Ratios
+                        📐 {r.ratioGroups.length} {r.ratioGroups.length === 1 ? 'Ratio' : 'Ratios'}
                       </span>
                     )}
                   </div>
                 </div>
 
-                {/* Single Clean Action */}
-                <div className="pt-5 mt-4 border-t border-border-subtle/50">
+                {/* Actions */}
+                <div className="pt-5 mt-4 border-t border-border-subtle/50 flex items-center gap-2">
                   <button
                     type="button"
                     onClick={(e) => {
                       e.stopPropagation();
                       handleRequestViewRecipe(r);
                     }}
-                    className="w-full min-h-[44px] py-2 px-4 rounded-xl bg-accent text-background font-bold text-xs sm:text-sm hover:bg-accent/85 transition-all flex items-center justify-center gap-1.5 shadow-sm cursor-pointer btn-tactile"
+                    className="flex-1 min-h-[44px] py-2 px-4 rounded-xl bg-accent text-background font-bold text-xs sm:text-sm hover:bg-accent/85 transition-all flex items-center justify-center gap-1.5 shadow-sm cursor-pointer btn-tactile"
                   >
                     <span>👁️</span>
                     <span>View Recipe</span>
                   </button>
+
+                  {isOwned && (
+                    confirmDeleteId === r.id ? (
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            dispatch(deleteCustomRecipe(r.id));
+                            if (activeRecipe?.id === r.id) {
+                              dispatch(loadRecipe(mockAdaiRecipe));
+                            }
+                            setConfirmDeleteId(null);
+                          }}
+                          className="min-h-[44px] px-3 py-2 rounded-xl bg-warning/20 border border-warning/50 text-warning text-xs font-bold hover:bg-warning/30 transition-all cursor-pointer btn-tactile"
+                        >
+                          Confirm Delete?
+                        </button>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setConfirmDeleteId(null);
+                          }}
+                          className="min-h-[44px] px-2.5 py-2 rounded-xl bg-card-surface border border-white/[0.08] text-text-muted text-xs font-semibold hover:text-foreground transition-all cursor-pointer btn-tactile"
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setConfirmDeleteId(r.id);
+                        }}
+                        aria-label={`Delete ${r.name}`}
+                        className="min-h-[44px] px-3 py-2 rounded-xl bg-card-surface border border-white/[0.08] hover:border-warning/50 hover:text-warning text-text-muted text-xs font-semibold transition-all flex items-center gap-1 cursor-pointer btn-tactile shrink-0"
+                      >
+                        <span>🗑️</span>
+                        <span>Delete</span>
+                      </button>
+                    )
+                  )}
                 </div>
               </div>
             );

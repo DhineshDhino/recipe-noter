@@ -25,12 +25,28 @@ jest.mock('@/lib/firebase/firestoreSync', () => ({
     mockSyncUserWorkspaceToFirestore(...args),
 }));
 
-const renderWithRedux = (component: React.ReactElement) => {
+const renderWithRedux = (component: React.ReactElement, signedIn = true) => {
+  const base = recipeReducer(undefined, { type: '@@INIT' });
   const store = configureStore({
     reducer: {
       recipe: recipeReducer,
       editor: editorReducer,
     },
+    preloadedState: signedIn
+      ? {
+          recipe: {
+            ...base,
+            currentUser: {
+              id: 'user_chef_dhinesh',
+              name: 'Chef Dhinesh',
+              email: 'dhinesh@gmail.com',
+              avatar: '',
+              isLoggedIn: true,
+              authMethod: 'google' as const,
+            },
+          },
+        }
+      : undefined,
   });
   return { ...render(<Provider store={store}>{component}</Provider>), store };
 };
@@ -176,7 +192,8 @@ describe('Epic 19 & Story 80.1: UserProfileModal & Isolated Friend Login', () =>
     expect(emberBtn).toHaveAttribute('aria-pressed', 'true');
   });
 
-  it('shows latest commit summary on deployment badge and toggles details popover', () => {
+  it('shows latest commit summary on deployment badge when ?debug=1 is active', () => {
+    window.history.replaceState({}, '', '/?debug=1');
     const prevMsg = process.env.NEXT_PUBLIC_BUILD_MESSAGE;
     const prevSha = process.env.NEXT_PUBLIC_BUILD_SHA;
     process.env.NEXT_PUBLIC_BUILD_SHA = '4034227';

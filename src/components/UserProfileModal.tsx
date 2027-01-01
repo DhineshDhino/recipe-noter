@@ -630,7 +630,7 @@ export default function UserProfileModal({ isOpen, onClose }: UserProfileModalPr
                       <span className="block text-xs font-bold text-foreground truncate">
                         {theme.name}
                       </span>
-                      <span className="block text-[10px] text-text-muted truncate">
+                      <span className="block text-[10px] text-text-muted leading-snug">
                         {theme.tagline}
                       </span>
                     </span>
@@ -650,14 +650,16 @@ export default function UserProfileModal({ isOpen, onClose }: UserProfileModalPr
                 Log Out
               </button>
               <div className="flex items-center gap-2">
-                <Link
-                  href="/voice-lab"
-                  onClick={onClose}
-                  className="min-h-[44px] px-3.5 py-2 rounded-xl bg-accent/15 border border-accent/30 text-accent text-xs font-bold hover:bg-accent/25 flex items-center gap-1.5"
-                >
-                  <span>🧪</span>
-                  <span>Voice AI Lab</span>
-                </Link>
+                {typeof window !== 'undefined' && window.location.search.includes('debug=1') && (
+                  <Link
+                    href="/voice-lab"
+                    onClick={onClose}
+                    className="min-h-[44px] px-3.5 py-2 rounded-xl bg-accent/15 border border-accent/30 text-accent text-xs font-bold hover:bg-accent/25 flex items-center gap-1.5"
+                  >
+                    <span>🧪</span>
+                    <span>Voice AI Lab</span>
+                  </Link>
+                )}
                 <button
                   type="button"
                   onClick={onClose}
@@ -669,8 +671,8 @@ export default function UserProfileModal({ isOpen, onClose }: UserProfileModalPr
             </div>
           )}
 
-          {/* Deployment Version Info + Tap/Hold Release Note */}
-          {(() => {
+          {/* Deployment Version Info + Tap/Hold Release Note (debug=1 only) */}
+          {typeof window !== 'undefined' && window.location.search.includes('debug=1') && (() => {
             const buildSha = process.env.NEXT_PUBLIC_BUILD_SHA || 'local';
             const buildTime = process.env.NEXT_PUBLIC_BUILD_TIME;
             const buildMsg =

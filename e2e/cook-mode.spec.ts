@@ -102,7 +102,7 @@ test.describe('Cook Mode — Math Scaling, Units, Translations, Timers & Journal
     await expect(startTimerBtn).toBeVisible();
     await startTimerBtn.click();
 
-    const timersBar = page.getByLabel('Active Kitchen Timers');
+    const timersBar = page.getByRole('complementary', { name: 'Active Kitchen Timers' });
     await expect(timersBar).toBeVisible();
     await assertNoHorizontalOverflow(page);
 

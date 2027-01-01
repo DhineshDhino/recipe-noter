@@ -30,8 +30,8 @@ describe('InteractiveStepText (Story 72)', () => {
       />
     );
 
-    const oilBtn = screen.getByRole('button', { name: /Toggle ingredient oil/i });
-    const mustardBtn = screen.getByRole('button', { name: /Toggle ingredient mustard seeds/i });
+    const oilBtn = screen.getByRole('button', { name: /oil/i });
+    const mustardBtn = screen.getByRole('button', { name: /mustard seeds/i });
 
     expect(oilBtn).toBeInTheDocument();
     expect(mustardBtn).toBeInTheDocument();
@@ -47,7 +47,7 @@ describe('InteractiveStepText (Story 72)', () => {
       />
     );
 
-    const mustardBtn = screen.getByRole('button', { name: /Toggle ingredient mustard seeds/i });
+    const mustardBtn = screen.getByRole('button', { name: /mustard seeds/i });
     expect(mustardBtn).not.toHaveClass('line-through');
 
     fireEvent.click(mustardBtn);

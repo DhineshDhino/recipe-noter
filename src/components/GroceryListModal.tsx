@@ -35,9 +35,11 @@ export default function GroceryListModal({
 }: GroceryListModalProps) {
   const unitSystem = useSelector((state: Partial<RootState>) => state?.recipe?.unitSystem || 'metric');
   const customRecipes = useSelector((state: Partial<RootState>) => state?.recipe?.customRecipes ?? EMPTY_RECIPES);
+  const userPantryIngredientIds = useSelector((state: Partial<RootState>) => state?.recipe?.userPantryIngredientIds || []);
   const [checkedItems, setCheckedItems] = useState<Record<string, boolean>>({});
   const [copied, setCopied] = useState(false);
   const [filterTier, setFilterTier] = useState<CriticalityFilter>('all');
+  const [excludeInPantry, setExcludeInPantry] = useState(false);
   const [selectedPairedIds, setSelectedPairedIds] = useState<string[]>([]);
 
   useEffect(() => {
@@ -198,14 +200,17 @@ export default function GroceryListModal({
 
   // Filter by criticality tab
   const filteredIngredients = useMemo(() => {
+    let list = aggregatedIngredients;
     if (filterTier === 'critical') {
-      return aggregatedIngredients.filter(i => i.isCritical);
+      list = list.filter(i => i.isCritical);
+    } else if (filterTier === 'optional') {
+      list = list.filter(i => i.isOptional);
     }
-    if (filterTier === 'optional') {
-      return aggregatedIngredients.filter(i => i.isOptional);
+    if (excludeInPantry && userPantryIngredientIds.length > 0) {
+      list = list.filter(i => !userPantryIngredientIds.includes(i.ingredientId));
     }
-    return aggregatedIngredients;
-  }, [aggregatedIngredients, filterTier]);
+    return list;
+  }, [aggregatedIngredients, filterTier, excludeInPantry, userPantryIngredientIds]);
 
   // Group by category
   const categorized = useMemo(() => {
@@ -399,7 +404,20 @@ export default function GroceryListModal({
           <div className="text-[11px] text-text-muted">
             Showing <span className="text-accent font-semibold">{filteredIngredients.length}</span> items in this view
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setExcludeInPantry(prev => !prev)}
+              aria-pressed={excludeInPantry}
+              className={`min-h-[40px] px-3 py-1.5 rounded-full text-xs font-semibold border transition-all cursor-pointer flex items-center gap-1.5 ${
+                excludeInPantry
+                  ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50 shadow-xs'
+                  : 'bg-card-bg/90 border-white/[0.08] text-text-muted hover:text-foreground hover:border-accent/40'
+              }`}
+            >
+              <span>{excludeInPantry ? '✅' : '🥫'}</span>
+              <span>Hide In-Pantry</span>
+            </button>
             <button
               type="button"
               onClick={() => { void handleCopy(); }}

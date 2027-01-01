@@ -423,7 +423,7 @@ describe('recipeSlice — Story 17 & 21: Localization, Favorites & Notes', () =>
   // --- Story 42 & 44: User Auth & Custom Collections ---
   it('manages user profile state and custom recipe collections', () => {
     let state = reducer(undefined, { type: 'unknown' });
-    expect(state.currentUser.isLoggedIn).toBe(true);
+    expect(state.currentUser.isLoggedIn).toBe(false);
 
     state = reducer(
       state,

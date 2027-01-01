@@ -465,7 +465,7 @@ export const mockRavaUpmaRecipe: Recipe = {
           isCritical: false,
         },
         {
-          text: 'Pour 400ml water and add salt. Bring to a rolling bubbling boil.',
+          text: 'Pour the measured water and add salt. Bring to a rolling bubbling boil.',
           duration: { value: 3, isYieldDependent: false },
           heat: { intensity: 'High' },
           isCritical: true,

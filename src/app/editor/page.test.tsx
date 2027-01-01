@@ -100,8 +100,13 @@ describe('Editor Page — Story 12.1 & 16', () => {
 
     it('syncs editor state to reader recipe store on Publish', () => {
       const { store } = renderWithRedux(<EditorPage />);
-      const recipeNameInput = screen.getByPlaceholderText(/e.g., Adai/i);
+      const recipeNameInput = screen.getByPlaceholderText(/e\.g\., Adai/i);
       fireEvent.change(recipeNameInput, { target: { value: 'Crispy Dosa' } });
+      fireEvent.click(screen.getByRole('tab', { name: /Prep Phase/i }));
+      fireEvent.change(screen.getByPlaceholderText(/e\.g\., Wash all ingredients thoroughly/i), {
+        target: { value: 'Soak rice and urad dal' },
+      });
+      fireEvent.click(screen.getByRole('button', { name: /\+ Add Step/i }));
 
       const publishBtn = screen.getByText(/Publish & Cook/i);
       fireEvent.click(publishBtn);

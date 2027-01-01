@@ -80,12 +80,12 @@ export interface RecipeState {
 }
 
 const defaultUser: UserProfile = {
-  id: 'user_chef_dhinesh',
-  name: 'Chef Dhinesh',
-  email: 'dhinesh@gmail.com',
-  avatar: 'https://images.unsplash.com/photo-1577219491135-ce391730fb2c?auto=format&fit=crop&w=120&q=80',
-  isLoggedIn: true,
-  authMethod: 'google',
+  id: 'guest_kitchen',
+  name: 'Guest Kitchen',
+  email: '',
+  avatar: '',
+  isLoggedIn: false,
+  authMethod: 'simple',
 };
 
 export const initialRecipeState: RecipeState = {

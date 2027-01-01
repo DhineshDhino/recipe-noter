@@ -44,7 +44,7 @@ describe('RecipeLibraryModal (Stories 94 & 95)', () => {
       ...mockAdaiRecipe,
       id: 'recipe_custom_mine',
       name: 'Homemade Pepper Pongal',
-      ownerId: 'user_chef_dhinesh',
+      ownerId: 'guest_kitchen',
       isCustom: true,
     };
 

@@ -14,6 +14,7 @@ import TamilVoiceNoteModal from './TamilVoiceNoteModal';
 import WhatToCookModal from './WhatToCookModal';
 import UserProfileModal from './UserProfileModal';
 import CulinaryLogo from './CulinaryLogo';
+import WelcomeTutorialModal from './WelcomeTutorialModal';
 
 export default function AppNavbar() {
   const pathname = usePathname();
@@ -33,9 +34,35 @@ export default function AppNavbar() {
   const [isWhatToCookOpen, setIsWhatToCookOpen] = useState(false);
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
   const [isSwitcherOpen, setIsSwitcherOpen] = useState(false);
+  const [isTourOpen, setIsTourOpen] = useState(false);
 
   useEffect(() => {
     setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || pathname !== '/' || navigator.webdriver) return;
+    try {
+      const dismissed = window.localStorage.getItem('what2cook_tour_dismissed') === '1';
+      if (dismissed) return;
+      const rawCount = window.localStorage.getItem('what2cook_visit_count');
+      const visitCount = rawCount ? parseInt(rawCount, 10) || 0 : 0;
+      if (visitCount < 5) {
+        window.localStorage.setItem('what2cook_visit_count', String(visitCount + 1));
+        setIsTourOpen(true);
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, [pathname]);
+
+  useEffect(() => {
+    const handlePopState = () => {
+      setIsLibraryOpen(false);
+      setIsWhatToCookOpen(false);
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
   useEffect(() => {
@@ -141,7 +168,10 @@ export default function AppNavbar() {
                 <span className="truncate max-w-full">Noter Studio</span>
               </button>
               <button
-                onClick={() => setIsLibraryOpen(true)}
+                onClick={() => {
+                  window.history.pushState({ modal: 'library' }, '');
+                  setIsLibraryOpen(true);
+                }}
                 className="flex flex-col md:flex-row items-center justify-center gap-0.5 md:gap-1.5 min-h-[48px] md:min-h-0 px-0.5 md:px-2.5 py-1 md:py-1.5 rounded-xl md:rounded-lg text-[9.5px] sm:text-[10px] md:text-xs font-bold leading-tight tracking-tight md:tracking-normal text-text-muted hover:text-foreground hover:bg-white/[0.04] transition-all cursor-pointer relative whitespace-nowrap"
               >
                 <span className="text-base md:text-xs">📚</span>
@@ -151,8 +181,11 @@ export default function AppNavbar() {
                 </span>
               </button>
               <button
-                onClick={() => setIsWhatToCookOpen(true)}
-                className="flex flex-col md:flex-row items-center justify-center gap-0.5 md:gap-1.5 min-h-[48px] md:min-h-0 px-0.5 md:px-2.5 py-1 md:py-1.5 rounded-xl md:rounded-lg text-[9.5px] sm:text-[10px] md:text-xs font-bold leading-tight tracking-tight md:tracking-normal bg-accent/15 text-accent hover:bg-accent/25 border border-accent/35 transition-all cursor-pointer shadow-xs whitespace-nowrap"
+                onClick={() => {
+                  window.history.pushState({ modal: 'what-to-cook' }, '');
+                  setIsWhatToCookOpen(true);
+                }}
+                className="flex flex-col md:flex-row items-center justify-center gap-0.5 md:gap-1.5 min-h-[48px] md:min-h-0 px-0.5 md:px-2.5 py-1 md:py-1.5 rounded-xl md:rounded-lg text-[9.5px] sm:text-[10px] md:text-xs font-bold leading-tight tracking-tight md:tracking-normal text-text-muted hover:text-foreground hover:bg-white/[0.04] transition-all cursor-pointer whitespace-nowrap"
                 title="Smart What to Cook Recommendation Engine"
               >
                 <span className="text-base md:text-xs">🍽️</span>
@@ -281,6 +314,18 @@ export default function AppNavbar() {
               )}
             </div>
 
+            {/* Compact Tour Button */}
+            <button
+              type="button"
+              onClick={() => setIsTourOpen(true)}
+              className="min-h-[40px] px-2.5 py-1.5 rounded-xl bg-card-bg/90 border border-white/[0.08] hover:border-accent/40 text-xs font-semibold text-text-muted hover:text-foreground transition-all cursor-pointer flex items-center gap-1 shrink-0"
+              title="Quick 3-step tour"
+              aria-label="Open quick tour"
+            >
+              <span>🧭</span>
+              <span className="hidden sm:inline">Tour</span>
+            </button>
+
             {/* User Profile Avatar / Simple & Google Login */}
             <button
               onClick={() => setIsProfileModalOpen(true)}
@@ -309,6 +354,7 @@ export default function AppNavbar() {
       <TamilVoiceNoteModal isOpen={isVoiceModalOpen} onClose={() => setIsVoiceModalOpen(false)} />
       <WhatToCookModal isOpen={isWhatToCookOpen} onClose={() => setIsWhatToCookOpen(false)} />
       <UserProfileModal isOpen={isProfileModalOpen} onClose={() => setIsProfileModalOpen(false)} />
+      <WelcomeTutorialModal isOpen={isTourOpen} onClose={() => setIsTourOpen(false)} />
     </>
   );
 }

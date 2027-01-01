@@ -109,6 +109,15 @@ const RecipeHeader = ({
 }) => {
   const [isMoreOpen, setIsMoreOpen] = useState(false);
 
+  useEffect(() => {
+    if (!isMoreOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsMoreOpen(false);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isMoreOpen]);
+
   return (
   <header className="space-y-5 border-b border-white/[0.08] pb-6">
     {/* Breadcrumbs & Status */}
@@ -3112,7 +3121,32 @@ export default function EditorPage() {
     router.push('/');
   };
 
+  const [publishError, setPublishError] = useState<string | null>(null);
+
   const handlePublishToReader = () => {
+    const hasName = Boolean(editorState.recipeName.trim());
+    const totalSteps =
+      editorState.prepBlocks.reduce((s, b) => s + b.steps.length, 0) +
+      editorState.passiveBlocks.reduce((s, b) => s + b.steps.length, 0) +
+      editorState.cookBlocks.reduce((s, b) => s + b.steps.length, 0);
+    const totalIngs =
+      editorState.prepBlocks.reduce((s, b) => s + b.ingredients.length, 0) +
+      editorState.passiveBlocks.reduce((s, b) => s + b.ingredients.length, 0) +
+      editorState.cookBlocks.reduce((s, b) => s + b.ingredients.length, 0);
+
+    if (!hasName || (totalSteps === 0 && totalIngs === 0)) {
+      setPublishError(
+        !hasName
+          ? 'Please enter a Recipe Name before publishing.'
+          : 'Please add at least one ingredient or cooking step before publishing.'
+      );
+      if (!hasName && typeof document !== 'undefined') {
+        document.getElementById('recipe-name-input')?.focus();
+      }
+      return;
+    }
+
+    setPublishError(null);
     const exported = exportEditorToRecipe({
       ...editorState,
       author: editorState.author || currentUser?.name || 'Chef',
@@ -3205,6 +3239,22 @@ export default function EditorPage() {
         }}
         onDeleteSaved={ownedCustomMatch ? handleDeleteSavedRecipe : undefined}
       />
+
+      {publishError && (
+        <div
+          role="alert"
+          className="rounded-xl border border-warning/50 bg-warning/15 px-4 py-3 text-xs sm:text-sm font-semibold text-warning flex items-center justify-between gap-2"
+        >
+          <span>⚠️ {publishError}</span>
+          <button
+            type="button"
+            onClick={() => setPublishError(null)}
+            className="text-xs underline cursor-pointer"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
 
       {/* Story 96: 3-Path Fast Start when opening a fresh blank draft */}
       {isBlankDraft && !fastStartDismissed && (

@@ -127,7 +127,16 @@ export default function WhatToCookModal({ isOpen, onClose }: WhatToCookModalProp
 
   // Filter and rank recipes
   const rankedResults: PantryMatchResult[] = useMemo(() => {
-    return filterAndRankRecipes(allRecipes, {
+    const nonEmptyRecipes = allRecipes.filter((r) => {
+      const hasIngredients = (r.masterIngredients?.length || 0) > 0;
+      const stepCount =
+        (r.prepBlocks || []).reduce((acc, b) => acc + (b.steps?.length || 0), 0) +
+        (r.passiveBlocks || []).reduce((acc, b) => acc + (b.steps?.length || 0), 0) +
+        (r.cookBlocks || []).reduce((acc, b) => acc + (b.steps?.length || 0), 0);
+      return hasIngredients || stepCount > 0;
+    });
+
+    return filterAndRankRecipes(nonEmptyRecipes, {
       mealSlot: activeMealSlot,
       maxTotalTime,
       zeroRestTime,
