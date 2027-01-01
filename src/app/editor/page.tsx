@@ -266,9 +266,10 @@ const RecipeHeader = ({
           value={name}
           onChange={e => onNameChange(e.target.value)}
           placeholder="e.g., Adai"
-          className="w-full bg-card-bg/90 border border-white/[0.08] rounded-xl px-4 py-2.5 text-foreground text-lg font-medium outline-none placeholder:text-text-muted/40 focus:border-accent focus:ring-1 focus:ring-accent/40 transition-all shadow-inner"
+          className="w-full bg-card-bg/90 border border-white/[0.08] rounded-xl px-4 py-2.5 text-foreground text-lg font-medium outline-none placeholder:text-text-muted/75 focus:border-accent focus:ring-1 focus:ring-accent/40 transition-all shadow-inner"
         />
       </div>
+
       <div className="w-32">
         <label htmlFor="base-yield-input" className="block text-xs font-semibold text-text-muted uppercase tracking-wider mb-1.5">
           Servings
@@ -277,13 +278,17 @@ const RecipeHeader = ({
           id="base-yield-input"
           type="number"
           min={1}
+          max={100}
+          aria-valuemin={1}
+          aria-valuemax={100}
+          aria-valuenow={baseYield}
           value={baseYield}
           onChange={e => {
             const val = parseInt(e.target.value, 10);
             if (!isNaN(val) && val > 0) onYieldChange(val);
           }}
           placeholder="e.g., 4"
-          className="w-full bg-card-bg/90 border border-white/[0.08] rounded-xl px-4 py-2.5 text-accent text-lg font-bold text-center outline-none placeholder:text-text-muted/40 focus:border-accent focus:ring-1 focus:ring-accent/40 transition-all tabular-nums [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none shadow-inner"
+          className="w-full bg-card-bg/90 border border-white/[0.08] rounded-xl px-4 py-2.5 text-accent text-lg font-bold text-center outline-none placeholder:text-text-muted/75 focus:border-accent focus:ring-1 focus:ring-accent/40 transition-all tabular-nums [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none shadow-inner"
         />
       </div>
     </div>
@@ -300,20 +305,41 @@ const PhaseTabBar = ({
   activePhase: PhaseKey;
   onSelect: (phase: PhaseKey) => void;
   stepCounts: Record<PhaseKey, number>;
-}) => (
-  <nav id="phase-tab-bar" className="grid grid-cols-2 sm:flex gap-2" role="tablist" aria-label="Recipe phases">
-    {PHASES.map(phase => {
-      const isActive = activePhase === phase.key;
-      const count = stepCounts[phase.key];
-      return (
-        <button
-          key={phase.key}
-          id={`tab-${phase.key}`}
-          role="tab"
-          aria-selected={isActive}
-          aria-controls={`panel-${phase.key}`}
-          onClick={() => onSelect(phase.key)}
-          className={`
+}) => {
+  const handleTabKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, idx: number) => {
+    let nextIdx: number | null = null;
+    if (e.key === 'ArrowRight') nextIdx = (idx + 1) % PHASES.length;
+    else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + PHASES.length) % PHASES.length;
+    else if (e.key === 'Home') nextIdx = 0;
+    else if (e.key === 'End') nextIdx = PHASES.length - 1;
+
+    if (nextIdx !== null) {
+      e.preventDefault();
+      const targetPhase = PHASES[nextIdx];
+      onSelect(targetPhase.key);
+      if (typeof document !== 'undefined') {
+        document.getElementById(`tab-${targetPhase.key}`)?.focus();
+      }
+    }
+  };
+
+  return (
+    <nav id="phase-tab-bar" className="grid grid-cols-2 sm:flex gap-2" role="tablist" aria-label="Recipe phases">
+      {PHASES.map((phase, idx) => {
+        const isActive = activePhase === phase.key;
+        const count = stepCounts[phase.key];
+        return (
+          <button
+            key={phase.key}
+            type="button"
+            id={`tab-${phase.key}`}
+            role="tab"
+            tabIndex={isActive ? 0 : -1}
+            aria-selected={isActive}
+            aria-controls={`panel-${phase.key}`}
+            onClick={() => onSelect(phase.key)}
+            onKeyDown={(e) => handleTabKeyDown(e, idx)}
+            className={`
             flex-1 flex items-center justify-center gap-1.5 sm:gap-2 min-h-[44px] px-3 sm:px-4 py-2.5 sm:py-3 rounded-2xl text-xs sm:text-sm font-semibold
             transition-all duration-200 cursor-pointer relative shadow-xs
             ${isActive
@@ -321,25 +347,26 @@ const PhaseTabBar = ({
               : 'bg-card-bg/90 text-text-muted border border-white/[0.08] hover:border-white/20 hover:text-foreground'
             }
           `}
-        >
-          <span className="text-base sm:text-lg">{phase.icon}</span>
-          <span className="truncate">{phase.label}</span>
-          {count > 0 && (
-            <span className={`
+          >
+            <span className="text-base sm:text-lg">{phase.icon}</span>
+            <span className="truncate">{phase.label}</span>
+            {count > 0 && (
+              <span className={`
               text-[10px] font-bold px-2 py-0.5 rounded-full min-w-[20px] text-center
               ${isActive ? 'bg-accent text-background' : 'bg-white/[0.08] text-text-muted'}
             `}>
-              {count}
-            </span>
-          )}
-          {isActive && (
-            <span className="absolute bottom-0 left-1/2 -translate-x-1/2 w-8 h-0.5 bg-accent rounded-full" />
-          )}
-        </button>
-      );
-    })}
-  </nav>
-);
+                {count}
+              </span>
+            )}
+            {isActive && (
+              <span className="absolute bottom-0 left-1/2 -translate-x-1/2 w-8 h-0.5 bg-accent rounded-full" />
+            )}
+          </button>
+        );
+      })}
+    </nav>
+  );
+};
 
 /** Delete confirmation dialog */
 const DeleteConfirmation = ({

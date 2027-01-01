@@ -1438,22 +1438,43 @@ export default function Home() {
               { id: 'cook', label: `🔥 Cook (${formatTime(totalCookTime)})` },
               { id: 'community', label: '💬 Tries & Q&A' },
             ] as const
-          ).map(tab => (
-            <button
-              key={tab.id}
-              type="button"
-              role="tab"
-              aria-selected={activePhaseTab === tab.id}
-              onClick={() => setActivePhaseTab(tab.id)}
-              className={`min-h-[44px] shrink-0 whitespace-nowrap rounded-xl px-3.5 text-sm font-bold transition-all cursor-pointer btn-tactile ${
-                activePhaseTab === tab.id
-                  ? 'bg-accent text-black shadow-sm'
-                  : 'text-text-muted hover:text-foreground hover:bg-white/[0.05]'
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
+          ).map((tab, idx, arr) => {
+            const isSelected = activePhaseTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                id={`reader-tab-${tab.id}`}
+                type="button"
+                role="tab"
+                tabIndex={isSelected ? 0 : -1}
+                aria-selected={isSelected}
+                aria-controls="recipe-phase-tabpanel"
+                onClick={() => setActivePhaseTab(tab.id)}
+                onKeyDown={(e) => {
+                  let nextIdx: number | null = null;
+                  if (e.key === 'ArrowRight') nextIdx = (idx + 1) % arr.length;
+                  else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + arr.length) % arr.length;
+                  else if (e.key === 'Home') nextIdx = 0;
+                  else if (e.key === 'End') nextIdx = arr.length - 1;
+                  if (nextIdx !== null) {
+                    e.preventDefault();
+                    const nextTab = arr[nextIdx];
+                    setActivePhaseTab(nextTab.id);
+                    if (typeof document !== 'undefined') {
+                      document.getElementById(`reader-tab-${nextTab.id}`)?.focus();
+                    }
+                  }
+                }}
+                className={`min-h-[44px] shrink-0 whitespace-nowrap rounded-xl px-3.5 text-sm font-bold transition-all cursor-pointer btn-tactile ${
+                  isSelected
+                    ? 'bg-accent text-black shadow-sm'
+                    : 'text-text-muted hover:text-foreground hover:bg-white/[0.05]'
+                }`}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
         </div>
 
         {activePhaseTab !== 'mise' && activePhaseTab !== 'community' && (

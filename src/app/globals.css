@@ -11,8 +11,8 @@
 
   --color-border-subtle: #262732;
   --color-border-subtle-hover: #3A3B48;
-  --color-text-muted: #9496A1;
-  --color-text-dim: #6B6D7A;
+  --color-text-muted: #B2B5C0;
+  --color-text-dim: #858896;
 
   --color-accent: #FF6D00;
   --color-accent-hover: #FF7D1A;
@@ -168,6 +168,17 @@ select,
 textarea,
 a {
   touch-action: manipulation;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[role="tab"]:focus-visible,
+[role="button"]:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
 }
 
 /* Custom Text Selection Highlight */

@@ -28,6 +28,7 @@ Every story is rated in terms of **[NECESSARY - MVP]** (critical for a complete,
 | **Initiative 17** | Epic 46 | 🧭 **First-Timer Onboarding: Project Mission/Vision & Homepage Interactive Feature Matrix (`/`)** | ✅ `[COMPLETED]` (Stories 89–90) |
 | **Initiative 18** | Epic 47 | 🎨 **UX/UI V2 — Wireframe Refresh \& Selectable Color Themes** | ✅ `[COMPLETED]` (Stories 91–93) |
 | **Initiative 19** | Epics 47–49 | 🍲 **UX V3 — Library View/Ownership Model, Fast Start, Combo Grocery, Cream Theme, Food Logo & Motion** | ✅ `[COMPLETED]` (Stories 94–101) |
+| **Initiative 20** | Epic 50 | ♿ **WCAG AA Accessibility, Keyboard Navigation & Semantic Audit** | ✅ `[COMPLETED]` (Stories 102–106) |
 
 ---
 
@@ -1464,3 +1465,26 @@ Every story is rated in terms of **[NECESSARY - MVP]** (critical for a complete,
 
 ### Story 101: Functional Zero-Lag Micro-Animations (`Option A` Global + `Option B` Focus Mode) [POLISH] ✅ [COMPLETED]
 **Description:** As a stove-side user, I want subtle, 60fps functional motion (`transform`/`opacity` only, respecting `prefers-reduced-motion`): Option A press springs, modal slide-ups, check transitions, and active timer pulses app-wide, plus Option B directional Next/Previous step transitions and celebration pop inside Focus Mode.
+
+---
+
+# ♿ INITIATIVE 20: WCAG AA Accessibility, Keyboard Navigation & Semantic Audit `[POLISH]` ⏳ [IN PROGRESS]
+
+## Epic 50: Studio & Reader Accessibility Hardening (Talos UI/UX Audit)
+**Goal:** Resolve all 5 accessibility & semantics findings from the Talos Tools UI/UX audit (`68` → `90+` Accessibility score) across `/editor`, `/`, and shared modals.
+
+### Story 102: WCAG AA Contrast for Muted Text & Input Placeholders [HIGH] ✅ [COMPLETED]
+**Description:** Brighten `--color-text-muted` across dark themes (`#9496A1` → `#B2B5C0` on Obsidian, `#A8A29E` → `#BDB7B2` on Cardamom, `#8AA3A8` → `#A3BDC2` on Banana, `#9CA3AF` → `#B5BCC6` on Stainless) and increase placeholder opacity (`/40` → `/75`) so secondary labels and placeholders meet WCAG AA `4.5:1` contrast.
+
+### Story 103: Global `:focus-visible` Keyboard Focus Indicators [HIGH] ✅ [COMPLETED]
+**Description:** Add crisp `2px solid var(--color-accent)` `:focus-visible` outlines with `2px` offset across buttons, links, inputs, selects, textareas, tabs, and interactive chips so keyboard-only users can track focus reliably on dark and light themes.
+
+### Story 104: Semantic `<button>` vs `<Link>` & Clickable Card Audit [HIGH] ✅ [COMPLETED]
+**Description:** Ensure interactive cards and controls use proper semantic elements (`<button type="button">` for actions, `<Link>` for navigation) without nested interactive elements or mismatched ARIA roles.
+
+### Story 105: Valid Spinbutton Value Range (`min=1`, `max=100`) on Servings Inputs [HIGH] ✅ [COMPLETED]
+**Description:** Set `max={100}` and explicit `aria-valuemin={1}`, `aria-valuemax={100}`, `aria-valuenow` on Servings `<input type="number">` controls in `/editor` (`#base-yield-input`) and `/` (`#yield-input`) so assistive technologies never see `valuemax=0`.
+
+### Story 106: WAI-ARIA Tablist Arrow-Key Navigation & `tabpanel` Linkage [MEDIUM] ✅ [COMPLETED]
+**Description:** Add `ArrowLeft`, `ArrowRight`, `Home`, and `End` keyboard navigation, roving `tabIndex`, and matching `aria-controls` / `role="tabpanel"` / `aria-labelledby` linkage to `PhaseTabBar` in `/editor` and phase tabs on `/`.
+
