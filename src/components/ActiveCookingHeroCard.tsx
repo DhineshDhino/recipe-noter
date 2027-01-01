@@ -319,19 +319,44 @@ export default function ActiveCookingHeroCard({
           </div>
         )}
 
-        {/* Story 67: Embedded Digital Countdown Scrubber Slider */}
+        {/* Story 67 & 118: Compact Inline Step Timer */}
         {totalSeconds > 0 && (
-          <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/[0.06] p-4 space-y-3">
+          <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/[0.08] px-3.5 py-2.5 space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-sm font-semibold text-emerald-300">
-                ⏱ Step Timer
-              </span>
-              <span
-                data-testid="hero-timer-readout"
-                className="text-2xl sm:text-3xl font-bold text-foreground tabular-nums tracking-tight"
-              >
-                {formatClock(remainingSeconds)}
-              </span>
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-bold text-emerald-700 dark:text-emerald-300">
+                  ⏱ Step Timer
+                </span>
+                <span
+                  data-testid="hero-timer-readout"
+                  className="text-lg sm:text-xl font-bold text-foreground tabular-nums tracking-tight"
+                >
+                  {formatClock(remainingSeconds)}
+                </span>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleToggleTimer}
+                  className="min-h-[40px] rounded-xl bg-emerald-600 hover:bg-emerald-500 px-3.5 text-xs sm:text-sm font-bold text-white cursor-pointer transition-colors shadow-xs"
+                >
+                  {existingTimer?.isRunning
+                    ? '⏸ Pause'
+                    : existingTimer && existingTimer.remainingSeconds > 0 && existingTimer.remainingSeconds < totalSeconds
+                    ? '▶ Resume'
+                    : '▶ Start Timer'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => dispatch(resetGlobalTimer(timerId))}
+                  disabled={!existingTimer}
+                  aria-label="Reset step timer"
+                  className="min-h-[40px] rounded-xl border border-white/[0.12] bg-card-bg px-3 text-xs font-semibold text-foreground hover:border-accent/40 disabled:opacity-40 cursor-pointer transition-colors"
+                >
+                  ↺ Reset
+                </button>
+              </div>
             </div>
 
             <input
@@ -341,30 +366,8 @@ export default function ActiveCookingHeroCard({
               max={totalSeconds}
               value={remainingSeconds}
               onChange={(e) => ensureTimerAndSeek(Number(e.target.value))}
-              className="w-full h-3 accent-[#FF6D00] cursor-pointer"
+              className="w-full h-2 accent-[#FF6D00] cursor-pointer"
             />
-
-            <div className="flex flex-wrap items-center gap-2.5">
-              <button
-                type="button"
-                onClick={handleToggleTimer}
-                className="min-h-[44px] rounded-xl bg-emerald-500/20 border border-emerald-500/40 px-4 text-sm sm:text-base font-bold text-emerald-200 hover:bg-emerald-500/30 cursor-pointer transition-colors"
-              >
-                {existingTimer?.isRunning
-                  ? '⏸ Pause Timer'
-                  : existingTimer && existingTimer.remainingSeconds > 0 && existingTimer.remainingSeconds < totalSeconds
-                  ? '▶ Resume Timer'
-                  : '▶ Start Timer'}
-              </button>
-              <button
-                type="button"
-                onClick={() => dispatch(resetGlobalTimer(timerId))}
-                disabled={!existingTimer}
-                className="min-h-[44px] rounded-xl border border-white/[0.12] bg-card-bg px-4 text-sm font-semibold text-text-muted hover:text-foreground disabled:opacity-40 cursor-pointer transition-colors"
-              >
-                ↺ Reset
-              </button>
-            </div>
           </div>
         )}
 

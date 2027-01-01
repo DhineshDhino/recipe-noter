@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { RootState } from '@/store/store';
 import {
+  startGlobalTimer,
   pauseGlobalTimer,
   resumeGlobalTimer,
   resetGlobalTimer,
@@ -19,8 +20,11 @@ export default function GlobalTimersBar() {
   const timersList = Object.values(activeTimers);
 
   const [isCollapsed, setIsCollapsed] = useState(false);
+  const [isNewTimerOpen, setIsNewTimerOpen] = useState(false);
+  const [customMinutes, setCustomMinutes] = useState(5);
+  const [customLabel, setCustomLabel] = useState('');
 
-  // Keep track of which timers already played their completion chime to avoid repeated beeps
+  // Keep track of which timers already played their initial completion chime
   const chimedTimersRef = useRef<Set<string>>(new Set());
 
   // Global interval ticking active timers
@@ -35,18 +39,51 @@ export default function GlobalTimersBar() {
     return () => clearInterval(interval);
   }, [timersList, dispatch]);
 
-  // Check for newly completed timers and trigger audio chime
+  // Story 119: Play immediate chime + repeat every 2.5s (up to 15s) while any timer is completed
+  const hasCompletedTimer = timersList.some((t) => t.isCompleted);
   useEffect(() => {
     timersList.forEach((timer) => {
       if (timer.isCompleted && !chimedTimersRef.current.has(timer.id)) {
         chimedTimersRef.current.add(timer.id);
+        setIsCollapsed(false);
         playTimerChime();
       } else if (!timer.isCompleted && chimedTimersRef.current.has(timer.id)) {
-        // If reset, clear chimed tracking
         chimedTimersRef.current.delete(timer.id);
       }
     });
   }, [timersList]);
+
+  useEffect(() => {
+    if (!hasCompletedTimer) return;
+    let count = 0;
+    const alarmInterval = setInterval(() => {
+      count += 1;
+      if (count >= 6) {
+        clearInterval(alarmInterval);
+        return;
+      }
+      playTimerChime();
+    }, 2500);
+    return () => clearInterval(alarmInterval);
+  }, [hasCompletedTimer]);
+
+  const handleCreateCustomTimer = (e: React.FormEvent) => {
+    e.preventDefault();
+    const mins = Math.max(1, Math.min(180, Number(customMinutes) || 5));
+    const label = customLabel.trim() || `${mins}m Kitchen Timer`;
+    dispatch(
+      startGlobalTimer({
+        id: `timer_custom_${Date.now().toString(36)}`,
+        label,
+        durationSeconds: mins * 60,
+        stepKey: 'custom',
+        blockName: 'Custom Timer',
+      })
+    );
+    setCustomLabel('');
+    setIsNewTimerOpen(false);
+    setIsCollapsed(false);
+  };
 
   if (timersList.length === 0) return null;
 
@@ -62,7 +99,7 @@ export default function GlobalTimersBar() {
     return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
   };
 
-  const primaryTimer = timersList.find((t) => t.isRunning) || timersList[0];
+  const primaryTimer = timersList.find((t) => t.isCompleted) || timersList.find((t) => t.isRunning) || timersList[0];
 
   if (isCollapsed) {
     return (
@@ -78,7 +115,7 @@ export default function GlobalTimersBar() {
         >
           <span>⏱</span>
           <span className="font-mono font-bold text-accent">
-            {primaryTimer.isCompleted ? 'DONE' : formatTimerDuration(primaryTimer.remainingSeconds)}
+            {primaryTimer.isCompleted ? 'DONE!' : formatTimerDuration(primaryTimer.remainingSeconds)}
           </span>
           <span className="text-text-muted">·</span>
           <span>{timersList.length} active</span>
@@ -107,9 +144,13 @@ export default function GlobalTimersBar() {
             </span>
           </div>
           <div className="flex items-center gap-2">
-            <p className="text-[10px] text-text-muted hidden sm:block">
-              Tracking concurrent cooking & resting processes
-            </p>
+            <button
+              type="button"
+              onClick={() => setIsNewTimerOpen((v) => !v)}
+              className="min-h-[36px] px-2.5 py-1 rounded-lg bg-accent/15 border border-accent/40 text-xs font-bold text-accent hover:bg-accent/25 transition-colors cursor-pointer"
+            >
+              + Timer
+            </button>
             <button
               type="button"
               onClick={() => setIsCollapsed(true)}
@@ -121,6 +162,54 @@ export default function GlobalTimersBar() {
             </button>
           </div>
         </div>
+
+        {/* Story 120: Manual Custom Timer Creator */}
+        {isNewTimerOpen && (
+          <form
+            onSubmit={handleCreateCustomTimer}
+            className="mb-3 p-3 rounded-xl bg-background/80 border border-white/[0.1] flex flex-wrap items-center gap-2"
+          >
+            <div className="flex items-center gap-1">
+              {[1, 3, 5, 10, 15].map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  onClick={() => setCustomMinutes(m)}
+                  className={`min-h-[34px] px-2.5 rounded-lg text-xs font-bold border cursor-pointer ${
+                    customMinutes === m
+                      ? 'bg-accent text-background border-accent'
+                      : 'bg-card-bg border-white/[0.08] text-text-muted hover:text-foreground'
+                  }`}
+                >
+                  {m}m
+                </button>
+              ))}
+            </div>
+            <input
+              type="number"
+              min={1}
+              max={180}
+              aria-label="Custom timer minutes"
+              value={customMinutes}
+              onChange={(e) => setCustomMinutes(Number(e.target.value))}
+              className="w-16 min-h-[34px] rounded-lg bg-card-bg border border-white/[0.1] px-2 text-xs text-center font-bold text-foreground outline-none focus:border-accent"
+            />
+            <input
+              type="text"
+              aria-label="What is this timer for?"
+              value={customLabel}
+              onChange={(e) => setCustomLabel(e.target.value)}
+              placeholder="What is this timer for? (optional)"
+              className="flex-1 min-w-[160px] min-h-[34px] rounded-lg bg-card-bg border border-white/[0.1] px-2.5 text-xs text-foreground placeholder:text-text-muted/75 outline-none focus:border-accent"
+            />
+            <button
+              type="submit"
+              className="min-h-[34px] px-3.5 rounded-lg bg-accent text-background text-xs font-bold hover:bg-accent/85 cursor-pointer"
+            >
+              Start
+            </button>
+          </form>
+        )}
 
         {/* Timers Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-56 overflow-y-auto pr-1">

@@ -81,7 +81,7 @@ describe('Stories 66 & 67: ActiveCookingHeroCard', () => {
     expect(store.getState().recipe.activeTimers['timer_cook-0-0'].remainingSeconds).toBe(90);
     expect(screen.getByTestId('hero-timer-readout')).toHaveTextContent('01:30');
 
-    fireEvent.click(screen.getByRole('button', { name: /Pause Timer/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Pause/i }));
     expect(store.getState().recipe.activeTimers['timer_cook-0-0'].isRunning).toBe(false);
 
     fireEvent.click(screen.getByRole('button', { name: /Reset/i }));

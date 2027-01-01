@@ -4,7 +4,7 @@ import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Recipe, AtomicStep, ScopedIngredient } from '@/lib/types';
 import { RootState } from '@/store/store';
-import { toggleStepCompleted, resetStepProgress } from '@/store/recipeSlice';
+import { toggleStepCompleted, resetStepProgress, startGlobalTimer } from '@/store/recipeSlice';
 import { formatTime, calculateScaledQuantity, calculateScaledDuration, formatIngredientName, playTimerChime } from '@/lib/utils';
 import { useVoiceNavigation } from '@/lib/useVoiceNavigation';
 import { formatLocalizedIngredient, SupportedLanguage } from '@/lib/conversions';
@@ -256,6 +256,17 @@ export default function GuidedCookingModal({
     onComplete: () => handleNext(true),
     onStartTimer: () => setIsTimerRunning(true),
     onPauseTimer: () => setIsTimerRunning(false),
+    onSetCustomTimer: (minutes, label) => {
+      dispatch(
+        startGlobalTimer({
+          id: `timer_voice_${Date.now().toString(36)}`,
+          label: label || `${minutes}m Voice Timer`,
+          durationSeconds: minutes * 60,
+          stepKey: 'voice_custom',
+          blockName: 'Voice Timer',
+        })
+      );
+    },
     wakeWord: effectiveWakeWord,
     enabled: isOpen,
   });

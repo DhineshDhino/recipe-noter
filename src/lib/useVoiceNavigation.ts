@@ -7,13 +7,16 @@ export type VoiceCommandAction =
   | 'previous'
   | 'complete'
   | 'startTimer'
-  | 'pauseTimer';
+  | 'pauseTimer'
+  | 'setCustomTimer';
 
 export interface ParsedVoiceCommand {
   matched: boolean;
   action: VoiceCommandAction | null;
   reason?: 'missing_wake_word' | 'unknown_command';
   wakePhraseUsed?: string;
+  timerMinutes?: number;
+  timerLabel?: string;
 }
 
 const escapeRegex = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -64,6 +67,21 @@ export function parseVoiceCommand(
 
   if (!matchedAlias) {
     return { matched: false, action: null, reason: 'missing_wake_word' };
+  }
+
+  const customTimerMatch = remainder.match(
+    /(?:set\s+)?timer\s+(?:for\s+)?(\d+)\s*(?:min|mins|minute|minutes)(?:\s+for\s+(.+))?/i
+  );
+  if (customTimerMatch) {
+    const mins = Math.max(1, Math.min(180, parseInt(customTimerMatch[1], 10) || 1));
+    const label = customTimerMatch[2]?.trim();
+    return {
+      matched: true,
+      action: 'setCustomTimer',
+      wakePhraseUsed: matchedAlias,
+      timerMinutes: mins,
+      ...(label ? { timerLabel: label } : {}),
+    };
   }
 
   if (
@@ -126,6 +144,7 @@ interface VoiceNavigationProps {
   onComplete?: () => void;
   onStartTimer?: () => void;
   onPauseTimer?: () => void;
+  onSetCustomTimer?: (minutes: number, label?: string) => void;
   wakeWord?: string;
   enabled?: boolean;
 }
@@ -136,6 +155,7 @@ export function useVoiceNavigation({
   onComplete,
   onStartTimer,
   onPauseTimer,
+  onSetCustomTimer,
   wakeWord = 'Chef',
   enabled = true,
 }: VoiceNavigationProps) {
@@ -151,6 +171,7 @@ export function useVoiceNavigation({
     onComplete,
     onStartTimer,
     onPauseTimer,
+    onSetCustomTimer,
   });
 
   useEffect(() => {
@@ -164,8 +185,9 @@ export function useVoiceNavigation({
       onComplete,
       onStartTimer,
       onPauseTimer,
+      onSetCustomTimer,
     };
-  }, [onNext, onPrevious, onComplete, onStartTimer, onPauseTimer]);
+  }, [onNext, onPrevious, onComplete, onStartTimer, onPauseTimer, onSetCustomTimer]);
 
   useEffect(() => {
     if (typeof window === 'undefined' || !enabled) return;
@@ -201,6 +223,8 @@ export function useVoiceNavigation({
           callbacksRef.current.onStartTimer?.();
         } else if (parsed.action === 'pauseTimer') {
           callbacksRef.current.onPauseTimer?.();
+        } else if (parsed.action === 'setCustomTimer' && parsed.timerMinutes) {
+          callbacksRef.current.onSetCustomTimer?.(parsed.timerMinutes, parsed.timerLabel);
         }
       };
 

@@ -1541,21 +1541,21 @@ Every story is rated in terms of **[NECESSARY - MVP]** (critical for a complete,
 
 ---
 
-# ⏱️ INITIATIVE 22: Compact Floating Timer Bubble, Persistent Alarm, Manual & Voice Timers `[MVP / POLISH]` ⏳ [PLANNED]
+# ⏱️ INITIATIVE 22: Compact Floating Timer Bubble, Persistent Alarm, Manual & Voice Timers `[MVP / POLISH]` ✅ [COMPLETED]
 
 ## Epic 54: Lightweight Stove-Side Timer Experience
 **Goal:** Replace bulky inline timer cards with a compact floating timer bubble, add persistent audible/visual alarm on completion, and support manual & voice-created custom timers (`"Hey Chef, set timer for 5 minutes for tempering"`).
 
-### Story 118: Compact Inline Timer & Floating Expandable Timer Bubble (`GlobalTimersBar`) [HIGH] ⏳ [PLANNED]
+### Story 118: Compact Inline Timer & Floating Expandable Timer Bubble (`GlobalTimersBar`) [HIGH] ✅ [COMPLETED]
 **Description:** Shrink the bulky inline `Step Timer` card in `ActiveCookingHeroCard` into a single compact `⏱ 10:00 · Start Timer` pill (fixing low-contrast button text on Cream theme). Once started, show a small floating timer bubble (`⏱ 09:58`) on screen; tapping it opens a compact popover showing **what the timer is for**, **Pause/Resume**, **Reset**, and **Stop/Dismiss**.
 
-### Story 119: Persistent Timer-Done Notification & Repeating Audio Alarm [HIGH] ⏳ [PLANNED]
+### Story 119: Persistent Timer-Done Notification & Repeating Audio Alarm [HIGH] ✅ [COMPLETED]
 **Description:** When a timer reaches `00:00`, play a repeating culinary chime (every ~2.5s for up to 15s, or until dismissed) and show a prominent `"⏰ Timer Done!"` alert banner with **Stop / Dismiss** and **Restart** buttons.
 
-### Story 120: Manual Custom Timer Creation (`+ Timer`) [MEDIUM] ⏳ [PLANNED]
+### Story 120: Manual Custom Timer Creation (`+ Timer`) [MEDIUM] ✅ [COMPLETED]
 **Description:** Allow users to create a custom timer anytime from the floating timer bar/bubble (`+ Timer`), choosing duration (quick chips `1m / 3m / 5m / 10m / 15m` or custom minutes) and an optional **"What is this timer for?"** label.
 
-### Story 121: Voice Command Custom Timer (`"Hey Chef, set timer for X minutes [for Y]"`) [MEDIUM] ⏳ [PLANNED]
+### Story 121: Voice Command Custom Timer (`"Hey Chef, set timer for X minutes [for Y]"`) [MEDIUM] ✅ [COMPLETED]
 **Description:** Extend `useVoiceNavigation.ts` (Web Speech API) with a lightweight regex intent parser for `"set timer for <N> minutes (for <label>)"` so hands-free cooks can spin up labeled timers by voice with zero server latency.
 
 
